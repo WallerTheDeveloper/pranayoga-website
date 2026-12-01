@@ -26,7 +26,7 @@ export async function seedGlobals(ctx: SeedContext): Promise<void> {
       flyer: { image: mediaId(ctx, SEED_FLYER_IMAGE) },
       teaser: {
         ...seedTeacherTraining.teaser,
-        facts: seedTeacherTraining.teaser.facts?.map((fact) => ({ ...fact })) ?? [],
+        facts: seedTeacherTraining.teaser?.facts?.map((fact) => ({ ...fact })) ?? [],
       },
       _status: 'published',
     },

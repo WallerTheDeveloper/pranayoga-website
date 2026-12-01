@@ -1,6 +1,6 @@
 import type { CollectionConfig, TextFieldValidation } from 'payload'
 
-import { isLoggedIn, publishedOrLoggedIn } from '@/access'
+import { isAdmin, isLoggedIn, publishedOrLoggedIn } from '@/access'
 import { collectionCacheHooks } from '@/cache/hooks'
 import { CACHE_TAGS, courseTag } from '@/cache/tags'
 import { COURSE_ICON_LABELS, COURSE_ICON_NAMES } from '@/components/icons/courseIconNames'
@@ -45,14 +45,16 @@ export const Courses: CollectionConfig = {
   admin: {
     group: ADMIN_GROUPS.content,
     useAsTitle: 'title',
-    defaultColumns: ['title', 'slug', 'order', '_status', 'updatedAt'],
+    // No slug column: the editor never sees slugs (admins can add the column).
+    defaultColumns: ['title', 'order', '_status', 'updatedAt'],
   },
   defaultSort: 'order',
   access: {
     read: publishedOrLoggedIn,
     create: isLoggedIn,
     update: isLoggedIn,
-    delete: isLoggedIn,
+    // Editors unpublish instead; deleting a live URL is our call.
+    delete: isAdmin,
     readVersions: isLoggedIn,
   },
   versions: {

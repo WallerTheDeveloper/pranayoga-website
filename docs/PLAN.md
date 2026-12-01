@@ -22,7 +22,7 @@ The shared CSS for the whole site is in the `<helmet><style>` of each `.dc.html`
 - **Local DB:** PostgreSQL in Docker Compose (Docker 29 is installed).
 - **Media storage:** the server's own disk, no extra service. See "Media & file storage".
 - **Admin:** German and English UI (`i18n.supportedLanguages: { de, en }`, fallback `de`). Every custom label is `{ de, en }`. The public site is German only.
-- **Roles:** one role for now: every admin user can do everything. Access checks go through helpers in `src/access/`, so an `editor` role can be added later without reworking the collections. See "Access & permissions".
+- **Roles:** one role through Phase 4: every admin user can do everything. Access checks go through helpers in `src/access/`. **From Phase 5 there are two roles:** `admin` (us, everything) and `editor` (the client: courses, price amounts, some Ausbildung fields, media). See "Access & permissions".
 - **Drafts:** versions + drafts + Live Preview on content collections and globals.
 - **Caching:** public pages are served from the server cache; publishing in the admin clears the affected pages immediately. See "Caching".
 - **Empty admin fields:** the element is hidden or falls back gracefully, never a dashed box on the live site.
@@ -32,7 +32,7 @@ The shared CSS for the whole site is in the `<helmet><style>` of each `.dc.html`
 - **Fonts:** self-hosted with `next/font/google` (files downloaded at build and served from our domain; no request to Google at runtime). Fraunces needs the `SOFT`, `WONK` and `opsz` axes. Fallback: `next/font/local`.
 - **No cookie banner** until something needs consent.
 - **Map:** Google Maps embed on the Kontakt page, loaded only after a "Karte laden" click (two-click consent). Before that, no request goes to Google. The Datenschutz page needs a Google Maps paragraph; flag this to the client. See "Map".
-- **Forms:** UI only for now (validation, error summary, success state, stubbed submit).
+- **Forms:** UI only for now (validation, error summary, success state, stubbed submit). From Phase 7 both forms are hidden behind feature flags (Anmeldeformular → EasyWeek; the contact form is off).
 - **Motion:** all in phase 3.
 - **Deployment:** first a temporary staging server on DigitalOcean for the client's review, then the OVH VPS for launch (decided 2026-11-14). See "Hosting".
 - **Git:** read-only git only. No commits, branches or pushes until the user says so.
@@ -99,10 +99,11 @@ Each function returns a typed object.
 - **In Payload now:** exactly what the design's admin notes name. Prices, dates, deadlines, durations, discounts; price groups and blocks; bank details; course texts; schedules; reviews; contact data; WhatsApp and social links; downloads; legal texts; the teacher-training entry.
 - **In typed German copy modules for now** (`src/content/copy/home.ts` …): everything else, such as hero headlines, section intros and FAQ wording. They sit behind the same functions.
 - **Later:** when the client decides, promoting a text to the admin means adding the field in Payload and changing one repository function. Components don't change. No page builder unless the client asks for one.
+- **From Phase 6:** the likely-to-change page texts move into an admin-only `page-texts` global ("Seitentexte"). Its text fields default to the copy modules, and `getPageCopy()` merges the published global over the code copy field by field; an empty field means the code copy is used. Page photos in `COPY_MEDIA` stay in code.
 
-## Access & permissions (one role for now)
-Every admin user can do everything. Anonymous visitors can only read published content.
-- **Helpers** in `src/access/`: `isLoggedIn`, `publishedOrLoggedIn` (anonymous reads get published docs only) and `nobody`. Every collection and global uses them instead of inline access logic.
+## Access & permissions (two roles from Phase 5)
+Through Phase 4 every admin user could do everything. From Phase 5 there are two roles, `admin` and `editor` (see "Phase 5"). Anonymous visitors can only read published content.
+- **Helpers** in `src/access/`: `isLoggedIn` (editor or admin), `isAdmin`, `isAdminOrSelf` (users), `publishedOrLoggedIn` (anonymous reads get published docs only), `nobody`, plus `isAdminField`, `hideFromEditor` and `hiddenFromEditor` for the editor role. Every collection and global uses them instead of inline access logic.
 - **Admin nav groups** (labels de/en): Inhalte/Content · Preise/Prices · Einstellungen/Settings · Technik/Technical. Technik holds `users`, `technical-settings` and `redirects`, with a description saying these are technical.
 - **Course URL slugs:** made from the title on every save until the course is first published, then locked, also after unpublishing (`src/fields/slug.ts`). The admin shows the slug read-only.
   - The admin autosaves a new course before its title is typed, so "set on create" alone left the slug empty and blocked publishing (fixed on 2026-11-12).
@@ -120,7 +121,16 @@ Every admin user can do everything. Anonymous visitors can only read published c
 - Media that's still in use can't be deleted.
 - The last user can't be deleted.
 
-**Later: an `editor` role**, if the client's account should lose the technical side. Add `role: admin|editor` to `users` and a role check to the helpers. Admin-only then: users and roles, `technical-settings`, redirects, hard-deleting courses and media, and Payload's system collections. The editor keeps all business content, drafts and publishing, and their own account.
+**The `editor` role (decided 2026-11-30, built in Phase 5).** The client gets a cut-down admin; we keep everything.
+- **Rule: whatever the editor can't change is not shown to her at all.** Nothing is greyed out or read-only. Pattern per field, applied with `adminOnly()` (`src/fields/adminOnly.ts`): `access.create`/`update: isAdminField` enforces it on the server, and `admin.condition: hideFromEditor` removes it from her form (Payload 3.93 passes `user` to `condition`). Exception: the course slug is only hidden, because its hook is the lock (see Phase 5 status). Read access stays as it is, so the public site and Live Preview still get every field. Payload keeps the stored value of a field the user may not update, so her saves never wipe hidden fields.
+- **Editor can:**
+  - **Kurse:** create, edit, publish and unpublish. No delete.
+  - **Preise:** change amounts only (`blocks[].price`). A price group shows her only its lines, labelled by name and unit, each with just the amount field. No adding, removing or reordering lines; no creating or deleting groups. We add new price lines.
+  - **Yogaausbildung:** `price`, `deposit`, `membershipDiscount`, the curriculum image and the flyer image. Everything else is hidden from her, including the start and end months.
+  - **Medien:** upload and edit. No delete.
+  - **Her own account:** name and password, not her role.
+  - She publishes directly.
+- **Hidden from the editor:** Bewertungen, Downloads, Studio-Daten, Seitentexte, Impressum, Datenschutz, Technik (users list, technical settings, redirects).
 
 ## Caching (decided)
 Visitors always get pages from the server cache. A publish in the admin clears exactly the affected entries right away; the next request renders the fresh content and caches it again.
@@ -537,6 +547,363 @@ The setup decisions are under "Hosting" → "Staging on DigitalOcean first". The
     - A CI run on a branch before the first real deploy.
     - Then code-reviewer and security-reviewer passes.
     - Verify on the droplet: admin login, Live Preview and uploads behind the shared login; memory under load (`docker stats`).
+
+## Client feedback round 1 (decided 2026-11-30): Phases 5–8
+The client sent her first feedback round: two annotated PDFs plus source images in `feedback-dont-commit/`. That folder is never committed. `feedback-dont-commit/editable-parts` is ignored for now.
+
+Working rule, replacing the earlier price rule: easy changes are done; hard ones are raised with the user first.
+
+**Agreed decisions:**
+- **Roles:** see "Access & permissions".
+- **Neu im Studio:** driven by courses. Each course gets "Auf der Startseite ankündigen" plus an announcement line, and the editor manages it.
+- **Psychologisches Yoga:**
+  - 35 € everywhere; her course text's 30 € is changed to match.
+  - The hero uses an existing photo until she sends one.
+  - Folie 4 goes into a new optional free-text section in the course template.
+- **Card text:** one per course. Where she sent several, the overview version is used.
+- **EasyWeek:** `https://yoga-essen.easyweek.de/`, only on the "Online anmelden" buttons on Preise. Elsewhere her EasyWeek sentences appear without a link.
+- **WhatsApp:**
+  - Every WhatsApp button opens her **personal chat** (`personalChatUrl`, today `https://wa.me/491755830372`). We swap it in Studio-Daten when she sends her link.
+  - Every "Gruppe" mention disappears, and the group-link field is removed.
+- **Hidden forms:**
+  - The Anmeldeformular is hidden: footer link removed, out of the sitemap, and `/anmeldeformular/` redirects to `/preise/` with a temporary 307.
+  - The contact form on Kontakt is hidden; the page itself stays.
+  - Both forms sit behind feature flags in Technik, so we can bring them back without a deploy.
+- **10er-Karte:** valid for 14 weeks, in both the price list and the Teilnahmebedingungen.
+- **Vertrag:** stays a download; the file is swapped for her new `Prana Yoga Vertrag.pdf`.
+- **Teilnahmebedingungen:** a text section at the bottom of Preise, just above the footer, as admin-editable rich text.
+- **Curriculum image ("Yoga Teacher Ausbildung 200"):**
+  - Goes on the right side of the green "Ihr Zeitinvestment" band, replacing the weekends list and "Die genauen Termine…".
+  - Zoomable, and the editor can swap it.
+  - The `weekends` field is removed.
+- **New flyer ("Yoga Teacher Training 200"):**
+  - Replaces the current one, and the editor can swap it (the image field in the Yogaausbildung global).
+  - The separate flyer PDF in Downloads is retired, so "Flyer öffnen" opens the full-size image.
+- **Home teacher card:** her "Über mich" paragraphs plus her quote. "Philosophie" stays on Über uns only.
+- **Home Ausbildung teaser:**
+  - lead: "Prana Yoga – die einzigartige Hatha-Yogaschule … RYS®"
+  - teacher line: "Liudmyla Schiemann (E-RYT 500)"
+  - the "Zweisprachig" fact uses her short sentence
+- **Wording:** her wording is used exactly as sent, with two fixes: the Rücken lead ends "…und Rückenschmerzen vorbeugen" (her text was cut off), and the Psych price is 35 €.
+- **Staging content:** entered with an idempotent update script, tested locally first; the seed is updated to match.
+
+**Where her texts go.** Exact wording is copied verbatim from `Prana Yoga 1.pdf` and `Prana Yoga 2 pages.pdf`. `pdftoppm` isn't installed, so render the pages with PyMuPDF in a scratchpad venv. Anything not listed stays as it is.
+- **Site-wide:**
+  - The WhatsApp button label is "Schreib uns auf WhatsApp".
+  - Every "WhatsApp-Gruppe" sentence becomes her EasyWeek sentence.
+  - The medical note is "Bei gesundheitlichen Bedenken halten Sie bitte vorab ärztliche Rücksprache."
+- **Home:**
+  - H1: the full quote "Ein gesunder Geist in einem gesunden Körper und wo das alles zusammenpasst, wohnt auch die Seele gern."
+  - Lead: "Yoga-Kurse für jedes Alter und jedes Erfahrungsslevel."
+  - Course intro: "Der Kurs ist für alle geeignet – unabhängig von Alter, Beruf oder Erfahrungsslevel."
+  - Course grid: Jugendliche is gone (unpublished) and Psychologisches Yoga appears.
+  - Neu im Studio: one announcement, "Bald startet ein neuer Gruppenkurs: Psychologisches Yoga – Erwecke deine Lebensenergie."
+  - Prana band: her new text, and Über uns uses the same text.
+  - Teacher card: her "Über mich" paragraphs plus her quote, and a 4th seal (RYS 200).
+- **Kurse overview** (card text = the overview version; "Für wen" per card):
+  - Hatha: "Für alle geeignet"
+  - Rücken: "Generation 50+"
+  - Klangschalen: "Für alle geeignet"
+  - Psychologisches Yoga: "Erwachsene", badge "Demnächst"
+- **Hatha:**
+  - Für wen: new.
+  - 01 Atmung: new text.
+  - 02: "Posen" becomes "Asanas", with a new text.
+  - 03 Meditation: unchanged.
+  - The 4 benefits are rewritten; the extra benefit rows below them stay.
+- **Psychologisches Yoga:**
+  - Intro → hero lead.
+  - Folie 2 → Für wen.
+  - Folie 3 (3 principles) → the steps.
+  - Folie 4 ("Was dich erwartet", the invitation, duration, "Jetzt zum Kurs anmelden!") → "Weitere Infos".
+  - Duration about 90–100 min, once a week.
+- **Rücken:**
+  - Hero lead: her text, completed with "…und Rückenschmerzen vorbeugen".
+  - Für wen: new.
+  - Steps heading "Für einen gesunden Rücken und mehr Beweglichkeit" with 4 items.
+  - "Wirkung von Rücken-Yoga" with 4 items.
+- **Klangschalen:**
+  - Hero lead: her "Klang und Frequenzen" paragraph.
+  - Für wen plus quote; the note.
+  - 3 steps: Achtsamkeit, Tiefenentspannung, Klang und Frequenzen.
+  - 4 Wirkung items.
+  - FAQ: 4 answers updated and 1 new question.
+- **Rad Yoga:**
+  - The eyebrow "Kurs · Neu" loses "Neu".
+  - 4 steps; 04 becomes "Entspannung".
+  - "Wirkung von Wheel Yoga" with 4 items: Kraft, Flexibilität, Balance, Körperhaltung.
+  - The Neu badges are removed from Rad Yoga and Sport Balance.
+- **Yoga Sport Balance:**
+  - "Für:" becomes "Alle, die eine sportliche Herausforderung suchen."
+  - The booking sentence follows the EasyWeek change.
+  - New Ausdauertraining text.
+  - New "Flexibilität und Fokus" text.
+- **Über uns:**
+  - The "Weg zum Yoga" body becomes her 5 paragraphs plus "Prana Yoga – wo Energien zusammenfließen."; the heading, the Ausbildung line and the facts column stay.
+  - Philosophy quote: "Wo die Lebensenergie frei durch den Körper fließt, befreit sich die Seele von ihrem Leid."
+  - Qualifikationen: +4 certificates.
+- **Yogaausbildung:**
+  - Hero: "200-Stunden-Yogalehrerausbildung bei Prana Yoga", with her new lead.
+  - New block "Professionelle Yogalehrerausbildung", with the tagline "Liebe, was du tust…" and the "Unsere Akkreditierungen" gallery.
+  - The bilingual text gets her small wording change.
+  - "Was Sie lernen" becomes "Was du lernst", with 6 topics.
+  - Costs: 2,500 € including materials; 1,000 € at signup; the rest within 5 months; instalments by agreement; Yoga 3×/Woche for 160 €.
+  - 4th requirement: at least 3 classes a week.
+  - Zertifizierung: "Nach erfolgreichem Abschluss erhältst du…", plus the Musterzertifikat.
+- **Preise:**
+  - Lead: "Investieren Sie heute in Ihre Gesundheit…".
+  - Prices as listed in Phase 8; "3× pro Woche" becomes "Ohne Limit".
+  - The Psych group: "Exklusives Kurskonzept".
+- **Kontakt:**
+  - Lead: "Am schnellsten erreichst du uns über WhatsApp. Telefon und E-Mail sind genauso willkommen."
+
+**Her files** (`feedback-dont-commit/`):
+
+| File | What it is |
+|---|---|
+| `WhatsApp Image 2026-11-29 at 06.56.25.jpeg` | Musterzertifikat |
+| `… (1).jpeg` | Curriculum "Yoga Teacher Ausbildung 200" (9 blocks), for the green band |
+| `… (2).jpeg` | New flyer "Yoga Teacher Training 200" |
+| `certificate.jpeg` | Yoga Alliance info card (E-RYT 500, YACEP, E-RYT 200) |
+| `certificate-2.jpeg` | Ukrainian Yoga Alliance registration |
+| `Prana Yoga Studio Essen - RYS 200 Certificate.pdf` | YA RYS 200 registration |
+| `Liudmyla certificate.pdf` | Namaste Yoga India 300 h (check when rendering) |
+| `RYS200.png` | RYS 200 seal |
+| `Prana Yoga Vertrag.pdf` | New contract |
+
+The QR code for the accreditation gallery is cropped from her PDF.
+
+**Estimate:** about 4–5 days for Phases 5–8. The largest parts are Phases 6 and 7.
+
+## Phase 5: roles (admin / editor), ~1 day
+
+**Status:** built on 2026-11-30; waiting for review. Not committed (branch suggestion: `feat/editor-role`).
+- **Changed from the plan while building:**
+  - **Course slug:** hidden from the editor with `hideFromEditor`, but not locked with field access. Payload checks field access *after* `beforeValidate` hooks and puts the stored value back, which would throw away the slug the hook makes from the title (a new course would keep an empty slug). The slug hook already is the lock: it ignores sent values on update and fixes the slug at the first publish.
+  - **Restoring versions:** admin only on Preisgruppen and Yogaausbildung (`src/access/restore.ts`, a `beforeOperation` hook). Restoring a global version skips field access and hooks, so it would bypass every lock. She still sees the version history; "Wiederherstellen" answers with a German message.
+  - **`curriculumImage`** doesn't exist yet. Phase 7 adds it to Yogaausbildung without `adminOnly`, so the editor sees it.
+  - **Hidden collections and globals:** `readVersions` is admin only too. Redirects `read` became admin only; the site and the validators read them with `overrideAccess`.
+  - **Kurse list:** the default columns no longer include the slug (admins can add it back with the column picker).
+  - **Price groups:** besides the array controls, the admin CSS also hides the note about the trial lesson above the lines for the editor.
+  - **Types:** fields with field access are optional in `payload-types.ts` (e.g. `teaser`, `blocks`); two call sites got `?.`.
+- **Labels:** role options "Administration" / "Redaktion". The Medien collection's admin label is "Bilder".
+- **Dev database:** the schema push gives existing rows the default `editor`, so the one existing dev account was set to `admin` by hand (same as the migration does on servers).
+- **Tests:** `tests/unit/cms/roles.test.ts`, `tests/unit/components/admin.test.tsx`, `tests/int/roles.int.test.ts`, `tests/e2e/editor.spec.ts`. Vitest 547 + new int cases green (coverage 97.8 % statements, 92 % branches); Playwright 167 passed; the CI migration drift check finds nothing.
+- **Known limits (from the code review, accepted):**
+  - **Admin drafts:** her publish takes the whole latest draft live. If we leave an unpublished draft on a price group or on Yogaausbildung, her next price change publishes it too. Admins publish or discard their drafts there right away.
+  - **Last admin:** the guards count admins per document, so one bulk request that demotes or deletes several admins at once could leave none. Only admins can send it; don't bulk-edit admin accounts.
+  - **Slug on create:** through the REST API (not the admin, where the slug is hidden) she could send her own slug for a new course. It's still slugified and unique and lives under `/kurse/`, so it can't shadow another page.
+
+- **Access helpers:** `src/access/index.ts` gets `isAdmin`, `isAdminField` and `hideFromEditor`, all built on `hasUser`. `isLoggedIn` stays as "editor or admin". Collections and globals keep using only these helpers.
+- **Hide-and-lock pattern** (see "Access & permissions") on: Courses `slug`, Users `role`, and the PriceGroups and TeacherTraining fields below.
+- **`src/collections/Users.ts`:**
+  - **Role field:** `role` select (`admin` | `editor`), required, default `editor`. Only admins can update it.
+  - **Access:**
+    - read and update: admins see everyone; an editor sees only herself.
+    - create and delete: admin only.
+    - The collection is hidden from editors in the nav; she uses the Account view.
+  - **Hooks:**
+    - The first user is always `admin` (create-first-user).
+    - Extend `preventDeletingLastUser` so the last admin can't be deleted or demoted.
+- **Courses:** delete becomes admin only; everything else stays `isLoggedIn`.
+- **Media:** delete becomes admin only.
+- **PriceGroups:**
+  - create and delete: admin only.
+  - update: logged in.
+  - Every field except `blocks` and `blocks[].price` uses the hide-and-lock pattern.
+  - A custom `RowLabel` shows each line's name and unit ("1× pro Woche · pro Monat").
+  - New hook `enforceEditorPriceOnly` (beforeChange, in its own file beside `trialRule.ts`). For non-admins it rejects any change to:
+    - row count, ids or order
+    - any non-price value
+
+    The rejection is a German `ValidationError`: "Sie können nur die Preise ändern…".
+  - **UI:**
+    - Payload passes an array's read-only flag down to its children (`@payloadcms/ui` 3.93), so `blocks` stays updatable.
+    - A small admin provider sets `data-role` on `<html>`.
+    - Admin CSS hides the add, remove, duplicate, row-menu and drag controls in price groups for `editor`.
+    - Default list columns are title and status.
+- **Hidden from editors** (`admin.hidden` plus admin-only create, update and delete): Reviews, Downloads, Redirects (plugin override), BusinessSettings, LegalNotice, PrivacyPolicy, TechnicalSettings, and the new PageTexts.
+  - Public reads stay as they are, because the site reads them anonymously.
+- **TeacherTraining global:**
+  - update: logged in.
+  - Every field except `price`, `deposit`, `membershipDiscount`, `curriculumImage` and `flyer.image` uses the hide-and-lock pattern.
+- **Migration:** `pnpm payload migrate:create` adds `users.role`. It also sets **every existing user to `admin`**, so we don't lock ourselves out; the client is switched to `editor` in Phase 8.
+- **Tests:**
+  - int, Local API with `overrideAccess: false` per role:
+    - an editor/admin matrix for every collection and global
+    - price-only hook cases
+    - an editor save keeps hidden values, including required ones
+    - last-admin guard
+  - E2E as editor:
+    - the nav shows only Kurse, Preisgruppen, Medien and Yogaausbildung
+    - no read-only field appears
+    - she can change a price but can't add a row
+    - she gets 403 on hidden collections
+
+## Phase 6: page texts into the admin, ~1–1.5 days
+- **New global `page-texts`** (label "Seitentexte"):
+  - Admin-only, drafts, its own cache tag.
+  - One tab per page:
+    - **Startseite:**
+      - hero heading and accent
+      - hero lead
+      - course intro
+      - Prana band text (shared with Über uns)
+      - Neu im Studio eyebrow and heading
+      - teacher card: experience, bio paragraphs, quote, and seals as an array of image plus label
+    - **Kurse:** hero lead and the course-times note.
+    - **Kursseiten:** booking hint and medical note (shared by all courses).
+    - **Über uns:**
+      - hero lead
+      - story: heading, paragraphs, closing line, training line, facts
+      - philosophy quote and accent
+      - certificates: array of image, caption and alt text
+    - **Yogaausbildung:**
+      - hero heading and lead
+      - the "Professionelle Yogalehrerausbildung" block: heading, tagline, accreditation gallery
+      - bilingual text
+      - dates text
+      - sample certificate image
+    - **Preise:**
+      - hero lead
+      - signup-ways texts
+      - Teilnahmebedingungen as Lexical rich text
+    - **Kontakt:** lead.
+- **Defaults:**
+  - Text fields take their `defaultValue` from `src/content/copy/*.ts`, so the admin shows the current text.
+  - `getPageCopy()` in `src/content/copy.ts` merges the published global over the code copy, field by field.
+  - Components don't change.
+- **Images:** image arrays have no code default; when one is empty, its section is hidden.
+- **Publish:** clears the `page-texts` tag (reuse `globalCacheHooks`).
+- **Migration and tests:**
+  - migration via `migrate:create`
+  - unit tests for the merge (empty, partial and full override)
+  - int test that publishing refreshes the page
+
+## Phase 7: site changes from the feedback, ~1–1.5 days
+**Site-wide**
+- **Personal chat:**
+  - Every `groupUrl` prop becomes `whatsAppUrl`, fed by `personalChatUrl`. This touches the pages under `src/app/(site)/` plus `WhatsAppBand`, `TrialOffer`, `PriceCard`, `ContactDetails` and `SiteFooter`.
+  - `personalChatUrl` becomes required.
+  - `groupUrl` is removed (migration).
+  - The footer group link becomes a "WhatsApp" chat link.
+- **Copy:**
+  - The button label is "Schreib uns auf WhatsApp".
+  - Every "WhatsApp-Gruppe" sentence is replaced with her EasyWeek wording in `shared.ts`, `course.ts`, `courses.ts`, `contact.ts`, the meta descriptions and the Courses admin hint.
+- **EasyWeek field:** new BusinessSettings `booking.easyWeekUrl` (https validator), seeded with the EasyWeek URL.
+- **Medical note:** "Bei gesundheitlichen Bedenken halten Sie bitte vorab ärztliche Rücksprache."
+
+**Home**
+- The hero H1 is her full quote; its size is reduced via `clamp`. Check screenshots at 1440 and 390 px.
+- **Neu im Studio:**
+  - Courses get a `homeAnnouncement` group: `show` checkbox and `text` (max 140).
+  - The home page lists published courses that have it switched on, ordered by `order`. Each card uses the course's card image, badge and announcement text and links to the course.
+  - With one course, it renders a single wide card.
+  - `newInStudio.items`, their `COPY_MEDIA` entries and `resolveNewCourses` are replaced.
+- **Teacher card:** a 4th seal (RYS 200). Seals now come from Seitentexte.
+
+**Course template**
+- An optional section "Weitere Infos": heading plus paragraphs. It renders after Wirkung and only when filled.
+- Raise the hero-lead maximum length if the Klangschalen text needs it.
+
+**Yogaausbildung** (`src/components/teacherTraining/TrainingSections.tsx`)
+- **`TrainingDates`:**
+  - The right column shows `curriculumImage`, zoomable via the existing certificate lightbox.
+  - With no image, the "Die genauen Termine…" line shows.
+  - The weekends list, its copy and the `weekends` field are removed. The signup "Starten" text falls back to the version without a date.
+- **New "Professionelle Yogalehrerausbildung" block** under the hero: heading, tagline and the "Unsere Akkreditierungen" gallery, reusing the Über uns certificate grid and lightbox.
+- **Zertifizierung box:** gains the zoomable Musterzertifikat.
+- **Flyer:** "Flyer öffnen" uses the full-size flyer image; the flyer PDF download goes.
+
+**Preise**
+- **"Online anmelden" buttons:**
+  - The price card button for the `signup` action and the SignupWays button open the EasyWeek URL in a new tab, with the accessible name "… (öffnet EasyWeek)".
+  - The `signup` value is kept, so no enum migration is needed; its admin label becomes "Online anmelden (EasyWeek)".
+  - The "Im Anmeldeformular wählbar" checkbox is hidden.
+  - The SignupWays online text becomes "Kurs auswählen und Ihren Platz direkt online bei EasyWeek buchen."
+- The Teilnahmebedingungen section renders last, above the footer, with the existing Lexical renderer.
+
+**Forms**
+- New TechnicalSettings flags `signupForm` and `contactForm`, both default false.
+- **Signup off:** `/anmeldeformular/` uses `redirect()` to `/preise/` (307), and the footer link and sitemap entry go.
+- **Contact form off:** the Kontakt details span the full width.
+
+**Tests:** update the affected unit and E2E tests (forms, sitemap, footer, pricing). New tests cover:
+- the announcement selection
+- curriculum image present and missing
+- the EasyWeek links
+- the 307
+- no page containing "Gruppe"
+- axe on every changed page
+
+## Phase 8: content + staging rollout, ~1 day
+- **Text in code:** her texts go into the copy modules, which are also the Seitentexte defaults:
+  - Home: hero, lead, course intro, Prana, teacher card
+  - Über uns: Weg zum Yoga (5 paragraphs plus closing line), philosophy quote
+  - Ausbildung: hero, bilingual text, "Was du lernst"
+  - Preise and Kontakt leads
+  - the EasyWeek and WhatsApp wording
+- **Text in the database:** `seed/data/*.ts` and a new script `scripts/content/round-1.mts` hold the same values.
+  - **Courses:**
+    - **Hatha:** Für wen; 01 and 02 ("Asanas"); 4 benefits.
+    - **Rücken:** lead, Für wen, steps heading plus 4 items, "Wirkung von Rücken-Yoga" plus 4 items.
+    - **Klangschalen:** lead, Für wen plus quote, 3 steps, 4 benefits, FAQ (4 updated plus 1 new).
+    - **Rad Yoga:** "Neu" removed; 4 steps with "Entspannung"; "Wirkung von Wheel Yoga" plus 4 items.
+    - **Sport Balance:** "Neu" removed plus her 4 fixes.
+    - **Card texts:** overview version.
+    - **Psychologisches Yoga:** new course with badge "Demnächst", Für wen "Erwachsene", texts from Folien 1–4 and an announcement on the home page.
+    - **Jugendliche:** unpublished.
+  - **Prices:**
+    - Probestunde 20 € with "außer Psychologisches Yoga"
+    - 1× 85 €, 2× 145 €
+    - "Ohne Limit" 165 €
+    - 10er-Karte 200 €, 14 weeks
+    - Einzelstunde 85 €, 5er-Karte 400 €
+    - The Jugend group becomes "Neuer Gruppenkurs: Psychologisches Yoga", 35 €, linked to the course.
+  - **TeacherTraining:**
+    - 2,500 €; 1,000 € deposit; the rest within 5 months; 160 € membership
+    - 6 topics, 4th requirement, certification text
+    - teaser snippets
+    - curriculum image and new flyer image
+  - **Downloads:** swap the Vertrag PDF and delete the `teacher-training-flyer` entry.
+  - **BusinessSettings:** `personalChatUrl`, `easyWeekUrl`.
+  - **Seitentexte image arrays:**
+    - seals (+RYS 200)
+    - Über uns certificates (+ YA card, YA RYS 200 registration, Ukrainian YA registration, Namaste 300 h)
+    - accreditations (YA card, RYS seal, YA certificate, Ukrainian certificate, QR code)
+    - Musterzertifikat
+- **Images:**
+  - Prepared outside the repo: PDF pages to JPEG, plus a crop for the QR code.
+  - Stored in `seed/images/` like the existing photos.
+  - Whether to commit the derived certificate images is the user's call at commit time.
+- **Update script (REST over HTTPS):**
+  - Logs in as admin with a Payload cookie; the nginx basic auth goes in the `Authorization` header.
+  - Idempotent: matches by slug, tag or filename.
+  - `--dry-run` prints the planned changes.
+  - Finally switches the client's account to `editor`. Her email comes from an env var and is never hard-coded.
+- **Rollout** (the user runs the git, deploy and droplet steps per `docs/DEPLOY.md`):
+  1. Run the script against local dev.
+  2. Deploy (migrations run on start).
+  3. Download a fresh staging backup.
+  4. Run the script with `--dry-run` against staging, then for real.
+  5. Run the warm-up.
+  6. Check every page as a visitor, and the admin as editor and as admin.
+- **Manual checks on local and staging:**
+  - **As editor:**
+    - only Kurse, Preisgruppen, Medien, Yogaausbildung and her account
+    - no greyed-out field anywhere
+    - price change → publish → site updates
+    - adding a price row is impossible
+    - deleting a course is impossible; unpublishing works
+    - the curriculum image and flyer can be swapped, and "Flyer öffnen" opens the new image
+  - **As admin:** everything works, including a Seitentexte edit going live after publish.
+  - **Pages:**
+    - no "Gruppe" anywhere
+    - "Online anmelden" opens EasyWeek
+    - `/anmeldeformular/` returns 307 to `/preise/`
+    - Kontakt has no form
+    - the curriculum image is in the green band
+    - Neu im Studio shows Psychologisches Yoga
 
 ## Verification
 - `docker compose up -d db`, then `pnpm seed`, then `pnpm dev`.

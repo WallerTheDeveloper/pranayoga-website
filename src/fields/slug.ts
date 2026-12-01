@@ -1,5 +1,6 @@
 import type { FieldHook, PayloadRequest, SanitizedCollectionConfig, TextField } from 'payload'
 
+import { hideFromEditor } from '@/access'
 import { canResolveSlug, slugify } from '@/lib/validation/slug'
 
 import { label } from './labels'
@@ -60,7 +61,9 @@ function slugFromTitle(sourceField: string): FieldHook {
 
 /**
  * URL slug, made from the title until the first publish and locked after that (docs/PLAN.md
- * "Course URL slugs"). The hook decides the value, so the admin shows it read-only.
+ * "Course URL slugs"). The hook decides the value, so admins see it read-only and editors not at
+ * all. The hook is also the lock: field access can't be used here, because Payload checks it after
+ * `beforeValidate` hooks and would throw away the slug the hook made from the title.
  */
 export function slugField(sourceField = 'title'): TextField {
   return {
@@ -80,6 +83,7 @@ export function slugField(sourceField = 'title'): TextField {
     admin: {
       position: 'sidebar',
       readOnly: true,
+      condition: hideFromEditor,
       description: label(
         'Entsteht beim Speichern aus dem Titel. Nach der ersten Veröffentlichung bleibt es fest (Teil der Adresse).',
         'Made from the title on save. Fixed after the first publish (part of the URL).',

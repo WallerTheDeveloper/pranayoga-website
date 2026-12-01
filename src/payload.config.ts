@@ -40,6 +40,8 @@ export default buildConfig({
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
     meta: { titleSuffix: ' · Pranayoga Admin' },
+    // <html data-role> for the editor's admin CSS (custom.scss).
+    components: { providers: ['/components/admin/RoleProvider#RoleProvider'] },
     livePreview: {
       collections: [Courses.slug, PriceGroups.slug, Reviews.slug],
       globals: [BusinessSettings.slug, TeacherTraining.slug, LegalNotice.slug, PrivacyPolicy.slug],

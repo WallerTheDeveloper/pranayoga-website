@@ -119,7 +119,7 @@ describe('teacher training global', () => {
       expect(doc.teaser?.heading).toBe('Öffentlich')
     }
     const asAdmin = await payload.findGlobal({ slug: 'teacher-training', draft: true, user: admin })
-    expect(asAdmin.teaser.heading).toBe('Geheimer Entwurf')
+    expect(asAdmin.teaser?.heading).toBe('Geheimer Entwurf')
   })
 
   it('anonymous visitors cannot update it', async () => {

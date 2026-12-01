@@ -253,7 +253,7 @@ export interface Course {
   /**
    * Made from the title on save. Fixed after the first publish (part of the URL).
    */
-  slug: string;
+  slug?: string | null;
   /**
    * Lower numbers come first.
    */
@@ -319,11 +319,11 @@ export interface PriceGroup {
   /**
    * e.g. "Mitgliedschaft"
    */
-  kicker: string;
+  kicker?: string | null;
   /**
    * e.g. "Regelmäßig üben"
    */
-  title: string;
+  title?: string | null;
   description?: string | null;
   /**
    * At most one block site-wide is the trial lesson. Without one, the trial offer is hidden.
@@ -333,8 +333,8 @@ export interface PriceGroup {
         /**
          * e.g. "2× pro Woche"
          */
-        name: string;
-        badge: 'none' | 'popular' | 'promo';
+        name?: string | null;
+        badge?: ('none' | 'popular' | 'promo') | null;
         /**
          * Empty = not set yet; the line is hidden.
          */
@@ -352,7 +352,7 @@ export interface PriceGroup {
               id?: string | null;
             }[]
           | null;
-        action: 'signup' | 'whatsapp';
+        action?: ('signup' | 'whatsapp') | null;
         highlighted?: boolean | null;
         isTrial?: boolean | null;
         showInSignupForm?: boolean | null;
@@ -428,6 +428,10 @@ export interface Download {
 export interface User {
   id: number;
   name?: string | null;
+  /**
+   * Editor: courses, prices, images and teacher training. Admin: everything.
+   */
+  role?: ('admin' | 'editor') | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -780,6 +784,7 @@ export interface DownloadsSelect<T extends boolean = true> {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  role?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -985,7 +990,7 @@ export interface TeacherTraining {
   /**
    * Green block with the "Zur Yogaausbildung" button on every course page and the overview.
    */
-  teaser: {
+  teaser?: {
     heading: string;
     text?: string | null;
     /**

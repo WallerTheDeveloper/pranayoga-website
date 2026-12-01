@@ -2,7 +2,7 @@ import path from 'node:path'
 
 import type { CollectionConfig } from 'payload'
 
-import { anyone, isLoggedIn } from '@/access'
+import { anyone, hiddenFromEditor, isAdmin } from '@/access'
 import { collectionCacheHooks } from '@/cache/hooks'
 import { CACHE_TAGS } from '@/cache/tags'
 import { ADMIN_GROUPS, label } from '@/fields/labels'
@@ -32,6 +32,7 @@ export const Downloads: CollectionConfig = {
     group: ADMIN_GROUPS.content,
     useAsTitle: 'title',
     defaultColumns: ['title', 'usage', 'filename', 'updatedAt'],
+    hidden: hiddenFromEditor,
     description: label(
       'PDF-Dateien zum Herunterladen. Eine neue Version: Datei im selben Eintrag ersetzen.',
       'PDF files to download. For a new version, replace the file in the same entry.',
@@ -39,9 +40,9 @@ export const Downloads: CollectionConfig = {
   },
   access: {
     read: anyone,
-    create: isLoggedIn,
-    update: isLoggedIn,
-    delete: isLoggedIn,
+    create: isAdmin,
+    update: isAdmin,
+    delete: isAdmin,
   },
   hooks: collectionCacheHooks({ drafts: false, tags: downloadTags }),
   upload: {

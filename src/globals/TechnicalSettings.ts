@@ -1,6 +1,6 @@
 import type { GlobalConfig } from 'payload'
 
-import { isLoggedIn, publishedOrLoggedIn } from '@/access'
+import { hiddenFromEditor, isAdmin, publishedOrLoggedIn } from '@/access'
 import { globalCacheHooks } from '@/cache/hooks'
 import { CACHE_TAGS } from '@/cache/tags'
 import { seoGroup } from '@/fields/builders'
@@ -13,6 +13,7 @@ export const TechnicalSettings: GlobalConfig = {
   label: label('Technische Einstellungen', 'Technical settings'),
   admin: {
     group: ADMIN_GROUPS.technical,
+    hidden: hiddenFromEditor,
     description: label(
       'Technische Einstellungen. Bitte nur nach Absprache ändern.',
       'Technical settings. Change only after checking with the developer.',
@@ -20,8 +21,8 @@ export const TechnicalSettings: GlobalConfig = {
   },
   access: {
     read: publishedOrLoggedIn,
-    update: isLoggedIn,
-    readVersions: isLoggedIn,
+    update: isAdmin,
+    readVersions: isAdmin,
   },
   versions: {
     max: 25,

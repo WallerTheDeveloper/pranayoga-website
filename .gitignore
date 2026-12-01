@@ -40,3 +40,6 @@ npm-debug.log*
 
 .env.*
 .vscode
+
+/feedback
+/feedback-dont-commit

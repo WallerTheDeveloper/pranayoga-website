@@ -1,7 +1,7 @@
 import type { RedirectsPluginConfig } from '@payloadcms/plugin-redirects/types'
 import type { Field, FieldHook } from 'payload'
 
-import { isLoggedIn } from '@/access'
+import { hiddenFromEditor, isAdmin } from '@/access'
 import { collectionCacheHooks } from '@/cache/hooks'
 import { CACHE_TAGS } from '@/cache/tags'
 import { ADMIN_GROUPS, label } from '@/fields/labels'
@@ -58,16 +58,17 @@ export const redirectsPluginConfig: RedirectsPluginConfig = {
     admin: {
       group: ADMIN_GROUPS.technical,
       useAsTitle: 'from',
+      hidden: hiddenFromEditor,
       description: label(
         'Leitet alte Adressen dauerhaft auf neue Seiten um (technisch).',
         'Permanently forwards old addresses to new pages (technical).',
       ),
     },
     access: {
-      read: isLoggedIn,
-      create: isLoggedIn,
-      update: isLoggedIn,
-      delete: isLoggedIn,
+      read: isAdmin,
+      create: isAdmin,
+      update: isAdmin,
+      delete: isAdmin,
     },
     hooks: collectionCacheHooks({ drafts: false, tags: redirectTags }),
     fields: ({ defaultFields }) => withGuardrails(defaultFields),
