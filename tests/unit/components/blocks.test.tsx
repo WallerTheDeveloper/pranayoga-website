@@ -12,7 +12,14 @@ import { HomeHero } from '@/components/home/HomeHero'
 import { NewInStudio, resolveNewCourses } from '@/components/home/NewInStudio'
 import { homeCopy } from '@/content/copy/home'
 
-import { COURSES, copyImages, imageData, settingsView } from '../../fixtures/views'
+import {
+  COURSES,
+  copyImages,
+  imageData,
+  sealViews,
+  settingsView,
+  teacherCopyView,
+} from '../../fixtures/views'
 
 const contact = settingsView().contact
 const GROUP_URL = 'https://chat.whatsapp.com/abc'
@@ -130,7 +137,9 @@ describe('section blocks', () => {
   })
 
   it('TeacherCard shows portrait and decorative seals', () => {
-    render(<TeacherCard images={copyImages()} headingId="teacher-heading" />)
+    render(
+      <TeacherCard copy={teacherCopyView()} images={copyImages()} headingId="teacher-heading" />,
+    )
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Liudmyla Schiemann')
     expect(screen.getByRole('img', { name: 'Bild teacherPortrait' })).toBeInTheDocument()
     const seals = screen.getByRole('list', { name: /Yoga Alliance/ })
@@ -143,8 +152,18 @@ describe('section blocks', () => {
   })
 
   it('TeacherCard tolerates missing images', () => {
-    const { container } = render(<TeacherCard images={copyImages(false)} />)
+    const { container } = render(
+      <TeacherCard copy={teacherCopyView(sealViews(false))} images={copyImages(false)} />,
+    )
     expect(container.querySelectorAll('img')).toHaveLength(0)
+  })
+
+  it('TeacherCard shows every bio paragraph and leaves out an empty seal list', () => {
+    const copy = { ...teacherCopyView([]), bio: ['Erster Absatz.', 'Zweiter Absatz.'] }
+    render(<TeacherCard copy={copy} images={copyImages()} />)
+    expect(screen.getByText('Erster Absatz.')).toBeInTheDocument()
+    expect(screen.getByText('Zweiter Absatz.')).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: /Yoga Alliance/ })).toBeNull()
   })
 })
 

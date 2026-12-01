@@ -3,7 +3,7 @@ import { WhatsAppBand } from '@/components/blocks/WhatsAppBand'
 import { Eyebrow } from '@/components/ui/Eyebrow'
 import { IconDisc } from '@/components/ui/IconDisc'
 import { TextLink } from '@/components/ui/TextLink'
-import { courseCopy } from '@/content/copy/course'
+import type { PageCopy } from '@/content/copy'
 import { sharedCopy } from '@/content/copy/shared'
 import type { ContactData, CourseDetail, CoursePriceLine } from '@/content/types'
 import { routes } from '@/lib/routes'
@@ -11,6 +11,7 @@ import { routes } from '@/lib/routes'
 import styles from './CourseHero.module.css'
 
 interface CourseHeroProps {
+  copy: PageCopy<'course'>['hero']
   course: CourseDetail
   groupUrl: string | null
   contact: ContactData
@@ -22,8 +23,7 @@ export function priceLineText(line: CoursePriceLine): string {
 }
 
 /** Course page hero: icon and eyebrow, title, lead, audience tag, booking block, price line. */
-export function CourseHero({ course, groupUrl, contact }: CourseHeroProps) {
-  const copy = courseCopy.hero
+export function CourseHero({ copy, course, groupUrl, contact }: CourseHeroProps) {
   return (
     <PageHero
       crumbs={[{ label: sharedCopy.nav.courses, href: routes.courses() }, { label: course.title }]}

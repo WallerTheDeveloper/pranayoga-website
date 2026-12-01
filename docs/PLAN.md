@@ -741,6 +741,29 @@ The QR code for the accreditation gallery is cropped from her PDF.
     - she gets 403 on hidden collections
 
 ## Phase 6: page texts into the admin, ~1–1.5 days
+
+**Status:** built on 2026-12-01; waiting for review. Not committed (branch suggestion: `feat/page-texts`).
+- **Changed from the plan while building:**
+  - **Components:** they now get their texts as props instead of importing the copy modules (TeacherCard, SealList, CourseHero, SignupWays, AboutStory, PhilosophyQuote, BilingualBlock, TrainingDates). That's how the merged copy reaches them; the markup is the same.
+  - **Merge rules:** a text that is empty, only spaces or still has a `[…]` placeholder shows the code copy. An accent heading (text plus italic part) and the philosophy quote count as one unit: once the text is set, an empty accent means "no italic part". An empty paragraph or fact list shows the code's list.
+  - **Seals:** each row is image + `title` (required, e.g. "E-RYT 500") + `issuer` (optional, "Yoga Alliance"). Seals and certificates moved out of the code (`mediaRefs.ts`) into the global; the seed fills them.
+  - **Kursseiten:** two hints, `bookingHint` (hero) and `trialHint` (trial panel and schedule), shared by all course pages.
+  - **Über uns Prana band:** now shows the Startseite Prana text (one field for both, as planned). Before, the two texts differed slightly.
+  - **New texts that start empty:** the story's closing line and the professional block's tagline show nothing until filled in.
+  - **Yogaausbildung professional block, accreditations, sample certificate and the Preise terms:** admin fields and content-layer data only; Phase 7 renders them. The sample certificate field is `certificateImage` (not `sampleCertificate`), because the longer name made a Postgres foreign-key name over the 63-character limit. The accreditation array has `dbName: page_texts_accreditations` for the same reason.
+  - **Certificate alt text:** optional; falls back to the image's own alt text.
+  - **Defaults are stored on first save** (Payload's `defaultValue`): once the global is saved, later changes to the code copy don't show for fields with a stored value. Texts change in the admin from now on; a re-seed resets them.
+- **Access:** update and version history admin only, hidden from the editor; visitors read only the published version.
+- **Dev database:** schema pushed by starting `pnpm dev` once. The global is unpublished there, so pages show the code copy and **no seals or certificates** until someone fills and publishes Seitentexte.
+- **Staging rollout (important):** after the Phase 6 migration the global is empty on staging, so the seals (Startseite teacher card, Über uns) and the six certificates (Über uns) disappear until Seitentexte is published with them. Either deploy Phase 6 together with Phase 8's content step, or add the 3 seals and 6 certificates in the admin right after the deploy.
+- **Tests:**
+  - `tests/unit/content/page-texts.test.ts`: cleaning the global, and the merge with nothing, some and everything set.
+  - `tests/unit/cms/page-texts-config.test.ts`: every default fits its field, array defaults are fresh copies, no image defaults, admin-only access.
+  - `tests/int/page-texts.int.test.ts`: publishing clears the `page-texts` tag and the next read shows the new text (also on Über uns for the shared Prana text); a draft clears nothing and shows only in preview; an emptied field falls back; seals and certificates resolve and their images can't be deleted; the editor gets 403.
+  - Component tests take the new props, plus the closing line, a quote without accent and an empty seal list. `page-texts` added to the editor checks in `roles.int.test.ts` and `editor.spec.ts`.
+  - Results: Vitest 576 green (coverage 97.9 % statements, 92.1 % branches); Playwright 167 passed; lint, typecheck and Prettier clean; `pnpm build` green with every page still static/ISR; the CI migration drift check finds nothing.
+- **Code review (accepted):** the professional block, accreditations, sample certificate and terms can be filled in but don't show yet. Phase 7 renders them, and both phases go live together in Phase 8.
+
 - **New global `page-texts`** (label "Seitentexte"):
   - Admin-only, drafts, its own cache tag.
   - One tab per page:

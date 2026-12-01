@@ -1,6 +1,8 @@
 import type { CourseIconName } from '@/components/icons/courseIconNames'
 import type { Weekday } from '@/lib/format'
 
+import type { AccentHeading } from './copy/home'
+
 /**
  * View models returned by the content layer. Components only ever see these, never Payload
  * documents, so promoting a copy text to the admin later changes one repository function only.
@@ -255,4 +257,80 @@ export interface TechnicalSettingsView {
   defaultSeo: SeoData
   featureFlags: { introLoader: boolean; cookieBanner: boolean }
   googleMapsEmbedUrl: string | null
+}
+
+/** A Yoga Alliance seal (teacher card and the Über uns hero). */
+export interface SealView {
+  image: ImageData | null
+  /** "E-RYT 500" */
+  title: string
+  /** "Yoga Alliance" */
+  issuer: string | null
+}
+
+/** A zoomable certificate: Über uns qualifications and the teacher-training accreditations. */
+export interface CertificateView {
+  image: ImageData
+  caption: string
+}
+
+/**
+ * The published Seitentexte (`page-texts` global), cleaned up. A null text or an empty text list
+ * means "use the code copy" (src/content/mappers/pageCopy.ts). Image lists have no code default:
+ * an empty list hides its section.
+ */
+export interface PageTextsView {
+  home: {
+    heroHeading: AccentHeading | null
+    heroLead: string | null
+    coursesIntro: string | null
+    newInStudioEyebrow: string | null
+    newInStudioHeading: AccentHeading | null
+    /** Also the Prana band on Über uns. */
+    pranaText: string | null
+    teacherExperience: string | null
+    teacherBio: string[]
+    teacherQuote: string | null
+    seals: SealView[]
+  }
+  courses: {
+    heroLead: string | null
+    timesHeading: string | null
+    timesText: string | null
+  }
+  coursePages: {
+    bookingHint: string | null
+    trialHint: string | null
+    medicalNote: string | null
+  }
+  about: {
+    heroLead: string | null
+    storyHeading: string | null
+    storyParagraphs: string[]
+    storyClosing: string | null
+    storyTraining: string | null
+    storyFacts: TeacherTrainingFact[]
+    philosophy: AccentHeading | null
+    certificates: CertificateView[]
+  }
+  training: {
+    heroHeading: AccentHeading | null
+    heroLead: string | null
+    professionalHeading: string | null
+    professionalTagline: string | null
+    accreditations: CertificateView[]
+    bilingualText: string | null
+    datesText: string | null
+    certificateImage: ImageData | null
+  }
+  pricing: {
+    heroLead: string | null
+    onlineText: string | null
+    contractText: string | null
+    /** Teilnahmebedingungen; null while empty. */
+    terms: RichTextData | null
+  }
+  contact: {
+    lead: string | null
+  }
 }

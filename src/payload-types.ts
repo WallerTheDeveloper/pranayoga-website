@@ -100,6 +100,7 @@ export interface Config {
   globals: {
     'business-settings': BusinessSetting;
     'teacher-training': TeacherTraining;
+    'page-texts': PageText;
     'legal-notice': LegalNotice;
     'privacy-policy': PrivacyPolicy;
     'technical-settings': TechnicalSetting;
@@ -107,6 +108,7 @@ export interface Config {
   globalsSelect: {
     'business-settings': BusinessSettingsSelect<false> | BusinessSettingsSelect<true>;
     'teacher-training': TeacherTrainingSelect<false> | TeacherTrainingSelect<true>;
+    'page-texts': PageTextsSelect<false> | PageTextsSelect<true>;
     'legal-notice': LegalNoticeSelect<false> | LegalNoticeSelect<true>;
     'privacy-policy': PrivacyPolicySelect<false> | PrivacyPolicySelect<true>;
     'technical-settings': TechnicalSettingsSelect<false> | TechnicalSettingsSelect<true>;
@@ -1019,6 +1021,288 @@ export interface TeacherTraining {
   createdAt?: string | null;
 }
 /**
+ * Texts on the website, by page. An empty text field shows the default text; an empty image list hides its section.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "page-texts".
+ */
+export interface PageText {
+  id: number;
+  home?: {
+    /**
+     * The italic part comes last. When the text is empty, the default text is shown; the italic part may stay empty.
+     */
+    heroHeading?: {
+      /**
+       * Set upright.
+       */
+      text?: string | null;
+      /**
+       * Follows in italic at the end.
+       */
+      accent?: string | null;
+    };
+    /**
+     * When empty, the default text is shown.
+     */
+    heroLead?: string | null;
+    /**
+     * When empty, the default text is shown.
+     */
+    coursesIntro?: string | null;
+    /**
+     * When empty, the default text is shown.
+     */
+    newInStudioEyebrow?: string | null;
+    /**
+     * The italic part comes last. When the text is empty, the default text is shown; the italic part may stay empty.
+     */
+    newInStudioHeading?: {
+      /**
+       * Set upright.
+       */
+      text?: string | null;
+      /**
+       * Follows in italic at the end.
+       */
+      accent?: string | null;
+    };
+    /**
+     * When empty, the default text is shown.
+     */
+    teacherExperience?: string | null;
+    /**
+     * With no entries, the default text is shown.
+     */
+    teacherBio?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * When empty, the default text is shown.
+     */
+    teacherQuote?: string | null;
+    /**
+     * Also in the Über uns hero. With no entries, the row of seals is hidden.
+     */
+    seals?:
+      | {
+          /**
+           * Small image: shorter side at least 330 pixels.
+           */
+          image: number | Media;
+          /**
+           * e.g. "E-RYT 500"
+           */
+          title: string;
+          /**
+           * e.g. "Yoga Alliance"
+           */
+          issuer?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Shown on the home page and on Über uns. When empty, the default text is shown.
+     */
+    pranaText?: string | null;
+  };
+  courses?: {
+    /**
+     * When empty, the default text is shown.
+     */
+    heroLead?: string | null;
+    /**
+     * When empty, the default text is shown.
+     */
+    timesHeading?: string | null;
+    /**
+     * When empty, the default text is shown.
+     */
+    timesText?: string | null;
+  };
+  coursePages?: {
+    /**
+     * When empty, the default text is shown.
+     */
+    bookingHint?: string | null;
+    /**
+     * When empty, the default text is shown.
+     */
+    trialHint?: string | null;
+    /**
+     * When empty, the default text is shown.
+     */
+    medicalNote?: string | null;
+  };
+  about?: {
+    /**
+     * When empty, the default text is shown.
+     */
+    heroLead?: string | null;
+    /**
+     * When empty, the default text is shown.
+     */
+    storyHeading?: string | null;
+    /**
+     * With no entries, the default text is shown.
+     */
+    storyParagraphs?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * One line under the paragraphs. Empty = no closing line.
+     */
+    storyClosing?: string | null;
+    /**
+     * When empty, the default text is shown.
+     */
+    storyTraining?: string | null;
+    /**
+     * The column beside the text. With no entries, the default facts are shown.
+     */
+    storyFacts?:
+      | {
+          value: string;
+          label: string;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * The italic part comes last. When the text is empty, the default text is shown; the italic part may stay empty.
+     */
+    philosophy?: {
+      /**
+       * Set upright.
+       */
+      text?: string | null;
+      /**
+       * Follows in italic at the end.
+       */
+      accent?: string | null;
+    };
+    /**
+     * Zoomable certificates. With no entries, the section is hidden.
+     */
+    certificates?:
+      | {
+          /**
+           * Feature image: shorter side at least 600 pixels.
+           */
+          image: number | Media;
+          caption: string;
+          /**
+           * For the full-size view. Empty = the image's own alt text.
+           */
+          alt?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  training?: {
+    /**
+     * The italic part comes last. When the text is empty, the default text is shown; the italic part may stay empty.
+     */
+    heroHeading?: {
+      /**
+       * Set upright.
+       */
+      text?: string | null;
+      /**
+       * Follows in italic at the end.
+       */
+      accent?: string | null;
+    };
+    /**
+     * When empty, the default text is shown.
+     */
+    heroLead?: string | null;
+    /**
+     * When empty, the default text is shown.
+     */
+    professionalHeading?: string | null;
+    /**
+     * Empty = no tagline.
+     */
+    professionalTagline?: string | null;
+    /**
+     * With no entries, the gallery is hidden.
+     */
+    accreditations?:
+      | {
+          /**
+           * Feature image: shorter side at least 600 pixels.
+           */
+          image: number | Media;
+          caption: string;
+          /**
+           * For the full-size view. Empty = the image's own alt text.
+           */
+          alt?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * When empty, the default text is shown.
+     */
+    bilingualText?: string | null;
+    /**
+     * When empty, the default text is shown.
+     */
+    datesText?: string | null;
+    /**
+     * In the "Zertifizierung" box, zoomable. Empty = no image.
+     */
+    certificateImage?: (number | null) | Media;
+  };
+  pricing?: {
+    /**
+     * When empty, the default text is shown.
+     */
+    heroLead?: string | null;
+    /**
+     * When empty, the default text is shown.
+     */
+    onlineText?: string | null;
+    /**
+     * When empty, the default text is shown.
+     */
+    contractText?: string | null;
+    /**
+     * At the bottom of the pricing page. Empty = the section is hidden. Paragraphs with [square brackets] stay hidden.
+     */
+    terms?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+  };
+  contact?: {
+    /**
+     * When empty, the default text is shown.
+     */
+    lead?: string | null;
+  };
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * Legal text. Paste only the text provided by your legal advisor.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1220,6 +1504,138 @@ export interface TeacherTrainingSelect<T extends boolean = true> {
               id?: T;
             };
         priceNote?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "page-texts_select".
+ */
+export interface PageTextsSelect<T extends boolean = true> {
+  home?:
+    | T
+    | {
+        heroHeading?:
+          | T
+          | {
+              text?: T;
+              accent?: T;
+            };
+        heroLead?: T;
+        coursesIntro?: T;
+        newInStudioEyebrow?: T;
+        newInStudioHeading?:
+          | T
+          | {
+              text?: T;
+              accent?: T;
+            };
+        teacherExperience?: T;
+        teacherBio?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        teacherQuote?: T;
+        seals?:
+          | T
+          | {
+              image?: T;
+              title?: T;
+              issuer?: T;
+              id?: T;
+            };
+        pranaText?: T;
+      };
+  courses?:
+    | T
+    | {
+        heroLead?: T;
+        timesHeading?: T;
+        timesText?: T;
+      };
+  coursePages?:
+    | T
+    | {
+        bookingHint?: T;
+        trialHint?: T;
+        medicalNote?: T;
+      };
+  about?:
+    | T
+    | {
+        heroLead?: T;
+        storyHeading?: T;
+        storyParagraphs?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        storyClosing?: T;
+        storyTraining?: T;
+        storyFacts?:
+          | T
+          | {
+              value?: T;
+              label?: T;
+              id?: T;
+            };
+        philosophy?:
+          | T
+          | {
+              text?: T;
+              accent?: T;
+            };
+        certificates?:
+          | T
+          | {
+              image?: T;
+              caption?: T;
+              alt?: T;
+              id?: T;
+            };
+      };
+  training?:
+    | T
+    | {
+        heroHeading?:
+          | T
+          | {
+              text?: T;
+              accent?: T;
+            };
+        heroLead?: T;
+        professionalHeading?: T;
+        professionalTagline?: T;
+        accreditations?:
+          | T
+          | {
+              image?: T;
+              caption?: T;
+              alt?: T;
+              id?: T;
+            };
+        bilingualText?: T;
+        datesText?: T;
+        certificateImage?: T;
+      };
+  pricing?:
+    | T
+    | {
+        heroLead?: T;
+        onlineText?: T;
+        contractText?: T;
+        terms?: T;
+      };
+  contact?:
+    | T
+    | {
+        lead?: T;
       };
   _status?: T;
   updatedAt?: T;

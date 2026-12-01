@@ -84,6 +84,7 @@ export default async function PricingPage() {
 
       <Section labelledBy="signup-ways-heading">
         <SignupWays
+          copy={copy.signupWays}
           contract={downloads['membership-contract']}
           bank={settings.bank}
           headingId="signup-ways-heading"

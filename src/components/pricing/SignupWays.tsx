@@ -4,6 +4,7 @@ import { BankIcon, DownloadIcon, FormIcon } from '@/components/icons/UiIcons'
 import { Button } from '@/components/ui/Button'
 import { Eyebrow } from '@/components/ui/Eyebrow'
 import { Heading } from '@/components/ui/Heading'
+import type { PageCopy } from '@/content/copy'
 import { pricingCopy } from '@/content/copy/pricing'
 import type { BusinessSettingsView, DownloadView } from '@/content/types'
 import { routes } from '@/lib/routes'
@@ -12,6 +13,7 @@ import { IbanCopyButton } from './IbanCopyButton'
 import styles from './SignupWays.module.css'
 
 interface SignupWaysProps {
+  copy: PageCopy<'pricing'>['signupWays']
   /** The membership contract PDF; its card is left out until one is uploaded. */
   contract: DownloadView | null
   bank: BusinessSettingsView['bank']
@@ -43,8 +45,7 @@ interface BankRow {
 }
 
 /** "So melden Sie sich an": online, by contract, by bank transfer. Missing ways are left out. */
-export function SignupWays({ contract, bank, headingId }: SignupWaysProps) {
-  const copy = pricingCopy.signupWays
+export function SignupWays({ copy, contract, bank, headingId }: SignupWaysProps) {
   const bankCopy = pricingCopy.bank
   const count = 1 + (contract ? 1 : 0) + (bank.iban ? 1 : 0)
   const rows: BankRow[] = [

@@ -1,4 +1,6 @@
 import { COPY_MEDIA_KEYS } from '@/content/copy/mediaRefs'
+import { PAGE_COPY_OVERLAYS } from '@/content/mappers/pageCopy'
+import { toPageTexts } from '@/content/mappers/pageTexts'
 import { toBusinessSettings } from '@/content/mappers/settings'
 import type { CopyImages } from '@/content/media'
 import type {
@@ -6,6 +8,8 @@ import type {
   CourseDetail,
   CourseSummary,
   ImageData,
+  PageTextsView,
+  SealView,
   TeacherTrainingView,
 } from '@/content/types'
 
@@ -26,6 +30,27 @@ export function copyImages(filled = true): CopyImages {
   return Object.fromEntries(
     COPY_MEDIA_KEYS.map((key) => [key, filled ? imageData({ alt: `Bild ${key}` }) : null]),
   ) as CopyImages
+}
+
+/** Seitentexte with nothing filled in: every page shows its code copy, image lists are empty. */
+export function emptyPageTexts(): PageTextsView {
+  return toPageTexts(null)
+}
+
+export function sealViews(withImages = true): SealView[] {
+  return ['E-RYT 200', 'E-RYT 500', 'YACEP'].map((title) => ({
+    image: withImages ? imageData({ alt: `Siegel ${title}` }) : null,
+    title,
+    issuer: 'Yoga Alliance',
+  }))
+}
+
+/** The teacher copy as getPageCopy('teacher') returns it, with the given seals. */
+export function teacherCopyView(
+  seals: SealView[] = sealViews(),
+): ReturnType<typeof PAGE_COPY_OVERLAYS.teacher> {
+  const texts = emptyPageTexts()
+  return PAGE_COPY_OVERLAYS.teacher({ ...texts, home: { ...texts.home, seals } })
 }
 
 export function settingsView(

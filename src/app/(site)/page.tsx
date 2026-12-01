@@ -30,8 +30,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [copy, settings, courses, reviews, trial, images] = await Promise.all([
+  const [copy, teacher, settings, courses, reviews, trial, images] = await Promise.all([
     getPageCopy('home'),
+    getPageCopy('teacher'),
     getBusinessSettings(),
     getCourses(),
     getReviews(),
@@ -81,7 +82,7 @@ export default async function HomePage() {
       ) : null}
 
       <Section labelledBy="teacher-heading">
-        <TeacherCard images={images} headingId="teacher-heading" />
+        <TeacherCard copy={teacher} images={images} headingId="teacher-heading" />
       </Section>
 
       <PranaBand word={copy.prana.word} eyebrow={copy.prana.eyebrow} text={copy.prana.text} />

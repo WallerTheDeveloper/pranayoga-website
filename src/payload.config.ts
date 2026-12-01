@@ -18,6 +18,7 @@ import { Reviews } from './collections/Reviews'
 import { Users } from './collections/Users'
 import { BusinessSettings } from './globals/BusinessSettings'
 import { LegalNotice, PrivacyPolicy } from './globals/legal'
+import { PageTexts } from './globals/pageTexts'
 import { TeacherTraining } from './globals/TeacherTraining'
 import { TechnicalSettings } from './globals/TechnicalSettings'
 import { getServerEnv, shouldMigrateOnStart, shouldPushSchema } from './lib/env'
@@ -44,7 +45,13 @@ export default buildConfig({
     components: { providers: ['/components/admin/RoleProvider#RoleProvider'] },
     livePreview: {
       collections: [Courses.slug, PriceGroups.slug, Reviews.slug],
-      globals: [BusinessSettings.slug, TeacherTraining.slug, LegalNotice.slug, PrivacyPolicy.slug],
+      globals: [
+        BusinessSettings.slug,
+        TeacherTraining.slug,
+        PageTexts.slug,
+        LegalNotice.slug,
+        PrivacyPolicy.slug,
+      ],
       breakpoints: [
         { name: 'mobile', label: 'Handy', width: 390, height: 844 },
         { name: 'tablet', label: 'Tablet', width: 768, height: 1024 },
@@ -70,7 +77,14 @@ export default buildConfig({
     fallbackLanguage: 'de',
   },
   collections: [Courses, PriceGroups, Reviews, Media, Downloads, Users],
-  globals: [BusinessSettings, TeacherTraining, LegalNotice, PrivacyPolicy, TechnicalSettings],
+  globals: [
+    BusinessSettings,
+    TeacherTraining,
+    PageTexts,
+    LegalNotice,
+    PrivacyPolicy,
+    TechnicalSettings,
+  ],
   editor: lexicalEditor(),
   graphQL: { disable: true },
   cors: [env.NEXT_PUBLIC_SERVER_URL],

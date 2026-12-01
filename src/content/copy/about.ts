@@ -1,12 +1,10 @@
-import type { AccentHeading } from './home'
+import { homeCopy, type AccentHeading } from './home'
 import type { CopyMediaKey } from './mediaRefs'
 
-export interface CertificateCopy {
-  image: CopyMediaKey
-  caption: string
-}
-
-/** Über uns (Ueber-uns.dc.html). Address and booking details come from the admin. */
+/**
+ * Über uns (Ueber-uns.dc.html). Address and booking details come from the admin. Lead, story,
+ * philosophy and Prana text are Seitentexte defaults; the certificates are Seitentexte images.
+ */
 export const aboutCopy = {
   meta: {
     title: 'Über uns',
@@ -29,6 +27,8 @@ export const aboutCopy = {
       'Nach meiner sportlichen Karriere in der Ukraine habe ich mit 16 Jahren Yoga für mich entdeckt. Seitdem praktiziere ich Yoga, trage es in meinem Herzen und möchte mein Wissen mit anderen Menschen teilen.',
       'Zu meiner Ausbildung gehören ein medizinischer Bachelor und ein Abschluss an der pädagogischen Universität. Zurzeit studiere ich Psychotherapie.',
     ],
+    /** A last line under the paragraphs; empty = not shown. */
+    closing: '',
     trainingEyebrow: 'Ausbildung',
     training:
       'Ausbildungen im Arhanta Yoga Ashram in den Niederlanden und bei der Ukrainian Yoga Alliance – eine qualifizierte internationale Ausbildung.',
@@ -58,11 +58,8 @@ export const aboutCopy = {
     accent: 'es ist meine Lebensphilosophie.',
     author: 'Liudmyla Schiemann',
   },
-  prana: {
-    word: 'Prana',
-    eyebrow: 'Warum Prana?',
-    text: 'Weil Prana auf Sanskrit die Lebensenergie bedeutet – die Kraft, die das Fundament allen Lebens bildet: der Atem.',
-  },
+  /** The same band as on the home page; one Seitentexte field feeds both. */
+  prana: homeCopy.prana,
   certificates: {
     eyebrow: 'Zertifikate',
     heading: 'Qualifikationen',
@@ -70,26 +67,6 @@ export const aboutCopy = {
     hint: 'Tippen oder klicken Sie auf ein Zertifikat, um es in voller Größe zu sehen.',
     /** Shown on each thumbnail and, with the caption, its accessible name. */
     zoom: 'Vergrößern',
-    items: [
-      {
-        image: 'certificateHatha',
-        caption: 'Hatha Yoga Teacher Training, 200 Stunden – Arhanta Yoga Ashram, Niederlande',
-      },
-      { image: 'certificateYin', caption: 'Yin Yoga Teacher Training, 50 Stunden – Arhanta Yoga' },
-      {
-        image: 'certificatePrenatal',
-        caption: 'Prenatal Yoga Teacher Training, 85 Stunden – Arhanta Yoga',
-      },
-      {
-        image: 'certificateAppreciation',
-        caption: 'Certificate of Appreciation – Ukrainian Yoga Alliance',
-      },
-      { image: 'certificateIntroduction', caption: 'Introduction to Yoga Theory and Practice' },
-      {
-        image: 'certificateIntroductionRu',
-        caption: 'Einführung in Theorie und Praxis des Yoga (russischsprachiges Zertifikat)',
-      },
-    ] as const satisfies readonly CertificateCopy[],
     lightbox: {
       label: 'Zertifikat in voller Größe',
       close: 'Schließen',

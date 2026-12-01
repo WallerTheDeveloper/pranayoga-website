@@ -6,14 +6,11 @@ import { useCallback, useRef, useState, type KeyboardEvent, type MouseEvent } fr
 import { ArrowIcon, ArrowLeftIcon, CloseIcon, PlusIcon } from '@/components/icons/UiIcons'
 import { ContainedImage } from '@/components/ui/TreatedImage'
 import { aboutCopy } from '@/content/copy/about'
-import type { ImageData } from '@/content/types'
+import type { CertificateView } from '@/content/types'
 
 import styles from './CertificateGallery.module.css'
 
-export interface Certificate {
-  image: ImageData
-  caption: string
-}
+export type Certificate = CertificateView
 
 interface CertificateGalleryProps {
   certificates: readonly Certificate[]

@@ -82,12 +82,12 @@ export default async function TeacherTrainingPage() {
       </Section>
 
       <Section tone="sand" paper labelledBy="bilingual-heading">
-        <BilingualBlock headingId="bilingual-heading" />
+        <BilingualBlock bilingual={copy.bilingual} headingId="bilingual-heading" />
         <TopicList training={training} headingId="topics-heading" />
       </Section>
 
       <Section tone="moss" labelledBy="dates-heading">
-        <TrainingDates training={training} headingId="dates-heading" />
+        <TrainingDates training={training} dates={copy.dates} headingId="dates-heading" />
       </Section>
 
       <Section labelledBy="costs-heading" innerClassName={styles.twoColumns}>

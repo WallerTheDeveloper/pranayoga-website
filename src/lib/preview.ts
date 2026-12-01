@@ -32,6 +32,8 @@ export function previewPathFor(source: PreviewSource): string | null {
   if (source.kind === 'global') {
     switch (source.slug) {
       case 'business-settings':
+      // Seitentexte spans every page; the preview opens the home page.
+      case 'page-texts':
         return routes.home()
       case 'teacher-training':
         return routes.teacherTraining()

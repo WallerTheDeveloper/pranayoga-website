@@ -3,6 +3,7 @@ import { Eyebrow } from '@/components/ui/Eyebrow'
 import { Heading } from '@/components/ui/Heading'
 import { TextLink } from '@/components/ui/TextLink'
 import { TreatedImage } from '@/components/ui/TreatedImage'
+import type { PageCopy } from '@/content/copy'
 import { aboutCopy } from '@/content/copy/about'
 import { sharedCopy } from '@/content/copy/shared'
 import type { ContactData, ImageData } from '@/content/types'
@@ -10,9 +11,15 @@ import { routes } from '@/lib/routes'
 
 import styles from './About.module.css'
 
-/** "Weg zum Yoga": her story and training on the left, three facts on the right. */
-export function AboutStory({ headingId }: { headingId: string }) {
-  const copy = aboutCopy.story
+type AboutCopy = PageCopy<'about'>
+
+interface AboutStoryProps {
+  copy: AboutCopy['story']
+  headingId: string
+}
+
+/** "Weg zum Yoga": her story and training on the left, the facts on the right. */
+export function AboutStory({ copy, headingId }: AboutStoryProps) {
   return (
     <div className={styles.storyGrid}>
       <div className={styles.storyText}>
@@ -22,10 +29,11 @@ export function AboutStory({ headingId }: { headingId: string }) {
             {copy.heading}
           </Heading>
           {copy.paragraphs.map((paragraph, index) => (
-            <p key={paragraph} className={index === 0 ? styles.body : styles.muted}>
+            <p key={`${index}-${paragraph}`} className={index === 0 ? styles.body : styles.muted}>
               {paragraph}
             </p>
           ))}
+          {copy.closing ? <p className={`serif ${styles.closing}`}>{copy.closing}</p> : null}
         </div>
         <div className={`${styles.block} ${styles.training}`}>
           <Eyebrow>{copy.trainingEyebrow}</Eyebrow>
@@ -33,8 +41,8 @@ export function AboutStory({ headingId }: { headingId: string }) {
         </div>
       </div>
       <dl className={styles.facts} aria-label={copy.factsLabel}>
-        {copy.facts.map((fact) => (
-          <div key={fact.value} className={styles.fact}>
+        {copy.facts.map((fact, index) => (
+          <div key={`${index}-${fact.value}`} className={styles.fact}>
             <dt className={`serif ${styles.factValue}`}>{fact.value}</dt>
             <dd className={styles.factLabel}>{fact.label}</dd>
           </div>
@@ -73,9 +81,13 @@ export function TravelGallery({ images, headingId }: TravelGalleryProps) {
   )
 }
 
+interface PhilosophyQuoteProps {
+  copy: AboutCopy['philosophy']
+  headingId: string
+}
+
 /** "Lebensphilosophie": her credo as a large centred quote. */
-export function PhilosophyQuote({ headingId }: { headingId: string }) {
-  const copy = aboutCopy.philosophy
+export function PhilosophyQuote({ copy, headingId }: PhilosophyQuoteProps) {
   return (
     <figure className={styles.philosophy}>
       <h2 id={headingId} className={styles.philosophyEyebrow}>
@@ -83,7 +95,13 @@ export function PhilosophyQuote({ headingId }: { headingId: string }) {
       </h2>
       <blockquote className={styles.quote}>
         <p className="serif">
-          „{copy.quote} <em>{copy.accent}</em>“
+          {copy.accent ? (
+            <>
+              „{copy.quote} <em>{copy.accent}</em>“
+            </>
+          ) : (
+            `„${copy.quote}“`
+          )}
         </p>
       </blockquote>
       <figcaption className={styles.author}>{copy.author}</figcaption>
