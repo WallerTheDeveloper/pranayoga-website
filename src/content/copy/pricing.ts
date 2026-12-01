@@ -9,12 +9,12 @@ export const pricingCopy = {
   meta: {
     title: 'Mitgliedschaft & Preise',
     description:
-      'Probestunde, Mitgliedschaft, 10er-Karte, Jugend-Yoga und Privatstunden im Prana Yoga Studio Essen – mit Online-Anmeldung, Vertrag zum Herunterladen und Bankverbindung.',
+      'Probestunde, Mitgliedschaft, 10er-Karte, Psychologisches Yoga und Privatstunden im Prana Yoga Studio Essen – mit Online-Anmeldung, Vertrag zum Herunterladen und Bankverbindung.',
   },
   breadcrumb: 'Mitgliedschaft & Preise',
   hero: {
     heading: { text: 'Mitgliedschaft', accent: '& Preise' } satisfies AccentHeading,
-    lead: 'Das Beste, was Sie für sich tun können: Ihre Wirbelsäule rechtzeitig stärken. Investieren Sie in Ihre Gesundheit.',
+    lead: 'Investieren Sie heute in Ihre Gesundheit, um morgen mehr Lebensqualität zu genießen. Gesundheit ist kein Luxus, sondern eine bewusste Investition in sich selbst.',
     image: 'pricingHero' as CopyMediaKey,
   },
   card: {

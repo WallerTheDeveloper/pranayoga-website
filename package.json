@@ -20,6 +20,7 @@
     "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
     "seed": "cross-env NODE_OPTIONS=--no-deprecation tsx seed/seed.ts",
+    "content:round-1": "tsx scripts/content/round-1.mts",
     "test": "cross-env NODE_OPTIONS=--no-deprecation vitest run",
     "test:unit": "cross-env NODE_OPTIONS=--no-deprecation vitest run --project unit",
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --project int",

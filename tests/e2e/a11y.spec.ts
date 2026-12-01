@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { seedCourses } from '../../seed/data/courses'
+import { publishedSeedCourses } from '../../seed/data/courses'
 import { seriousViolations } from './axe'
 import { INFO_PAGES } from './pages'
 
@@ -53,7 +53,7 @@ test('course overview, phone @mobile', async ({ page }) => {
 })
 
 // Each course uses other template variants (photos, quote, side image), so check them all.
-for (const course of seedCourses) {
+for (const course of publishedSeedCourses) {
   test(`${course.title}, desktop`, async ({ page }) => {
     await page.goto(`/kurse/${course.slug}/`)
     expect(await seriousViolations(page)).toEqual([])

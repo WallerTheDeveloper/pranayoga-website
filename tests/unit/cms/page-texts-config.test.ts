@@ -34,7 +34,7 @@ const ALL = leaves(PageTexts.fields)
 const byPath = new Map(ALL.map((leaf) => [leaf.path, leaf.field]))
 
 /** Texts whose code copy is empty: nothing shows until the admin fills them in. */
-const STARTS_EMPTY = new Set(['about.storyClosing', 'training.professionalTagline'])
+const STARTS_EMPTY = new Set(['home.newInStudioHeading.accent'])
 
 function arrayDefault(field: ArrayField): unknown[] {
   const value = field.defaultValue

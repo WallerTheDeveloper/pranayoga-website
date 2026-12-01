@@ -1,16 +1,32 @@
 import { pageTextDefaultsData, type PageTextData } from '@/globals/pageTexts/defaults'
 
-import { SEED_CERTIFICATES, SEED_SEALS } from '../data/pageTexts'
-import { mediaId, SEED_WRITE, type SeedContext } from './context'
+import {
+  SEED_ACCREDITATIONS,
+  SEED_CERTIFICATES,
+  SEED_PRICING_TERMS_IMAGE,
+  SEED_SAMPLE_CERTIFICATE,
+  SEED_SEALS,
+  seedPricingTerms,
+  type SeedCertificate,
+} from '../data/pageTexts'
+import { mediaId, SEED_WRITE, type MediaRefs, type SeedContext } from './context'
 
 const PUBLISH = { ...SEED_WRITE, draft: false } as const
 
+function captionedImages(ctx: MediaRefs, images: readonly SeedCertificate[]) {
+  return images.map((image) => ({
+    image: mediaId(ctx, image.file),
+    caption: image.caption,
+    alt: null,
+  }))
+}
+
 /**
  * The whole Seitentexte global: every text at its default (the code copy), so a re-run resets
- * admin edits like the rest of the seed, plus the design's seals and certificates. Lists the
- * design doesn't fill (accreditations, sample certificate, terms) stay empty.
+ * admin edits like the rest of the seed, plus the seals, certificates, accreditations, sample
+ * certificate and Teilnahmebedingungen.
  */
-function pageTextsData(ctx: SeedContext): PageTextData {
+export function pageTextsData(ctx: MediaRefs): PageTextData {
   const base = pageTextDefaultsData()
   return {
     ...base,
@@ -22,13 +38,16 @@ function pageTextsData(ctx: SeedContext): PageTextData {
         issuer: seal.issuer,
       })),
     },
-    about: {
-      ...base.about,
-      certificates: SEED_CERTIFICATES.map((certificate) => ({
-        image: mediaId(ctx, certificate.file),
-        caption: certificate.caption,
-        alt: null,
-      })),
+    about: { ...base.about, certificates: captionedImages(ctx, SEED_CERTIFICATES) },
+    training: {
+      ...base.training,
+      accreditations: captionedImages(ctx, SEED_ACCREDITATIONS),
+      certificateImage: mediaId(ctx, SEED_SAMPLE_CERTIFICATE),
+    },
+    pricing: {
+      ...base.pricing,
+      termsImage: mediaId(ctx, SEED_PRICING_TERMS_IMAGE),
+      terms: seedPricingTerms(),
     },
   }
 }

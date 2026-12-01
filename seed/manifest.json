@@ -106,13 +106,13 @@
       "blob": "90d8ca3553dc668d6b36f725b1f01587",
       "file": "hatha-calm-stretch-studio.jpg",
       "alt": "Ruhige Dehnhaltung im hellen Studio.",
-      "pages": ["course:hatha-yoga"]
+      "pages": ["course:hatha-yoga", "courses", "course:psychologisches-yoga"]
     },
     {
       "blob": "2ed5f440be07f2e36e25b03bf384930e",
       "file": "hatha-seated-from-above.jpg",
       "alt": "Sitzende Haltung von oben fotografiert.",
-      "pages": ["course:hatha-yoga"]
+      "pages": ["course:hatha-yoga", "course:psychologisches-yoga"]
     },
     {
       "blob": "a606daa4638a098dcd7a140b890a1dc8",
@@ -355,9 +355,23 @@
       "pages": ["teacher-training"]
     },
     {
-      "blob": "e002804ea30211ba2db1174122a78b5d",
-      "file": "teacher-training-flyer.png",
-      "alt": "Flyer Yoga Teacher Training 200: Inhalte, Kosten, Voraussetzungen und Kontakt. Alle Angaben stehen auch auf dieser Seite.",
+      "file": "certificate-sample-teacher-training.jpg",
+      "alt": "Musterzertifikat der Hatha-Yogalehrerausbildung (200 Stunden) im Prana Yoga Studio Essen.",
+      "pages": ["teacher-training"]
+    },
+    {
+      "file": "pricing-terms.jpg",
+      "alt": "Teilnahmebedingungen von Prana Yoga: Pünktlichkeit, Gesundheit, 10er-Karte, Absagen, Probestunden, Änderungen, Yogamatten, Handys und Haftung.",
+      "pages": ["pricing"]
+    },
+    {
+      "file": "teacher-training-curriculum.jpg",
+      "alt": "Ausbildungsplan der Yogalehrerausbildung 200: Theorie und Praxis in elf Blöcken. Die Inhalte stehen auch auf dieser Seite.",
+      "pages": ["teacher-training"]
+    },
+    {
+      "file": "teacher-training-flyer-200.jpg",
+      "alt": "Flyer Yoga Teacher Training 200: Zeitinvestment, Kosten, Voraussetzungen und Kontakt. Alle Angaben stehen auch auf dieser Seite.",
       "pages": ["teacher-training"]
     },
     {
@@ -371,6 +385,36 @@
       "file": "contact-side-stretch-window.jpg",
       "alt": "Yogalehrerin in einer seitlichen Dehnung am Boden vor dem großen Studiofenster.",
       "pages": ["contact"]
+    },
+    {
+      "file": "seal-rys-200.png",
+      "alt": "Siegel der Yoga Alliance: RYS 200, Registered Yoga School.",
+      "pages": ["home", "teacher-training"]
+    },
+    {
+      "file": "certificate-yoga-alliance-profile.jpg",
+      "alt": "Yoga-Alliance-Eintrag von Liudmyla Schiemann mit den Siegeln E-RYT 500, YACEP und E-RYT 200.",
+      "pages": ["about", "teacher-training"]
+    },
+    {
+      "file": "certificate-yoga-alliance-rys-200.jpg",
+      "alt": "Registrierungsurkunde der Yoga Alliance für das Prana Yoga Studio Essen als Registered Yoga School (RYS 200).",
+      "pages": ["about", "teacher-training"]
+    },
+    {
+      "file": "certificate-ukrainian-yoga-alliance-registration.jpg",
+      "alt": "Registrierungszertifikat der Ukrainian Yoga Alliance für das Prana Yoga Studio Essen als Schule für Yogalehrer.",
+      "pages": ["about", "teacher-training"]
+    },
+    {
+      "file": "certificate-namaste-yoga-india-300.jpg",
+      "alt": "Zertifikat von Namaste Yoga India über die 300-Stunden-Ausbildung in Hatha, Ashtanga und Vinyasa Yoga für Liudmyla Schiemann.",
+      "pages": ["about"]
+    },
+    {
+      "file": "qr-ukrainian-yoga-alliance.png",
+      "alt": "QR-Code zur Website der Ukrainian Yoga Alliance, yogaalliance.com.ua.",
+      "pages": ["teacher-training"]
     }
   ]
 }

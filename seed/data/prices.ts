@@ -1,8 +1,10 @@
 import type { PriceGroup } from '../../src/payload-types'
 
+import { PSYCHOLOGICAL_YOGA_SLUG } from './courses'
+
 /**
- * Price groups from Preise.dc.html. Prices stay empty: the studio has not confirmed them yet, so the
- * site hides every price line until the admin fills them in. Inclusions in [brackets] are hidden too.
+ * Price groups from Preise.dc.html with the client's round-1 prices. A line without a price shows
+ * "Preis auf Anfrage"; inclusions in [brackets] are hidden on the site.
  */
 
 /** A block as in Payload, but linked to its course by slug: ids exist only after the course step. */
@@ -13,6 +15,8 @@ type SeedBlock = Omit<NonNullable<PriceGroup['blocks']>[number], 'id' | 'course'
 export interface SeedPriceGroup {
   kicker: string
   title: string
+  /** An earlier title, so a re-run updates the renamed group instead of adding a second one. */
+  formerTitle?: string
   description?: string
   blocks: SeedBlock[]
 }
@@ -38,8 +42,12 @@ export const seedPriceGroups: SeedPriceGroup[] = [
     blocks: [
       block({
         name: 'Probestunde',
+        price: 20,
         unit: 'einmalig',
-        inclusions: inclusions('Eine Stunde in einem Kurs Ihrer Wahl'),
+        inclusions: inclusions(
+          'Eine Stunde in einem Kurs Ihrer Wahl',
+          'Außer Psychologisches Yoga',
+        ),
         action: 'whatsapp',
         isTrial: true,
         highlighted: true,
@@ -54,6 +62,7 @@ export const seedPriceGroups: SeedPriceGroup[] = [
       block({
         name: '1× pro Woche',
         badge: 'popular',
+        price: 85,
         unit: 'pro Monat',
         inclusions: inclusions(ANY_COURSE, 'Mindestlaufzeit [Monate]'),
         action: 'signup',
@@ -62,14 +71,16 @@ export const seedPriceGroups: SeedPriceGroup[] = [
       }),
       block({
         name: '2× pro Woche',
+        price: 145,
         unit: 'pro Monat',
         inclusions: inclusions(ANY_COURSE, 'Mindestlaufzeit [Monate]'),
         action: 'signup',
         showInSignupForm: true,
       }),
       block({
-        name: '3× pro Woche',
+        name: 'Ohne Limit',
         badge: 'promo',
+        price: 165,
         unit: 'pro Monat',
         inclusions: inclusions(ANY_COURSE, 'Intensivtraining', 'Mindestlaufzeit [Monate]'),
         action: 'signup',
@@ -84,24 +95,28 @@ export const seedPriceGroups: SeedPriceGroup[] = [
     blocks: [
       block({
         name: '10er-Karte',
+        price: 200,
         unit: 'für 10 Stunden',
-        inclusions: inclusions(ANY_COURSE, 'Gültig [Zeitraum]'),
+        inclusions: inclusions(ANY_COURSE, '14 Wochen gültig'),
         action: 'signup',
         showInSignupForm: true,
       }),
     ],
   },
   {
-    kicker: 'Jugendliche',
-    title: 'Jugend-Yoga',
+    kicker: 'Neuer Gruppenkurs',
+    title: 'Psychologisches Yoga',
+    formerTitle: 'Jugend-Yoga',
+    description: 'Exklusives Kurskonzept',
     blocks: [
       block({
-        name: 'Yoga für Jugendliche',
-        unit: '[Einheit]',
-        inclusions: inclusions('Für Jugendliche ab 14 Jahren'),
+        name: 'Psychologisches Yoga',
+        price: 35,
+        unit: 'pro Termin',
+        inclusions: inclusions('Dauer pro Termin – ca. 90 bis 100 Minuten', 'Einmal pro Woche'),
         action: 'signup',
         showInSignupForm: true,
-        courseSlug: 'yoga-fuer-jugendliche',
+        courseSlug: PSYCHOLOGICAL_YOGA_SLUG,
       }),
     ],
   },
@@ -112,12 +127,14 @@ export const seedPriceGroups: SeedPriceGroup[] = [
     blocks: [
       block({
         name: 'Einzelstunde',
+        price: 85,
         unit: '60 Minuten',
         inclusions: inclusions('Privatunterricht', 'Termin nach Absprache'),
         action: 'whatsapp',
       }),
       block({
         name: '5er-Karte',
+        price: 400,
         unit: '5 × 60 Minuten',
         inclusions: inclusions('Privatunterricht', 'Termin nach Absprache'),
         action: 'whatsapp',

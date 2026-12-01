@@ -274,7 +274,8 @@ export const Courses: CollectionConfig = {
                   type: 'textarea',
                   label: label('Text', 'Text'),
                   required: true,
-                  maxLength: 220,
+                  // Psychologisches Yoga's second principle is 227 characters.
+                  maxLength: 260,
                 },
                 imageField({ name: 'image', label: label('Foto', 'Photo'), tier: 'card' }),
               ],

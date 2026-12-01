@@ -3,8 +3,8 @@ import { getServerEnv } from '@/lib/env'
 
 import { seedLegalNotice, seedPrivacyPolicy } from '../data/legal'
 import { seedBusinessSettings, seedTechnicalDefaults } from '../data/settings'
-import { SEED_FLYER_IMAGE, seedTeacherTraining } from '../data/teacherTraining'
 import { mediaId, SEED_WRITE, type SeedContext } from './context'
+import { teacherTrainingData } from './teacherTraining'
 
 const PUBLISH = { ...SEED_WRITE, draft: false } as const
 
@@ -18,17 +18,7 @@ export async function seedGlobals(ctx: SeedContext): Promise<void> {
 
   await ctx.payload.updateGlobal({
     slug: 'teacher-training',
-    data: {
-      ...seedTeacherTraining,
-      topics: seedTeacherTraining.topics?.map((topic) => ({ ...topic })) ?? [],
-      requirements: seedTeacherTraining.requirements?.map((row) => ({ ...row })) ?? [],
-      flyer: { image: mediaId(ctx, SEED_FLYER_IMAGE) },
-      teaser: {
-        ...seedTeacherTraining.teaser,
-        facts: seedTeacherTraining.teaser?.facts?.map((fact) => ({ ...fact })) ?? [],
-      },
-      _status: 'published',
-    },
+    data: teacherTrainingData(ctx),
     ...PUBLISH,
   })
 

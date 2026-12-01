@@ -1,10 +1,10 @@
 import type { CollectionSlug, Payload } from 'payload'
 
 import { seedCourses, type SeedCourse, type SeedStep } from '../data/courses'
-import { seedPriceGroups } from '../data/prices'
-import { seedRedirects } from '../data/redirects'
+import { seedRedirects, type SeedRedirect } from '../data/redirects'
 import { seedReviews } from '../data/reviews'
-import { mediaId, optionalMediaId, SEED_WRITE, type SeedContext } from './context'
+import { seedPriceGroups, type SeedPriceGroup } from '../data/prices'
+import { mediaId, optionalMediaId, SEED_WRITE, type MediaRefs, type SeedContext } from './context'
 
 const PUBLISH = { ...SEED_WRITE, draft: false } as const
 
@@ -27,15 +27,16 @@ async function findId(
   return typeof id === 'number' ? id : undefined
 }
 
-function stepItems(ctx: SeedContext, items: readonly SeedStep[]) {
+function stepItems(refs: MediaRefs, items: readonly SeedStep[]) {
   return items.map((item) => ({
     title: item.title,
     text: item.text,
-    image: optionalMediaId(ctx, item.image),
+    image: optionalMediaId(refs, item.image),
   }))
 }
 
-function courseData(ctx: SeedContext, course: SeedCourse, order: number) {
+/** A seed course as Payload data (without its slug). Also used by scripts/content. */
+export function courseData(ctx: MediaRefs, course: SeedCourse, order: number) {
   return {
     title: course.title,
     icon: course.icon,
@@ -64,15 +65,18 @@ function courseData(ctx: SeedContext, course: SeedCourse, order: number) {
       items: stepItems(ctx, course.benefits.items),
       sideImage: optionalMediaId(ctx, course.benefits.sideImage),
     },
-    moreInfo: { heading: null, paragraphs: [] },
+    moreInfo: {
+      heading: course.moreInfo?.heading ?? null,
+      paragraphs: course.moreInfo?.paragraphs.map((text) => ({ text })) ?? [],
+    },
     schedule: [],
     faqs: course.faqs.map((faq) => ({ ...faq })),
     order,
-    _status: 'published' as const,
+    _status: course.status ?? 'published',
   }
 }
 
-/** Upserts the six courses by slug; returns their ids by slug. */
+/** Upserts the courses by slug (unpublished ones as drafts); returns their ids by slug. */
 export async function seedCourseDocs(ctx: SeedContext): Promise<Map<string, number>> {
   const ids = new Map<string, number>()
   for (const [index, course] of seedCourses.entries()) {
@@ -100,25 +104,38 @@ function linkedCourseId(courseIds: ReadonlyMap<string, number>, slug: string | u
   return id
 }
 
-/** Upserts price groups by title. The trial group comes first, so the one-trial rule holds. */
+/** A seed price group as Payload data. Also used by scripts/content. */
+export function priceGroupData(
+  group: SeedPriceGroup,
+  order: number,
+  courseIds: ReadonlyMap<string, number>,
+) {
+  return {
+    kicker: group.kicker,
+    title: group.title,
+    description: group.description ?? null,
+    blocks: group.blocks.map(({ courseSlug, ...block }) => ({
+      ...block,
+      inclusions: block.inclusions?.map((row) => ({ ...row })) ?? [],
+      course: linkedCourseId(courseIds, courseSlug),
+    })),
+    order,
+    _status: 'published' as const,
+  }
+}
+
+/** Upserts price groups by title (or former title). The trial group comes first, so the one-trial rule holds. */
 export async function seedPriceGroupDocs(
   ctx: SeedContext,
   courseIds: ReadonlyMap<string, number>,
 ): Promise<void> {
   for (const [index, group] of seedPriceGroups.entries()) {
-    const data = {
-      kicker: group.kicker,
-      title: group.title,
-      description: group.description ?? null,
-      blocks: group.blocks.map(({ courseSlug, ...block }) => ({
-        ...block,
-        inclusions: block.inclusions?.map((row) => ({ ...row })) ?? [],
-        course: linkedCourseId(courseIds, courseSlug),
-      })),
-      order: index + 1,
-      _status: 'published' as const,
-    }
-    const existingId = await findId(ctx.payload, 'price-groups', 'title', group.title)
+    const data = priceGroupData(group, index + 1, courseIds)
+    const existingId =
+      (await findId(ctx.payload, 'price-groups', 'title', group.title)) ??
+      (group.formerTitle === undefined
+        ? undefined
+        : await findId(ctx.payload, 'price-groups', 'title', group.formerTitle))
     if (existingId === undefined) {
       await ctx.payload.create({ collection: 'price-groups', data, ...PUBLISH })
     } else {
@@ -149,21 +166,23 @@ export async function seedReviewDocs(ctx: SeedContext): Promise<void> {
 }
 
 /** Upserts the WordPress 301s by source path, pointing at the seeded courses. */
+function redirectTo(redirect: SeedRedirect, courseIds: ReadonlyMap<string, number>) {
+  if ('toUrl' in redirect) return { type: 'custom' as const, url: redirect.toUrl }
+  const courseId = courseIds.get(redirect.toCourseSlug)
+  if (courseId === undefined)
+    throw new Error(`Redirect target course missing: ${redirect.toCourseSlug}`)
+  return {
+    type: 'reference' as const,
+    reference: { relationTo: 'courses' as const, value: courseId },
+  }
+}
+
 export async function seedRedirectDocs(
   ctx: SeedContext,
   courseIds: ReadonlyMap<string, number>,
 ): Promise<void> {
   for (const redirect of seedRedirects) {
-    const courseId = courseIds.get(redirect.toCourseSlug)
-    if (courseId === undefined)
-      throw new Error(`Redirect target course missing: ${redirect.toCourseSlug}`)
-    const data = {
-      from: redirect.from,
-      to: {
-        type: 'reference' as const,
-        reference: { relationTo: 'courses' as const, value: courseId },
-      },
-    }
+    const data = { from: redirect.from, to: redirectTo(redirect, courseIds) }
     const existingId = await findId(ctx.payload, 'redirects', 'from', redirect.from)
     if (existingId === undefined) {
       await ctx.payload.create({ collection: 'redirects', data, ...SEED_WRITE })

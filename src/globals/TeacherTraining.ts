@@ -278,7 +278,8 @@ export const TeacherTraining: GlobalConfig = {
                   type: 'text',
                   label: label('Erläuterung', 'Explanation'),
                   required: true,
-                  maxLength: 60,
+                  // Room for one sentence, e.g. the bilingual line (round 1).
+                  maxLength: 100,
                   admin: {
                     description: label('z. B. „Theorie und Praxis“', 'e.g. "Theorie und Praxis"'),
                   },

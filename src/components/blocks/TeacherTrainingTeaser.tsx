@@ -19,6 +19,15 @@ export function teaserEyebrow(startMonthLabel: string | null): string {
   return startMonthLabel ? `${label} · ${startPrefix} ${startMonthLabel}` : label
 }
 
+/** The teaser text, one paragraph per line (the admin field is a textarea). */
+export function teaserLines(text: string | null): string[] {
+  if (!text) return []
+  return text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0)
+}
+
 /**
  * The shared moss block that leads to the teacher training (Komponenten.dc.html §07): on every
  * course page and the course overview. The price is the last fact, shown once it is set.
@@ -38,7 +47,11 @@ export function TeacherTrainingTeaser({ training, headingId }: TeacherTrainingTe
           <h2 id={headingId} className={`serif ${styles.heading}`}>
             {teaser.heading}
           </h2>
-          {teaser.text ? <p className={styles.text}>{teaser.text}</p> : null}
+          {teaserLines(teaser.text).map((line, index) => (
+            <p key={index} className={styles.text}>
+              {line}
+            </p>
+          ))}
           <div className={styles.action}>
             <Button href={routes.teacherTraining()} variant="light" withArrow>
               {teacherTrainingCopy.teaser.button}

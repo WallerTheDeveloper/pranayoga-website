@@ -19,26 +19,26 @@ export const homeCopy = {
       text: 'Ein gesunder Geist in einem gesunden Körper und wo das alles zusammenpasst,',
       accent: 'wohnt auch die Seele gern.',
     },
-    lead: 'Yoga-Kurse für jedes Alter und jede Fitness – bei Liudmyla Schiemann, mit über 20 Jahren Praxiserfahrung.',
+    lead: 'Yoga-Kurse für jedes Alter und jedes Erfahrungsslevel.',
     image: 'homeHero' as CopyMediaKey,
   },
   courses: {
     eyebrow: 'Kurse',
     heading: { text: 'Unsere Yoga-Kurse –', accent: 'für jeden geeignet.' },
-    intro:
-      'Ganz egal, wie alt Sie sind oder welchen Beruf Sie haben. Auch Ihre momentane Fitness spielt keine Rolle.',
+    intro: 'Der Kurs ist für alle geeignet – unabhängig von Alter, Beruf oder Erfahrungsslevel.',
     allCourses: 'Alle Kurse ansehen',
     cardLink: 'Mehr erfahren',
   },
   newInStudio: {
     eyebrow: 'Neu im Studio',
-    heading: { text: 'Zwei neue Kurse –', accent: 'mehr Kraft, mehr Balance.' },
+    /** The announced courses follow as cards; an empty accent = no italic part. */
+    heading: { text: 'Bald startet ein neuer Gruppenkurs:', accent: '' },
     link: 'Zum Kurs',
   },
   prana: {
     word: 'Prana',
     eyebrow: 'Warum Prana?',
-    text: 'Prana bedeutet auf Sanskrit Lebensenergie – die Kraft, die das Fundament allen Lebens bildet: der Atem.',
+    text: 'Prana bedeutet Lebensenergie – die Kraft, die alles Lebendige durchströmt. Der Atem verbindet Körper und Psyche und lässt diese Energie frei fließen.',
   },
   reviews: {
     eyebrow: 'Stimmen',

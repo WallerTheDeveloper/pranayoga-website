@@ -1,7 +1,7 @@
 import { expect, test, type APIRequestContext } from '@playwright/test'
 
-import { seedCourses } from '../../seed/data/courses'
-import { seedRedirects } from '../../seed/data/redirects'
+import { publishedSeedCourses } from '../../seed/data/courses'
+import { seedRedirectPath, seedRedirects } from '../../seed/data/redirects'
 import { login, publishGlobal } from './admin-api'
 import { ALL_PAGES } from './pages'
 
@@ -39,7 +39,7 @@ for (const redirect of seedRedirects) {
       .filter((header) => header.name.toLowerCase() === 'location')
       .map((header) => new URL(header.value, baseURL).pathname)
     expect(locations.length).toBeGreaterThan(0)
-    expect(new Set(locations)).toEqual(new Set([`/kurse/${redirect.toCourseSlug}/`]))
+    expect(new Set(locations)).toEqual(new Set([seedRedirectPath(redirect)]))
   })
 }
 
@@ -107,7 +107,7 @@ test.describe('with noindex off', () => {
       const xml = await (await request.get('/sitemap.xml')).text()
       const paths = [
         ...ALL_PAGES.map((sitePage) => sitePage.path),
-        ...seedCourses.map((course) => `/kurse/${course.slug}/`),
+        ...publishedSeedCourses.map((course) => `/kurse/${course.slug}/`),
       ]
       for (const path of new Set(paths)) expect(xml).toContain(`<loc>${baseURL}${path}</loc>`)
       expect(xml).not.toMatch(/\/(admin|api|next)\//)

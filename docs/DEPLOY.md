@@ -412,6 +412,64 @@ reachable):
 
 The image reads the address at runtime, so no rebuild is needed.
 
+## Content update, round 1 (Phase 8)
+
+`pnpm content:round-1` brings a running site to the client's round-1 content over the REST API:
+courses, price groups, Yogaausbildung, Seitentexte, the WhatsApp and EasyWeek links, the
+privacy outline heading, the contract PDF and a redirect. It uploads the new images from
+`seed/images/`, deletes the retired flyer download and finally switches the client's account to
+`editor`. The values come from the seed data and the copy modules.
+
+- **It overwrites.** Every text it touches goes back to the round-1 wording, also where someone
+  changed it in the admin. Course photos, alt texts, course times and the training months stay.
+  The dry run lists every change: read it before the real run.
+- **Idempotent.** A second run changes nothing. If a step fails, the error names it; the steps
+  before it are done and a rerun continues safely.
+- **`--url` must be the site's own address** (its `SERVER_URL`), with `https://`. Plain `http` is
+  only accepted for `localhost`. Another address makes the login fail ("did not accept the login
+  session").
+
+**Credentials** come from environment variables. Set them in the PowerShell window you run the
+script from; the passwords are typed at a hidden prompt:
+
+```
+PC> $env:CONTENT_ADMIN_EMAIL = 'you@example.com'
+PC> $env:CONTENT_ADMIN_PASSWORD = [Net.NetworkCredential]::new('', (Read-Host -AsSecureString 'Admin password')).Password
+PC> $env:CONTENT_BASIC_AUTH = 'vorschau:' + [Net.NetworkCredential]::new('', (Read-Host -AsSecureString 'Shared login password')).Password
+PC> $env:CONTENT_CLIENT_EMAIL = 'client@example.com'
+```
+
+`CONTENT_BASIC_AUTH` is the shared login from step 6 (leave it unset for local dev).
+`CONTENT_CLIENT_EMAIL` is the email of the client's account; without it the script only warns and
+leaves her role alone. It refuses the admin's own email. Instead of variables, the four lines can
+go into `.env.content` in the project folder (git-ignores it); delete that file afterwards.
+
+**Rollout** (after the Phase 5–8 code is merged):
+
+1. Deploy: push to `master`, wait for the run, then `pranayoga$ ~/app/deploy.sh status`. The new
+   migrations run on start.
+2. Back up and download the backup (see Everyday): `pranayoga$ ~/app/backup.sh`, then the `scp`
+   line.
+3. Dry run, and read the plan:
+
+   ```
+   PC> pnpm content:round-1 --url https://pranayoga.pickmajob.cc --dry-run
+   ```
+
+   `~` lines are updates, `+` creates, `-` deletes, `!` warnings. Expected `_status` change: only
+   Jugendliche goes to draft. If a line replaces something the client wrote herself, note it and
+   re-enter it afterwards.
+4. The real run: the same line without `--dry-run`. Then the dry run once more; it should end
+   with `Would change: 0`.
+5. Clear the credentials:
+   `PC> Remove-Item Env:CONTENT_ADMIN_PASSWORD, Env:CONTENT_BASIC_AUTH`
+6. Warm-up: `pranayoga$ cd ~/app && docker compose restart app`. The start refreshes the cache
+   and requests every page once (about a minute of "Die Vorschau wird gerade aktualisiert").
+7. Check the pages and the admin, as editor and as admin (`docs/PLAN.md`, Phase 8, manual
+   checks).
+
+**Undo:** restore the backup from step 2 with `restore.sh`.
+
 ## Troubleshooting
 
 | Symptom | Likely cause |

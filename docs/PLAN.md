@@ -884,6 +884,19 @@ The QR code for the accreditation gallery is cropped from her PDF.
 - axe on every changed page
 
 ## Phase 8: content + staging rollout, ~1 day
+
+**Status:** built on 2026-12-01 and run against local dev (a second run changes nothing); waiting for review. The staging rollout is the user's (`docs/DEPLOY.md`, "Content update, round 1"). Not committed (branch suggestion: `feat/content-round-1`).
+- **Changed from the plan while building:**
+  - **Her wording verbatim**, with two fixes: the Rücken lead ends "…und Rückenschmerzen vorbeugen", and Psychologisches Yoga costs 35 €.
+  - **Script:** `pnpm content:round-1 [--url …] [--dry-run]`, in `scripts/content/`. It builds its data with the seed builders, so seed and site can't drift. It keeps course photos, alt texts set in the admin, course times and the training months; everything else it touches goes back to the round-1 wording (the dry run lists each change). The login sends `Origin`, because Payload only accepts the cookie from a known origin.
+  - **Schema:** step text max 260 characters (the second Psych principle has 227); teaser fact label max 100 (the bilingual sentence). Migration `content_round_1` also carries the new Seitentexte defaults.
+  - **Psychologisches Yoga:** order 4 (after Klangschalen), icon `teens`, badge "Demnächst", no trial FAQ, an empty benefits list for now, the rest of her intro under "Weitere Infos". It uses existing photos until she sends her own.
+  - **Jugendliche:** draft; `/kurse/yoga-fuer-jugendliche/` redirects to `/kurse/` (so `/kurse/kinder-yoga/` takes two hops).
+  - **Deposit:** no deadline any more, so the costs read "1.000 € bei Anmeldung".
+  - **Layout:** the four seals now fit one row (grid minimum 130 px); "Yogalehrerausbildung" breaks only at a soft hyphen before "ausbildung".
+  - **Teaser text:** one paragraph per line.
+  - **Teilnahmebedingungen as an image (user, 2026-12-01):** Preise shows her flyer (`seed/images/pricing-terms.jpg`, from `teilnahmebedingungen.png`) instead of the text. New Seitentexte field "Teilnahmebedingungen (Bild)". The text stays in the page, visually hidden, for screen readers and search engines, and shows again if the image is removed. The text version has the nine terms, the incense note and the closing line; booking, address and bank details are elsewhere on the page.
+  - **Contract PDF:** `seed/downloads/prana-yoga-vertrag.pdf` (from her files). It is compared by file size.
 - **Text in code:** her texts go into the copy modules, which are also the Seitentexte defaults:
   - Home: hero, lead, course intro, Prana, teacher card
   - Über uns: Weg zum Yoga (5 paragraphs plus closing line), philosophy quote
@@ -919,6 +932,7 @@ The QR code for the accreditation gallery is cropped from her PDF.
     - Über uns certificates (+ YA card, YA RYS 200 registration, Ukrainian YA registration, Namaste 300 h)
     - accreditations (YA card, RYS seal, YA certificate, Ukrainian certificate, QR code)
     - Musterzertifikat
+    - Teilnahmebedingungen image (Preise)
 - **Images:**
   - Prepared outside the repo: PDF pages to JPEG, plus a crop for the QR code.
   - Stored in `seed/images/` like the existing photos.
@@ -951,6 +965,7 @@ The QR code for the accreditation gallery is cropped from her PDF.
     - Kontakt has no form
     - the curriculum image is in the green band
     - Neu im Studio shows Psychologisches Yoga
+    - Preise ends with the Teilnahmebedingungen flyer, not the text
 
 ## Verification
 - `docker compose up -d db`, then `pnpm seed`, then `pnpm dev`.

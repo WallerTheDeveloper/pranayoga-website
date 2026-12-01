@@ -105,6 +105,7 @@ const FULL: Omit<PageText, 'id'> = {
     heroLead: 'Investieren Sie heute in Ihre Gesundheit.',
     onlineText: 'Bei EasyWeek buchen.',
     contractText: 'Vertrag drucken.',
+    termsImage: certificate,
     terms: richText('Die 10er-Karte gilt 14 Wochen.'),
   },
   contact: { lead: 'Am schnellsten über WhatsApp.' },
@@ -121,7 +122,7 @@ describe('cleaning the Seitentexte', () => {
     })
     expect(view.about).toMatchObject({ storyParagraphs: [], storyFacts: [], certificates: [] })
     expect(view.training).toMatchObject({ accreditations: [], certificateImage: null })
-    expect(view.pricing.terms).toBeNull()
+    expect(view.pricing).toMatchObject({ termsImage: null, terms: null })
     expect(toPageTexts({})).toEqual(view)
   })
 
@@ -202,7 +203,11 @@ describe('merging over the code copy', () => {
     expect(PAGE_COPY_OVERLAYS.course(empty)).toEqual(courseCopy)
     expect(PAGE_COPY_OVERLAYS.contact(empty)).toEqual(contactCopy)
     expect(PAGE_COPY_OVERLAYS.teacher(empty)).toEqual({ ...teacherCopy, seals: [] })
-    expect(PAGE_COPY_OVERLAYS.pricing(empty)).toEqual({ ...pricingCopy, terms: null })
+    expect(PAGE_COPY_OVERLAYS.pricing(empty)).toEqual({
+      ...pricingCopy,
+      termsImage: null,
+      terms: null,
+    })
 
     const about = PAGE_COPY_OVERLAYS.about(empty)
     expect(about.story).toEqual(aboutCopy.story)
@@ -311,6 +316,7 @@ describe('merging over the code copy', () => {
     expect(pricing.hero.lead).toBe('Investieren Sie heute in Ihre Gesundheit.')
     expect(pricing.signupWays.online.text).toBe('Bei EasyWeek buchen.')
     expect(pricing.terms?.root.children).toHaveLength(1)
+    expect(pricing.termsImage).toMatchObject({ alt: 'Zertifikat Hatha', width: expect.any(Number) })
 
     expect(PAGE_COPY_OVERLAYS.contact(full).lead).toBe('Am schnellsten über WhatsApp.')
   })

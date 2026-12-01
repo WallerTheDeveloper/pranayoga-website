@@ -130,6 +130,7 @@ export function toPageTexts(doc: PageTextDoc | null | undefined): PageTextsView 
       heroLead: cleanText(pricing?.heroLead),
       onlineText: cleanText(pricing?.onlineText),
       contractText: cleanText(pricing?.contractText),
+      termsImage: toImage(pricing?.termsImage, 'feature'),
       terms: publishableContent(pricing?.terms as RichTextData | null | undefined),
     },
     contact: {

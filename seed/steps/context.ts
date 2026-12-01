@@ -15,13 +15,16 @@ export interface SeedContext {
   mediaIds: ReadonlyMap<string, number>
 }
 
+/** What the data builders need: media ids by file name (the seed's uploads, or a live site's). */
+export type MediaRefs = Pick<SeedContext, 'mediaIds'>
+
 /** Media id for a seed file name; the manifest check guarantees it exists. */
-export function mediaId(ctx: SeedContext, filename: string): number {
-  const id = ctx.mediaIds.get(filename)
+export function mediaId(refs: MediaRefs, filename: string): number {
+  const id = refs.mediaIds.get(filename)
   if (id === undefined) throw new Error(`Image not uploaded: ${filename}`)
   return id
 }
 
-export function optionalMediaId(ctx: SeedContext, filename: string | undefined): number | null {
-  return filename === undefined ? null : mediaId(ctx, filename)
+export function optionalMediaId(refs: MediaRefs, filename: string | undefined): number | null {
+  return filename === undefined ? null : mediaId(refs, filename)
 }

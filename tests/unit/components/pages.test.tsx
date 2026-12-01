@@ -271,6 +271,7 @@ describe('legal pages', () => {
     render(
       <PricingTerms
         heading={pricingCopy.termsHeading}
+        image={null}
         content={legalContent()}
         headingId="terms-heading"
       />,
@@ -279,7 +280,39 @@ describe('legal pages', () => {
       'Teilnahmebedingungen',
     )
     expect(screen.getAllByRole('heading', { level: 2 })[0]).toHaveAttribute('id', 'terms-heading')
-    expect(screen.getByRole('link', { name: 'info@pranayogastudio.de' })).toBeInTheDocument()
+    const link = screen.getByRole('link', { name: 'info@pranayogastudio.de' })
+    expect(link.closest('.visually-hidden')).toBeNull()
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
+  })
+
+  it('shows her flyer instead, keeping the text for screen readers', () => {
+    const flyer = imageData({
+      alt: 'Teilnahmebedingungen von Prana Yoga',
+      width: 715,
+      height: 1015,
+    })
+    const { rerender } = render(
+      <PricingTerms
+        heading={pricingCopy.termsHeading}
+        image={flyer}
+        content={legalContent()}
+        headingId="terms-heading"
+      />,
+    )
+    expect(screen.getByRole('img', { name: 'Teilnahmebedingungen von Prana Yoga' })).toBeVisible()
+    const link = screen.getByRole('link', { name: 'info@pranayogastudio.de' })
+    expect(link.closest('.visually-hidden')).not.toBeNull()
+
+    rerender(
+      <PricingTerms
+        heading={pricingCopy.termsHeading}
+        image={flyer}
+        content={null}
+        headingId="terms-heading"
+      />,
+    )
+    expect(screen.getByRole('img')).toBeInTheDocument()
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
   })
 
   it('renders the rich text with safe links only', () => {

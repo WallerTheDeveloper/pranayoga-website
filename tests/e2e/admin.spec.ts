@@ -5,7 +5,7 @@ import { E2E_ADMIN } from './constants'
 /**
  * Editor flows in the real admin UI. The URL slug comes from the title until the first publish:
  * the admin autosaves a new course before its title is typed, which once left the slug empty and
- * blocked publishing. Courses created here are deleted again, so the other suites see six.
+ * blocked publishing. Courses created here are deleted again, so the other suites see only the seeded ones.
  */
 
 const TITLE_PREFIX = 'E2E Kurs'

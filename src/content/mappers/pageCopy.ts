@@ -129,6 +129,7 @@ export const PAGE_COPY_OVERLAYS = {
         online: { ...ways.online, text: text(pricing.onlineText, ways.online.text) },
         contract: { ...ways.contract, text: text(pricing.contractText, ways.contract.text) },
       },
+      termsImage: pricing.termsImage,
       terms: pricing.terms,
     }
   },

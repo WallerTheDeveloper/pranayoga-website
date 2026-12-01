@@ -19,7 +19,7 @@ export const COURSE_PAGES: readonly SitePage[] = [
  */
 export const INFO_PAGES: readonly SitePage[] = [
   { path: '/ueber-uns/', name: 'ueber-uns', heading: /Liudmyla Schiemann/ },
-  { path: '/yogaausbildungen/', name: 'yogaausbildungen', heading: /200 Stunden/ },
+  { path: '/yogaausbildungen/', name: 'yogaausbildungen', heading: /bei Prana Yoga/ },
   { path: '/mitgliedschaft-preise/', name: 'mitgliedschaft-preise', heading: /Mitgliedschaft/ },
   { path: '/kontakt/', name: 'kontakt', heading: 'Kontakt' },
   { path: '/impressum/', name: 'impressum', heading: 'Impressum' },

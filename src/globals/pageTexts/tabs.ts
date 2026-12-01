@@ -389,15 +389,24 @@ const pricing: Tab = {
         defaultValue: D.pricing.contractText,
       }),
     ]),
+    imageField({
+      name: 'termsImage',
+      label: label('Teilnahmebedingungen (Bild)', 'Terms of participation (image)'),
+      tier: 'feature',
+      description: label(
+        'Ganz unten auf der Preisseite. Leer = stattdessen der Text darunter.',
+        'At the bottom of the pricing page. Empty = the text below instead.',
+      ),
+    }),
     {
       name: 'terms',
       type: 'richText',
-      label: label('Teilnahmebedingungen', 'Terms of participation'),
+      label: label('Teilnahmebedingungen (Text)', 'Terms of participation (text)'),
       editor: legalTextEditor,
       admin: {
         description: label(
-          'Ganz unten auf der Preisseite. Leer = der Abschnitt wird ausgeblendet. Absätze mit [eckigen Klammern] bleiben ausgeblendet.',
-          'At the bottom of the pricing page. Empty = the section is hidden. Paragraphs with [square brackets] stay hidden.',
+          'Mit Bild: unsichtbar, nur für Screenreader und Suchmaschinen – bitte zum Bild passend halten. Ohne Bild: sichtbar ganz unten auf der Preisseite. Bild und Text leer = der Abschnitt wird ausgeblendet. Absätze mit [eckigen Klammern] bleiben ausgeblendet.',
+          'With an image: invisible, for screen readers and search engines only – keep it in line with the image. Without an image: shown at the bottom of the pricing page. Image and text empty = the section is hidden. Paragraphs with [square brackets] stay hidden.',
         ),
       },
     },

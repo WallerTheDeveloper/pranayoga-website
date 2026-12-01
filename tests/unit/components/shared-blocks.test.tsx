@@ -6,7 +6,11 @@ import { FaqList } from '@/components/blocks/FaqList'
 import { isPortrait, PageHero } from '@/components/blocks/PageHero'
 import { SectionIntro } from '@/components/blocks/SectionIntro'
 import { TeacherCardCompact } from '@/components/blocks/TeacherCardCompact'
-import { TeacherTrainingTeaser, teaserEyebrow } from '@/components/blocks/TeacherTrainingTeaser'
+import {
+  TeacherTrainingTeaser,
+  teaserEyebrow,
+  teaserLines,
+} from '@/components/blocks/TeacherTrainingTeaser'
 import { TrialOffer } from '@/components/blocks/TrialOffer'
 import { WhatsAppBand } from '@/components/blocks/WhatsAppBand'
 import { IconDisc } from '@/components/ui/IconDisc'
@@ -103,6 +107,29 @@ describe('TeacherTrainingTeaser', () => {
   it('names the start month only when set', () => {
     expect(teaserEyebrow('März 2027')).toBe('Yogaausbildung · Start März 2027')
     expect(teaserEyebrow(null)).toBe('Yogaausbildung')
+  })
+
+  it('splits the text into one paragraph per line, without empty lines', () => {
+    expect(teaserLines('Prana Yoga.\r\n\n  Liudmyla Schiemann (E-RYT 500) ')).toEqual([
+      'Prana Yoga.',
+      'Liudmyla Schiemann (E-RYT 500)',
+    ])
+    expect(teaserLines(null)).toEqual([])
+    expect(teaserLines('')).toEqual([])
+  })
+
+  it('renders each line of the text as its own paragraph', () => {
+    const base = teacherTrainingView()
+    render(
+      <TeacherTrainingTeaser
+        training={teacherTrainingView({
+          teaser: { ...base.teaser, text: 'Registered Yoga School.\nLiudmyla Schiemann' },
+        })}
+        headingId="training-heading"
+      />,
+    )
+    expect(screen.getByText('Registered Yoga School.').tagName).toBe('P')
+    expect(screen.getByText('Liudmyla Schiemann').tagName).toBe('P')
   })
 
   it('heading, text, button and facts with the price last', () => {

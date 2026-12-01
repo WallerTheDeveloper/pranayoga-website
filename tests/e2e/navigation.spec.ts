@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
+import { publishedSeedCourses } from '../../seed/data/courses'
+
 /** Desktop header: skip link, main nav and the courses dropdown by keyboard and pointer. */
 
 function coursesTrigger(page: Page) {
@@ -55,7 +57,7 @@ test('the courses dropdown opens on hover and lists every course', async ({ page
   const panel = await coursesPanel(page)
   await coursesTrigger(page).hover()
   await expect(panel).toBeVisible()
-  await expect(panel.getByRole('listitem')).toHaveCount(6)
+  await expect(panel.getByRole('listitem')).toHaveCount(publishedSeedCourses.length)
   await page.mouse.move(10, 600)
   await expect(panel).toBeHidden()
 })

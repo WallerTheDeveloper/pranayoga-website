@@ -6,7 +6,7 @@ export const signupCopy = {
   meta: {
     title: 'Anmeldeformular',
     description:
-      'Melden Sie sich online für Ihr Yoga-Abonnement im Prana Yoga Studio Essen an – Mitgliedschaft, 10er-Karte oder Jugend-Yoga.',
+      'Melden Sie sich online für Ihr Yoga-Abonnement im Prana Yoga Studio Essen an – Mitgliedschaft, 10er-Karte oder Psychologisches Yoga.',
   },
   breadcrumb: 'Anmeldeformular',
   heading: 'Anmeldeformular',

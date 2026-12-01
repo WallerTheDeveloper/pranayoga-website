@@ -1,9 +1,9 @@
 import { expect, test, type APIRequestContext } from '@playwright/test'
 
-import { seedCourses } from '../../seed/data/courses'
+import { publishedSeedCourses } from '../../seed/data/courses'
 import { E2E_ADMIN } from './constants'
 
-/** The course overview and the six course pages, as seeded from the design. */
+/** The course overview and the published course pages, as seeded. */
 
 const SCHEDULE_SLUG = 'hatha-yoga'
 
@@ -38,11 +38,11 @@ test('the overview lists every course in admin order, linking to German URLs', a
 
   const list = page.getByRole('region', { name: 'Alle Kurse' })
   const cards = list.getByRole('link').filter({ has: page.getByRole('heading', { level: 3 }) })
-  await expect(cards).toHaveCount(seedCourses.length)
+  await expect(cards).toHaveCount(publishedSeedCourses.length)
   const hrefs = await cards.evaluateAll((links) =>
     links.map((link) => new URL((link as HTMLAnchorElement).href).pathname),
   )
-  expect(hrefs).toEqual(seedCourses.map((course) => `/kurse/${course.slug}/`))
+  expect(hrefs).toEqual(publishedSeedCourses.map((course) => `/kurse/${course.slug}/`))
 
   await expect(page.getByRole('heading', { name: 'Was benötige ich?' })).toBeVisible()
   await expect(page.getByRole('link', { name: /Zur Yogaausbildung/ })).toHaveAttribute(
@@ -51,7 +51,7 @@ test('the overview lists every course in admin order, linking to German URLs', a
   )
 })
 
-for (const course of seedCourses) {
+for (const course of publishedSeedCourses) {
   test(`${course.title} renders from the template`, async ({ page }) => {
     const response = await page.goto(`/kurse/${course.slug}/`)
     expect(response?.status()).toBe(200)

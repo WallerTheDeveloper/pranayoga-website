@@ -357,6 +357,11 @@ describe('teacher-training sections', () => {
     expect(screen.getByText('500 €, fällig 14 Tage nach Anmeldung')).toBeInTheDocument()
     expect(screen.getByText('spätestens 3 Monate nach der Anzahlung')).toBeInTheDocument()
     expect(screen.getByText('10 % Rabatt')).toBeInTheDocument()
+    // Without a deadline the deposit is due at signup.
+    rerender(
+      <Training.TrainingCosts training={trainingView({ depositDeadline: null })} headingId="c" />,
+    )
+    expect(screen.getByText('500 € bei Anmeldung')).toBeInTheDocument()
     rerender(<Training.TrainingCosts training={EMPTY_TRAINING} headingId="c" />)
     expect(screen.getAllByRole('term').map((term) => term.textContent)).toEqual(['Ratenzahlung'])
   })
@@ -402,7 +407,9 @@ describe('teacher-training sections', () => {
         headingId="s"
       />,
     )
-    expect(screen.getByText(/Anzahlung von 500 € fällig\./)).toBeInTheDocument()
+    expect(
+      screen.getByText('Bei Ihrer Anmeldung ist die Anzahlung von 500 € fällig.'),
+    ).toBeInTheDocument()
     rerender(<Training.TrainingSignupSteps training={EMPTY_TRAINING} headingId="s" />)
     expect(screen.getByText(/Liudmyla nennt Ihnen die Einzelheiten/)).toBeInTheDocument()
     expect(screen.getByText('Die Ausbildung beginnt am ersten Wochenende.')).toBeInTheDocument()

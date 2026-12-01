@@ -114,7 +114,7 @@ export function pageTextDefaultsData(): PageTextData {
       accreditations: [],
       certificateImage: null,
     },
-    pricing: { ...d.pricing, terms: null },
+    pricing: { ...d.pricing, termsImage: null, terms: null },
     contact: { ...d.contact },
   }
 }

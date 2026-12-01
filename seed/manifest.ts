@@ -10,7 +10,8 @@ const manifestSchema = z.object({
   images: z
     .array(
       z.object({
-        blob: z.string().min(1),
+        /** The design export's blob id; images the client sent later have none. */
+        blob: z.string().min(1).optional(),
         file: z.string().regex(FILE_NAME, 'must be a lowercase kebab-case .jpg/.png/.webp name'),
         alt: z.string().trim().min(1).max(200),
         pages: z.array(z.string().min(1)).min(1),

@@ -1309,7 +1309,11 @@ export interface PageText {
      */
     contractText?: string | null;
     /**
-     * At the bottom of the pricing page. Empty = the section is hidden. Paragraphs with [square brackets] stay hidden.
+     * At the bottom of the pricing page. Empty = the text below instead.
+     */
+    termsImage?: (number | null) | Media;
+    /**
+     * With an image: invisible, for screen readers and search engines only – keep it in line with the image. Without an image: shown at the bottom of the pricing page. Image and text empty = the section is hidden. Paragraphs with [square brackets] stay hidden.
      */
     terms?: {
       root: {
@@ -1671,6 +1675,7 @@ export interface PageTextsSelect<T extends boolean = true> {
         heroLead?: T;
         onlineText?: T;
         contractText?: T;
+        termsImage?: T;
         terms?: T;
       };
   contact?:

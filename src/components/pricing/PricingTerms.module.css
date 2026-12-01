@@ -1,6 +1,11 @@
-/* Teilnahmebedingungen: the legal prose under a section heading, one readable column. */
+/* Teilnahmebedingungen: her flyer (or the legal prose) under a section heading, one column. */
 .root {
   display: grid;
   gap: 28px;
   max-width: 760px;
+}
+
+.image {
+  width: 100%;
+  box-shadow: var(--shadow-card);
 }

@@ -9,7 +9,7 @@ import { clearDataCache } from '../scripts/clear-data-cache.mjs'
 
 import { pageTextImages } from './data/pageTexts'
 import { seedTechnicalDefaults } from './data/settings'
-import { SEED_FLYER_IMAGE } from './data/teacherTraining'
+import { SEED_CURRICULUM_IMAGE, SEED_FLYER_IMAGE } from './data/teacherTraining'
 import { assertImagesListed, loadManifest } from './manifest'
 import { seedAdmin } from './steps/admin'
 import {
@@ -38,6 +38,7 @@ export async function runSeed(projectDir: string): Promise<void> {
     ...pageTextImages(),
     seedTechnicalDefaults.defaultSeoImage,
     SEED_FLYER_IMAGE,
+    SEED_CURRICULUM_IMAGE,
   ])
 
   const payload = await getPayload({ config })

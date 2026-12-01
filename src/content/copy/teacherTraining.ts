@@ -27,8 +27,12 @@ export const teacherTrainingCopy = {
     hero: {
       label: 'Yogaausbildung',
       startPrefix: 'Start',
-      heading: { text: '200 Stunden', accent: 'Yoga Teacher Training' } satisfies AccentHeading,
-      lead: 'Neun Monate, ein Wochenende pro Monat im Studio in Essen-Borbeck. Ob Sie schon Erfahrung mit Yoga haben oder ganz am Anfang stehen – Sie sind herzlich willkommen.',
+      heading: {
+        // The soft hyphen is the word's only break point (no "Yo-galehrer…" on narrow lines).
+        text: '200-Stunden-Yogalehrer\u00ADausbildung',
+        accent: 'bei Prana Yoga',
+      } satisfies AccentHeading,
+      lead: 'Unsere international anerkannte Yogalehrerausbildung im Prana Yoga Studio in Essen verbindet traditionelles Yogawissen mit modernen wissenschaftlichen Erkenntnissen und fundierter Unterrichtspraxis.',
       image: 'teacherTrainingHero' as CopyMediaKey,
       questionsPrompt: 'Fragen zur Ausbildung?',
     },
@@ -36,7 +40,7 @@ export const teacherTrainingCopy = {
     professional: {
       heading: 'Professionelle Yogalehrerausbildung',
       /** A short line under the heading; empty = not shown. */
-      tagline: '',
+      tagline: 'Liebe, was du tust. Unterrichte mit Herz und gib deine Liebe durch Yoga weiter.',
       galleryHeading: 'Unsere Akkreditierungen',
     },
     whatsApp: {
@@ -59,13 +63,13 @@ export const teacherTrainingCopy = {
     bilingual: {
       eyebrow: 'Besonders hilfreich',
       heading: 'Zweisprachiger Unterricht',
-      text: 'Unterricht und Erklärungen finden auf Deutsch sowie auf Russisch oder Ukrainisch statt. Das macht die Ausbildung zugänglicher – besonders für alle, die sich beim Deutschsprechen noch nicht ganz sicher fühlen.',
+      text: 'Unterricht und Erklärungen finden auf Deutsch sowie auf Russisch oder Ukrainisch statt. Das macht die Ausbildung zugänglicher – besonders für alle, die sich in der deutschen Sprache noch nicht ganz sicher fühlen.',
       languagesLabel: 'Unterrichtssprachen',
       languages: ['Deutsch', 'Russisch', 'Ukrainisch'],
     },
     topics: {
       eyebrow: 'Inhalte',
-      heading: 'Was Sie lernen',
+      heading: 'Was du lernst',
       /** "200 Stunden Theorie und Praxis in drei Bereichen:" */
       intro: (count: number): string =>
         count === 1
@@ -88,9 +92,9 @@ export const teacherTrainingCopy = {
       heading: 'Kosten',
       training: 'Ausbildung inkl. Arbeitsmaterial',
       deposit: 'Anzahlung',
-      /** "500 €, fällig 14 Tage nach Anmeldung" */
+      /** "500 €, fällig 14 Tage nach Anmeldung"; without a deadline it is due at signup. */
       depositDue: (amount: string, deadline: string | null): string =>
-        deadline ? `${amount}, fällig ${deadline} nach Anmeldung` : amount,
+        deadline ? `${amount}, fällig ${deadline} nach Anmeldung` : `${amount} bei Anmeldung`,
       balance: 'Restbetrag',
       balanceDue: (deadline: string): string => `spätestens ${deadline} nach der Anzahlung`,
       instalments: 'Ratenzahlung',
@@ -120,7 +124,7 @@ export const teacherTrainingCopy = {
             return 'Nach Ihrer Anmeldung leisten Sie eine Anzahlung – Liudmyla nennt Ihnen die Einzelheiten.'
           return deadline
             ? `Nach Ihrer Anmeldung ist die Anzahlung von ${deposit} fällig, spätestens ${deadline} danach.`
-            : `Nach Ihrer Anmeldung ist die Anzahlung von ${deposit} fällig.`
+            : `Bei Ihrer Anmeldung ist die Anzahlung von ${deposit} fällig.`
         },
       },
       start: {

@@ -339,7 +339,9 @@ export interface PageTextsView {
     heroLead: string | null
     onlineText: string | null
     contractText: string | null
-    /** Teilnahmebedingungen; null while empty. */
+    /** Her Teilnahmebedingungen flyer; shown instead of the text when set. */
+    termsImage: ImageData | null
+    /** Teilnahmebedingungen as text: visible without the image, for screen readers with it. */
     terms: RichTextData | null
   }
   contact: {

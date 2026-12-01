@@ -1,6 +1,6 @@
 import { test } from '@playwright/test'
 
-import { seedCourses } from '../../seed/data/courses'
+import { publishedSeedCourses } from '../../seed/data/courses'
 import { INFO_PAGES } from './pages'
 import { settle } from './settle'
 
@@ -33,7 +33,7 @@ test('course overview at 390 @mobile', async ({ page }) => {
   await page.screenshot({ path: 'test-results/visual/kurse-390.png', fullPage: true })
 })
 
-for (const course of seedCourses) {
+for (const course of publishedSeedCourses) {
   test(`${course.title} at 1440`, async ({ page }) => {
     await page.goto(`/kurse/${course.slug}/`)
     await settle(page)

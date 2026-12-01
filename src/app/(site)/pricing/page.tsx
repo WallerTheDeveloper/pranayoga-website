@@ -105,10 +105,11 @@ export default async function PricingPage() {
         </Section>
       ) : null}
 
-      {copy.terms ? (
+      {copy.termsImage || copy.terms ? (
         <Section tone="sand" paper labelledBy="terms-heading">
           <PricingTerms
             heading={copy.termsHeading}
+            image={copy.termsImage}
             content={copy.terms}
             headingId="terms-heading"
           />
