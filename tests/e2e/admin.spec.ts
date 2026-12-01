@@ -1,4 +1,4 @@
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+import { expect, test, type APIRequestContext, type Page, type Response } from '@playwright/test'
 
 import { E2E_ADMIN } from './constants'
 
@@ -30,6 +30,16 @@ async function deleteTestCourses(request: APIRequestContext): Promise<void> {
   for (const doc of docs) {
     await request.delete(`/api/courses/${doc.id}/`, { headers })
   }
+}
+
+/** The publish request: a PATCH of one course that isn't an autosave. */
+function isPublishResponse(response: Response): boolean {
+  const url = new URL(response.url())
+  return (
+    response.request().method() === 'PATCH' &&
+    /^\/api\/courses\/\d+\/$/.test(url.pathname) &&
+    !url.searchParams.has('autosave')
+  )
 }
 
 test.describe.configure({ mode: 'serial' })
@@ -73,7 +83,12 @@ test('a duplicated course publishes under the URL made from its new title', asyn
   await expect(page.locator('#field-slug')).toHaveValue('e2e-kurs-rad-am-morgen', {
     timeout: 15_000,
   })
+  // Wait for the publish before visiting: a page request that renders while the publish is still
+  // running reads the old course list, and Next stores that 404 as fresh (written after the
+  // revalidation), so it would stay until the next publish.
+  const published = page.waitForResponse(isPublishResponse)
   await page.locator('#action-save').click()
+  expect((await published).ok()).toBe(true)
   await expect(page.locator('.toast-error')).toHaveCount(0)
 
   await expect
