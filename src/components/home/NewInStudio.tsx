@@ -4,49 +4,27 @@ import { Eyebrow } from '@/components/ui/Eyebrow'
 import { Heading } from '@/components/ui/Heading'
 import { Tag } from '@/components/ui/Tag'
 import { TreatedImage } from '@/components/ui/TreatedImage'
-import type { AccentHeading, NewCourseTeaser } from '@/content/copy/home'
-import type { CopyImages } from '@/content/media'
+import type { AccentHeading } from '@/content/copy/home'
 import type { CourseSummary } from '@/content/types'
 
 import styles from './NewInStudio.module.css'
-
-export interface ResolvedTeaser {
-  item: NewCourseTeaser
-  href: string
-}
-
-/**
- * Teasers whose course is published, with the course link. The page renders the section only when
- * this is non-empty, so no landmark points at a missing heading.
- */
-export function resolveNewCourses(
-  items: readonly NewCourseTeaser[],
-  courses: readonly CourseSummary[],
-): ResolvedTeaser[] {
-  return items.flatMap((item) => {
-    const course = courses.find((candidate) => candidate.slug === item.courseSlug)
-    return course ? [{ item, href: course.href }] : []
-  })
-}
 
 interface NewInStudioProps {
   eyebrow: string
   heading: AccentHeading
   linkLabel: string
-  teasers: readonly ResolvedTeaser[]
-  images: CopyImages
+  /** Published courses announced in the admin ("Auf der Startseite ankündigen"), in order. */
+  courses: readonly CourseSummary[]
   headingId: string
 }
 
-export function NewInStudio({
-  eyebrow,
-  heading,
-  linkLabel,
-  teasers,
-  images,
-  headingId,
-}: NewInStudioProps) {
-  if (teasers.length === 0) return null
+/**
+ * "Neu im Studio": one card per announced course, with its card photo, badge and announcement.
+ * Two or more sit side by side; a single one gets the full width.
+ */
+export function NewInStudio({ eyebrow, heading, linkLabel, courses, headingId }: NewInStudioProps) {
+  if (courses.length === 0) return null
+  const single = courses.length === 1
   return (
     <div className={styles.stack}>
       <div className={styles.titles}>
@@ -55,23 +33,25 @@ export function NewInStudio({
           {heading.text}
         </Heading>
       </div>
-      <div className={styles.two}>
-        {teasers.map(({ item, href }) => (
-          <Card key={item.courseSlug} href={href} className={styles.card}>
+      <div className={single ? styles.one : styles.two}>
+        {courses.map((course) => (
+          <Card key={course.slug} href={course.href} className={styles.card}>
             <TreatedImage
-              image={images[item.image]}
-              sizes="(max-width: 760px) 40vw, 260px"
-              aspectRatio="3 / 4"
+              image={course.cardImage}
+              sizes={single ? '(max-width: 760px) 40vw, 520px' : '(max-width: 760px) 40vw, 260px'}
+              aspectRatio={single ? '4 / 3' : '3 / 4'}
               className={styles.photo}
             />
             <div className={styles.body}>
-              <Tag tone="dark" className={styles.tag}>
-                {item.badge}
-              </Tag>
+              {course.badge ? (
+                <Tag tone="dark" className={styles.tag}>
+                  {course.badge.text}
+                </Tag>
+              ) : null}
               <Heading as="h3" size="cardWide">
-                {item.title}
+                {course.title}
               </Heading>
-              <p className={styles.text}>{item.text}</p>
+              <p className={styles.text}>{course.announcement}</p>
               <span className={styles.link}>
                 {linkLabel}
                 <ArrowIcon size={20} className="card-arrow" />

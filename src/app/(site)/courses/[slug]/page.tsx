@@ -10,6 +10,7 @@ import { CourseGrid } from '@/components/courses/CourseCard'
 import { CourseFaq } from '@/components/courses/CourseFaq'
 import { CourseHero } from '@/components/courses/CourseHero'
 import { CourseInfoCards } from '@/components/courses/CourseInfoCards'
+import { CourseMoreInfo } from '@/components/courses/CourseMoreInfo'
 import { CourseSchedule, CourseSchedulePanel } from '@/components/courses/CourseSchedule'
 import { CourseSteps } from '@/components/courses/CourseSteps'
 import { Section } from '@/components/ui/Section'
@@ -37,7 +38,7 @@ interface CourseBookingProps {
   course: CourseDetail
   trial: TrialOfferData | null
   copy: PageCopy<'course'>
-  groupUrl: string | null
+  whatsAppUrl: string | null
   contact: ContactData
   flushTop: boolean
 }
@@ -46,7 +47,14 @@ interface CourseBookingProps {
  * "Kurszeiten & Probestunde": the trial panel carries the schedule. Without a trial offer the
  * schedule gets its own panel; with neither there is nothing to show.
  */
-function CourseBooking({ course, trial, copy, groupUrl, contact, flushTop }: CourseBookingProps) {
+function CourseBooking({
+  course,
+  trial,
+  copy,
+  whatsAppUrl,
+  contact,
+  flushTop,
+}: CourseBookingProps) {
   if (trial) {
     return (
       <Section flushTop={flushTop} labelledBy="trial-heading">
@@ -55,7 +63,7 @@ function CourseBooking({ course, trial, copy, groupUrl, contact, flushTop }: Cou
           eyebrow={copy.trial.eyebrow}
           priceJoiner={copy.trial.priceJoiner}
           text={copy.trial.text}
-          groupUrl={groupUrl}
+          whatsAppUrl={whatsAppUrl}
           contact={contact}
           hint={copy.trial.hint}
           headingId="trial-heading"
@@ -72,7 +80,7 @@ function CourseBooking({ course, trial, copy, groupUrl, contact, flushTop }: Cou
       <CourseSchedulePanel
         heading={copy.schedule.heading}
         entries={course.schedule}
-        groupUrl={groupUrl}
+        whatsAppUrl={whatsAppUrl}
         contact={contact}
         hint={copy.trial.hint}
       />
@@ -130,13 +138,19 @@ export default async function CoursePage({ params }: CoursePageProps) {
   ])
   if (!course) return leaveMissingCourse(slug)
 
-  const { groupUrl } = settings.whatsApp
+  const whatsAppUrl = settings.whatsApp.personalChatUrl
   const hasBenefits = course.benefits.items.length > 0
+  const hasMoreInfo = course.moreInfo.paragraphs.length > 0
   const hasBooking = trial !== null || course.schedule.length > 0
 
   return (
     <>
-      <CourseHero copy={copy.hero} course={course} groupUrl={groupUrl} contact={settings.contact} />
+      <CourseHero
+        copy={copy.hero}
+        course={course}
+        whatsAppUrl={whatsAppUrl}
+        contact={settings.contact}
+      />
 
       <Section tone="sand" paper stack="wide" labelledBy="audience-heading">
         <CourseAudience
@@ -167,16 +181,27 @@ export default async function CoursePage({ params }: CoursePageProps) {
         </Section>
       ) : null}
 
+      {hasMoreInfo ? (
+        <Section flushTop={hasBenefits} labelledBy="more-info-heading">
+          <CourseMoreInfo
+            eyebrow={copy.moreInfo.eyebrow}
+            heading={course.moreInfo.heading ?? copy.moreInfo.heading}
+            paragraphs={course.moreInfo.paragraphs}
+            headingId="more-info-heading"
+          />
+        </Section>
+      ) : null}
+
       <CourseBooking
         course={course}
         trial={trial}
         copy={copy}
-        groupUrl={groupUrl}
+        whatsAppUrl={whatsAppUrl}
         contact={settings.contact}
-        flushTop={hasBenefits}
+        flushTop={hasBenefits || hasMoreInfo}
       />
 
-      <Section flushTop={hasBenefits || hasBooking} labelledBy="bring-along-heading">
+      <Section flushTop={hasBenefits || hasMoreInfo || hasBooking} labelledBy="bring-along-heading">
         <CourseInfoCards
           bringAlong={{ ...copy.bringAlong, items: shared.bringAlong }}
           images={images}

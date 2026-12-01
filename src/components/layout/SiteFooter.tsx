@@ -13,9 +13,11 @@ interface SiteFooterProps {
   settings: BusinessSettingsView
   courses: readonly CourseSummary[]
   year: number
+  /** The Anmeldeformular link; off while the form is switched off. */
+  showSignupLink: boolean
 }
 
-export function SiteFooter({ settings, courses, year }: SiteFooterProps) {
+export function SiteFooter({ settings, courses, year, showSignupLink }: SiteFooterProps) {
   const copy = sharedCopy.footer
   const nav = sharedCopy.nav
   const { contact, social, whatsApp } = settings
@@ -55,15 +57,15 @@ export function SiteFooter({ settings, courses, year }: SiteFooterProps) {
                 {contact.email}
               </a>
             ) : null}
-            {whatsApp.groupUrl ? (
+            {whatsApp.personalChatUrl ? (
               <a
                 className={styles.link}
-                href={whatsApp.groupUrl}
+                href={whatsApp.personalChatUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={copy.whatsAppGroupAriaLabel}
+                aria-label={copy.whatsAppAriaLabel}
               >
-                {copy.whatsAppGroup}
+                {copy.whatsApp}
               </a>
             ) : null}
           </div>
@@ -88,9 +90,11 @@ export function SiteFooter({ settings, courses, year }: SiteFooterProps) {
             <Link className={styles.link} href={routes.pricing()}>
               {nav.pricing}
             </Link>
-            <Link className={styles.link} href={routes.signup()}>
-              {copy.signup}
-            </Link>
+            {showSignupLink ? (
+              <Link className={styles.link} href={routes.signup()}>
+                {copy.signup}
+              </Link>
+            ) : null}
             <Link className={styles.link} href={routes.contact()}>
               {nav.contact}
             </Link>

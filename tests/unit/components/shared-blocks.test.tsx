@@ -16,7 +16,7 @@ import { teacherTrainingCopy } from '@/content/copy/teacherTraining'
 import { copyImages, imageData, settingsView, teacherTrainingView } from '../../fixtures/views'
 
 const contact = settingsView().contact
-const GROUP_URL = 'https://chat.whatsapp.com/abc'
+const CHAT_URL = 'https://wa.me/491755830372'
 
 describe('PageHero', () => {
   it('tells portrait from landscape photos', () => {
@@ -177,7 +177,7 @@ describe('FaqList', () => {
 
 describe('shared block options added for the course pages', () => {
   it('WhatsAppBand takes a custom hint', () => {
-    render(<WhatsAppBand groupUrl={GROUP_URL} contact={contact} hint="Eigener Hinweis" />)
+    render(<WhatsAppBand whatsAppUrl={CHAT_URL} contact={contact} hint="Eigener Hinweis" />)
     expect(screen.getByText('Eigener Hinweis')).toBeInTheDocument()
   })
 
@@ -188,7 +188,7 @@ describe('shared block options added for the course pages', () => {
         eyebrow="Kurszeiten & Probestunde"
         priceJoiner="für"
         text="Eine Stunde."
-        groupUrl={GROUP_URL}
+        whatsAppUrl={CHAT_URL}
         contact={contact}
         hint="Kurs-Hinweis"
       >

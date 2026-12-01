@@ -20,7 +20,7 @@ export const seedTeacherTraining: Omit<
   depositDeadline: null,
   balanceDeadline: null,
   membershipDiscount: null,
-  weekends: [],
+  curriculumImage: null,
   topics: [
     {
       title: 'Unterrichtsmethodik & Didaktik',

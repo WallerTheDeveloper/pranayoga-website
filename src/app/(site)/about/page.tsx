@@ -91,7 +91,7 @@ export default async function AboutPage() {
             eyebrow={copy.trial.eyebrow}
             priceJoiner={copy.trial.priceJoiner}
             text={copy.trial.text}
-            groupUrl={settings.whatsApp.groupUrl}
+            whatsAppUrl={settings.whatsApp.personalChatUrl}
             contact={settings.contact}
             headingId="trial-heading"
           />

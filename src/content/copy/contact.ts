@@ -5,13 +5,13 @@ export const contactCopy = {
   meta: {
     title: 'Kontakt',
     description:
-      'So erreichen Sie das Prana Yoga Studio in Essen-Borbeck: WhatsApp-Gruppe, Telefon, E-Mail, Kontaktformular und Anfahrt.',
+      'So erreichen Sie das Prana Yoga Studio in Essen-Borbeck: WhatsApp, Telefon, E-Mail und Anfahrt.',
   },
   breadcrumb: 'Kontakt',
   heading: 'Kontakt',
-  lead: 'Am schnellsten erreichen Sie uns in der WhatsApp-Gruppe. Telefon und E-Mail sind natürlich genauso willkommen.',
+  lead: 'Am schnellsten erreichst du uns über WhatsApp. Telefon und E-Mail sind genauso willkommen.',
   image: 'contactHero' as CopyMediaKey,
-  whatsAppEyebrow: 'WhatsApp-Gruppe',
+  whatsAppEyebrow: 'WhatsApp',
   details: {
     label: 'Kontaktdaten',
     phone: 'Telefon',

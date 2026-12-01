@@ -304,8 +304,8 @@ describe('merging over the code copy', () => {
     expect(training.bilingual.text).toBe('Zweisprachig.')
     expect(training.dates.text).toBe('Termine.')
     expect(training.certificateImage?.alt).toBe('Zertifikat Hatha')
-    // Copy functions survive the merge.
-    expect(training.dates.weekend(2)).toBe('2. Wochenende')
+    // Fixed labels survive the merge.
+    expect(training.dates.curriculumCaption).toBe('Ausbildungsplan')
 
     const pricing = PAGE_COPY_OVERLAYS.pricing(full)
     expect(pricing.hero.lead).toBe('Investieren Sie heute in Ihre Gesundheit.')

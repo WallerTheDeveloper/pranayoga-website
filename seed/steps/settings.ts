@@ -20,7 +20,6 @@ export async function seedGlobals(ctx: SeedContext): Promise<void> {
     slug: 'teacher-training',
     data: {
       ...seedTeacherTraining,
-      weekends: [],
       topics: seedTeacherTraining.topics?.map((topic) => ({ ...topic })) ?? [],
       requirements: seedTeacherTraining.requirements?.map((row) => ({ ...row })) ?? [],
       flyer: { image: mediaId(ctx, SEED_FLYER_IMAGE) },

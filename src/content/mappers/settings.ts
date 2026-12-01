@@ -52,8 +52,10 @@ export function toBusinessSettings(doc: Partial<BusinessSetting> | null): Busine
       cityLine: postalCode && city ? `${postalCode} ${city}` : null,
     },
     whatsApp: {
-      groupUrl: validOrNull(doc?.whatsApp?.groupUrl, isValidWhatsAppUrl),
       personalChatUrl: validOrNull(doc?.whatsApp?.personalChatUrl, isValidWhatsAppUrl),
+    },
+    booking: {
+      easyWeekUrl: validOrNull(doc?.booking?.easyWeekUrl, isHttpsUrl),
     },
     social: {
       instagramUrl: validOrNull(doc?.social?.instagramUrl, (url) =>
@@ -89,6 +91,8 @@ export function toTechnicalSettings(
     featureFlags: {
       introLoader: doc?.featureFlags?.introLoader === true,
       cookieBanner: doc?.featureFlags?.cookieBanner === true,
+      signupForm: doc?.featureFlags?.signupForm === true,
+      contactForm: doc?.featureFlags?.contactForm === true,
     },
     googleMapsEmbedUrl: validOrNull(doc?.googleMapsEmbedUrl, isGoogleMapsEmbedUrl),
   }

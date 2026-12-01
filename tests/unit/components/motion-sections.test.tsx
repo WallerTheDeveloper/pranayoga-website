@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -241,8 +241,7 @@ function trainingView(overrides: Partial<TeacherTrainingPageView> = {}): Teacher
     depositDeadline: '14 Tage',
     balanceDeadline: '3 Monate',
     membershipDiscount: '10 % Rabatt',
-    weekends: ['14.–15. März 2027', '11.–12. April 2027'],
-    firstDayLabel: '14. März 2027',
+    curriculumImage: imageData({ width: 900, height: 1270, alt: 'Ausbildungsplan 2027' }),
     topics: [
       { title: 'Technik & Anatomie', text: 'Die Asanas.' },
       { title: 'Philosophie', text: null },
@@ -265,8 +264,7 @@ const EMPTY_TRAINING = trainingView({
   depositDeadline: null,
   balanceDeadline: null,
   membershipDiscount: null,
-  weekends: [],
-  firstDayLabel: null,
+  curriculumImage: null,
   topics: [],
   requirements: [],
   certification: null,
@@ -295,15 +293,63 @@ describe('teacher-training sections', () => {
     expect(container).toBeEmptyDOMElement()
   })
 
-  it('lists the weekends, or says they follow', () => {
-    const { rerender } = render(
+  it('shows the curriculum image as a zoomable picture', () => {
+    const { container } = render(
       <Training.TrainingDates training={trainingView()} dates={dates} headingId="d" />,
     )
     expect(screen.getByText('Start März 2027 · Abschluss November 2027')).toBeInTheDocument()
-    expect(within(screen.getByRole('list')).getAllByRole('listitem')).toHaveLength(2)
-    rerender(<Training.TrainingDates training={EMPTY_TRAINING} dates={dates} headingId="d" />)
-    expect(screen.queryByRole('list')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Ausbildungsplan/ })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog',
+    )
+    expect(container.querySelector('img')).not.toBeNull()
+    expect(screen.queryByText('Die genauen Termine geben wir bald bekannt.')).toBeNull()
+  })
+
+  it('says the dates follow while there is no curriculum image', () => {
+    const { container } = render(
+      <Training.TrainingDates training={EMPTY_TRAINING} dates={dates} headingId="d" />,
+    )
+    expect(container.querySelector('img')).toBeNull()
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
     expect(screen.getByText('Die genauen Termine geben wir bald bekannt.')).toBeInTheDocument()
+  })
+
+  it('shows the professional block with its accreditations, or leaves it out', () => {
+    const professional = {
+      heading: 'Professionelle Yogalehrerausbildung',
+      tagline: 'Zertifiziert nach Yoga Alliance.',
+      galleryHeading: 'Unsere Akkreditierungen' as const,
+      accreditations: [
+        { image: imageData({ alt: 'Yoga Alliance RYS 200' }), caption: 'RYS 200' },
+        { image: imageData({ alt: 'Yoga Alliance YACEP' }), caption: 'YACEP' },
+      ],
+    }
+    const { container, rerender } = render(
+      <Training.ProfessionalBlock professional={professional} headingId="p" />,
+    )
+    expect(screen.getByRole('heading', { level: 2 })).toHaveAttribute('id', 'p')
+    expect(screen.getByText('Zertifiziert nach Yoga Alliance.')).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'Unsere Akkreditierungen' }),
+    ).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /RYS 200|YACEP/ })).toHaveLength(2)
+
+    rerender(
+      <Training.ProfessionalBlock
+        professional={{ ...professional, accreditations: [] }}
+        headingId="p"
+      />,
+    )
+    expect(screen.queryByRole('heading', { level: 3 })).not.toBeInTheDocument()
+
+    rerender(
+      <Training.ProfessionalBlock
+        professional={{ ...professional, tagline: '', accreditations: [] }}
+        headingId="p"
+      />,
+    )
+    expect(container).toBeEmptyDOMElement()
   })
 
   it('shows the cost lines that are filled in', () => {
@@ -316,24 +362,40 @@ describe('teacher-training sections', () => {
   })
 
   it('shows requirements and certification, always with the teacher line', () => {
+    const sample = imageData({ alt: 'Musterzertifikat der Ausbildung' })
     const { rerender } = render(
-      <Training.TrainingRequirements training={trainingView()} headingId="r" />,
+      <Training.TrainingRequirements
+        training={trainingView()}
+        sampleCertificate={sample}
+        headingId="r"
+      />,
     )
     expect(screen.getByText('Volle Teilnahme')).toBeInTheDocument()
     expect(screen.getByText('Yoga Alliance RYT 200')).toBeInTheDocument()
-    rerender(<Training.TrainingRequirements training={EMPTY_TRAINING} headingId="r" />)
+    expect(screen.getByRole('button', { name: /Musterzertifikat/ })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog',
+    )
+    rerender(
+      <Training.TrainingRequirements
+        training={EMPTY_TRAINING}
+        sampleCertificate={null}
+        headingId="r"
+      />,
+    )
     expect(screen.queryByRole('list')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
     expect(screen.getByText(/Liudmyla/)).toBeInTheDocument()
   })
 
-  it('words the signup steps with and without deposit and first day', () => {
+  it('words the signup steps with and without deposit', () => {
     const { rerender } = render(
       <Training.TrainingSignupSteps training={trainingView()} headingId="s" />,
     )
     expect(
       screen.getByText(/Anzahlung von 500 € fällig, spätestens 14 Tage danach/),
     ).toBeInTheDocument()
-    expect(screen.getByText(/am 14\. März 2027\./)).toBeInTheDocument()
+    expect(screen.getByText('Die Ausbildung beginnt am ersten Wochenende.')).toBeInTheDocument()
     rerender(
       <Training.TrainingSignupSteps
         training={trainingView({ depositDeadline: null })}
@@ -346,23 +408,15 @@ describe('teacher-training sections', () => {
     expect(screen.getByText('Die Ausbildung beginnt am ersten Wochenende.')).toBeInTheDocument()
   })
 
-  it('links the flyer PDF, else the image, and is left out without either', () => {
-    const { container, rerender } = render(
-      <Training.TrainingFlyer training={trainingView()} pdfHref="/api/downloads/file/flyer.pdf" />,
-    )
-    expect(screen.getByRole('link', { name: /Flyer öffnen/ })).toHaveAttribute(
-      'href',
-      '/api/downloads/file/flyer.pdf',
-    )
-    rerender(<Training.TrainingFlyer training={trainingView()} pdfHref={null} />)
+  it('opens the full-size flyer image, and is left out without one', () => {
+    const { container, rerender } = render(<Training.TrainingFlyer training={trainingView()} />)
     expect(screen.getByRole('link', { name: /Flyer öffnen/ })).toHaveAttribute(
       'href',
       '/api/media/file/flyer.png',
     )
-    rerender(<Training.TrainingFlyer training={EMPTY_TRAINING} pdfHref={null} />)
+    expect(container.querySelector('a[href$=".pdf"]')).toBeNull()
+    rerender(<Training.TrainingFlyer training={EMPTY_TRAINING} />)
     expect(container).toBeEmptyDOMElement()
-    rerender(<Training.TrainingFlyer training={EMPTY_TRAINING} pdfHref="/x.pdf" />)
-    expect(screen.getByRole('link', { name: /Flyer öffnen/ })).toBeInTheDocument()
   })
 
   it('shows the three teaching languages', () => {
@@ -417,14 +471,13 @@ describe('shared pieces with phase-3 options', () => {
     expect(container).toBeEmptyDOMElement()
   })
 
-  it('lets a page replace the group button with another chat', () => {
+  it('lets a page relabel the chat button', () => {
     const { contact } = settingsView()
     render(
       <WhatsAppBand
-        groupUrl={null}
+        whatsAppUrl="https://wa.me/491755830372"
         contact={contact}
-        cta={{
-          href: 'https://wa.me/491755830372',
+        buttonLabel={{
           label: 'Fragen per WhatsApp',
           ariaLabel: 'Fragen per WhatsApp an Liudmyla',
         }}

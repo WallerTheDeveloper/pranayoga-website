@@ -7,6 +7,7 @@ import { CourseCard, CourseGrid } from '@/components/courses/CourseCard'
 import { CourseFaq } from '@/components/courses/CourseFaq'
 import { CourseHero, priceLineText } from '@/components/courses/CourseHero'
 import { CourseInfoCards } from '@/components/courses/CourseInfoCards'
+import { CourseMoreInfo } from '@/components/courses/CourseMoreInfo'
 import { CourseSchedule, CourseSchedulePanel } from '@/components/courses/CourseSchedule'
 import { CourseSteps, stepNumber } from '@/components/courses/CourseSteps'
 import { CourseTimesNote } from '@/components/courses/CourseTimesNote'
@@ -24,7 +25,7 @@ import {
 } from '../../fixtures/views'
 
 const contact = settingsView().contact
-const GROUP_URL = 'https://chat.whatsapp.com/abc'
+const CHAT_URL = 'https://wa.me/491755830372'
 
 const step = (title: string, withImage = false): CourseStep => ({
   title,
@@ -97,7 +98,7 @@ describe('CourseHero', () => {
       <CourseHero
         copy={courseCopy.hero}
         course={courseDetail()}
-        groupUrl={GROUP_URL}
+        whatsAppUrl={CHAT_URL}
         contact={contact}
       />,
     )
@@ -116,7 +117,7 @@ describe('CourseHero', () => {
       <CourseHero
         copy={courseCopy.hero}
         course={courseDetail()}
-        groupUrl={GROUP_URL}
+        whatsAppUrl={CHAT_URL}
         contact={contact}
       />,
     )
@@ -128,7 +129,7 @@ describe('CourseHero', () => {
         course={courseDetail({
           hero: { ...courseDetail().hero, image: imageData({ width: 600, height: 900 }) },
         })}
-        groupUrl={GROUP_URL}
+        whatsAppUrl={CHAT_URL}
         contact={contact}
       />,
     )
@@ -141,7 +142,12 @@ describe('CourseHero', () => {
       audienceLabel: null,
     })
     const { container } = render(
-      <CourseHero copy={courseCopy.hero} course={course} groupUrl={GROUP_URL} contact={contact} />,
+      <CourseHero
+        copy={courseCopy.hero}
+        course={course}
+        whatsAppUrl={CHAT_URL}
+        contact={contact}
+      />,
     )
     expect(screen.getByText('Yoga für Jugendliche: 45 €')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: courseCopy.hero.allPrices })).toHaveAttribute(
@@ -156,7 +162,7 @@ describe('CourseHero', () => {
       hero: { eyebrow: null, lead: '', image: null, secondaryImage: null },
     })
     const { container } = render(
-      <CourseHero copy={courseCopy.hero} course={course} groupUrl={null} contact={contact} />,
+      <CourseHero copy={courseCopy.hero} course={course} whatsAppUrl={null} contact={contact} />,
     )
     expect(container.querySelector('figure')).toBeNull()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Hatha Yoga')
@@ -270,13 +276,13 @@ describe('CourseSchedule', () => {
   })
 
   it('panel: schedule with the WhatsApp booking, or nothing', () => {
-    const props = { heading: 'Kurszeiten', groupUrl: GROUP_URL, contact, hint: 'Hinweis' }
+    const props = { heading: 'Kurszeiten', whatsAppUrl: CHAT_URL, contact, hint: 'Hinweis' }
     render(<CourseSchedulePanel {...props} entries={SCHEDULE} />)
     expect(screen.getByText('Montag')).toBeInTheDocument()
     expect(screen.getByText('Hinweis')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Termin über WhatsApp/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Schreib uns auf WhatsApp/ })).toHaveAttribute(
       'href',
-      GROUP_URL,
+      CHAT_URL,
     )
     const { container } = render(<CourseSchedulePanel {...props} entries={[]} />)
     expect(container).toBeEmptyDOMElement()
@@ -326,14 +332,32 @@ describe('course page cards and notes', () => {
     )
   })
 
-  it('times note: with and without the group link', () => {
+  it('times note: with and without the chat link', () => {
+    const text = courseCopy.hero.hint
     const { rerender } = render(
-      <CourseTimesNote heading="Kurszeiten" text="In der Gruppe." groupUrl={GROUP_URL} />,
+      <CourseTimesNote heading="Kurszeiten" text={text} whatsAppUrl={CHAT_URL} />,
     )
-    expect(screen.getByRole('link')).toHaveAttribute('href', GROUP_URL)
-    rerender(<CourseTimesNote heading="Kurszeiten" text="In der Gruppe." groupUrl={null} />)
+    expect(screen.getByRole('link')).toHaveAttribute('href', CHAT_URL)
+    rerender(<CourseTimesNote heading="Kurszeiten" text={text} whatsAppUrl={null} />)
     expect(screen.queryByRole('link')).toBeNull()
-    expect(screen.getByText('In der Gruppe.')).toBeInTheDocument()
+    expect(screen.getByText(text)).toBeInTheDocument()
+  })
+
+  it('more info: heading and paragraphs', () => {
+    render(
+      <CourseMoreInfo
+        eyebrow={courseCopy.moreInfo.eyebrow}
+        heading="Was dich in dieser Yogastunde erwartet"
+        paragraphs={['Klang und Stille.', 'Tiefe Entspannung.']}
+        headingId="more-info-heading"
+      />,
+    )
+    expect(screen.getByRole('heading', { level: 2 })).toHaveAttribute('id', 'more-info-heading')
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(
+      'Was dich in dieser Yogastunde erwartet',
+    )
+    expect(screen.getByText('Klang und Stille.')).toBeInTheDocument()
+    expect(screen.getByText('Tiefe Entspannung.')).toBeInTheDocument()
   })
 
   it('what you need: photo, heading and list', () => {

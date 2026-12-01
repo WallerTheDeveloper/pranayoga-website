@@ -41,7 +41,8 @@ const validBusiness: Omit<BusinessSetting, 'id'> = {
     postalCode: '45356',
     city: 'Essen-Borbeck',
   },
-  whatsApp: { groupUrl: 'https://chat.whatsapp.com/abc' },
+  whatsApp: { personalChatUrl: 'https://wa.me/491755830372' },
+  booking: { easyWeekUrl: 'https://yoga-essen.easyweek.de/' },
   _status: 'published',
 }
 
@@ -63,7 +64,8 @@ describe('business settings', () => {
   it.each([
     ['contact.phoneE164', { contact: { ...validBusiness.contact, phoneE164: '0175 5830372' } }],
     ['contact.postalCode', { contact: { ...validBusiness.contact, postalCode: '4535' } }],
-    ['whatsApp.groupUrl', { whatsApp: { groupUrl: 'https://example.com/group' } }],
+    ['whatsApp.personalChatUrl', { whatsApp: { personalChatUrl: 'https://example.com/chat' } }],
+    ['booking.easyWeekUrl', { booking: { easyWeekUrl: 'http://yoga-essen.easyweek.de/' } }],
     ['social.instagramUrl', { social: { instagramUrl: 'https://evil.example/prana' } }],
     ['social.googleReviewsUrl', { social: { googleReviewsUrl: 'http://g.page/x' } }],
     ['bank.iban', { bank: { iban: 'DE00 1234 5678 9012 3456 78' } }],

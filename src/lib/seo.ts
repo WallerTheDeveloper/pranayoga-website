@@ -21,14 +21,18 @@ export const PRIVATE_PATHS: readonly string[] = ['/admin/', '/api/', '/next/']
 /**
  * Absolute URLs of every public page: the fixed ones, then one per published course. Empty while
  * `noindex` is on, so the sitemap never lists pages that robots.txt tells crawlers to skip.
+ * `hiddenPaths` are fixed pages that are switched off, e.g. the Anmeldeformular (it redirects).
  */
 export function buildSitemap(
   siteUrl: string,
   courseHrefs: readonly string[],
   noindex: boolean,
+  hiddenPaths: readonly string[] = [],
 ): MetadataRoute.Sitemap {
   if (noindex) return []
-  return [...STATIC_PATHS, ...courseHrefs].map((path) => ({ url: `${siteUrl}${path}` }))
+  return [...STATIC_PATHS, ...courseHrefs]
+    .filter((path) => !hiddenPaths.includes(path))
+    .map((path) => ({ url: `${siteUrl}${path}` }))
 }
 
 /**

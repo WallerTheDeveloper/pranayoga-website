@@ -23,16 +23,6 @@ export const COPY_MEDIA = {
     tier: 'card',
     place: 'Startseite: Ihre Lehrerin',
   },
-  newWheelYoga: {
-    filename: 'wheel-yoga-two-wheels.jpg',
-    tier: 'card',
-    place: 'Startseite: Neu im Studio',
-  },
-  newSportBalance: {
-    filename: 'sport-balance-headstand-wall.jpg',
-    tier: 'card',
-    place: 'Startseite: Neu im Studio',
-  },
   coursesHero: {
     filename: 'courses-forward-bend-straddle.jpg',
     tier: 'feature',

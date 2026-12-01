@@ -101,27 +101,34 @@ export const BusinessSettings: GlobalConfig = {
       label: label('WhatsApp', 'WhatsApp'),
       fields: [
         {
-          name: 'groupUrl',
+          name: 'personalChatUrl',
           type: 'text',
-          label: label('Link zur Studio-Gruppe', 'Studio group link'),
+          label: label('Link zum persönlichen Chat', 'Personal chat link'),
           required: true,
           validate: validateWhatsAppUrl,
           admin: {
             description: label(
-              'Für „Termin“ und „Per WhatsApp anfragen“. Beginnt mit https://chat.whatsapp.com/',
-              'Used by the booking buttons. Starts with https://chat.whatsapp.com/',
+              'Für jede WhatsApp-Schaltfläche der Website. Beginnt mit https://wa.me/',
+              'Used by every WhatsApp button on the site. Starts with https://wa.me/',
             ),
           },
         },
+      ],
+    },
+    {
+      name: 'booking',
+      type: 'group',
+      label: label('Online-Buchung', 'Online booking'),
+      fields: [
         {
-          name: 'personalChatUrl',
+          name: 'easyWeekUrl',
           type: 'text',
-          label: label('Link zum persönlichen Chat', 'Personal chat link'),
-          validate: validateWhatsAppUrl,
+          label: label('Link zu EasyWeek', 'EasyWeek link'),
+          validate: validateHttpsUrl,
           admin: {
             description: label(
-              'Für die Yogaausbildung. Beginnt mit https://wa.me/',
-              'Used on the teacher-training page. Starts with https://wa.me/',
+              'Für die Schaltflächen „Online anmelden“ auf der Preisseite, z. B. https://yoga-essen.easyweek.de/. Leer = die Schaltflächen werden ausgeblendet.',
+              'Used by the "Online anmelden" buttons on the pricing page. Empty = the buttons are hidden.',
             ),
           },
         },

@@ -2,9 +2,11 @@ import type { Metadata } from 'next'
 
 import { PageHero } from '@/components/blocks/PageHero'
 import { TeacherTrainingTeaser } from '@/components/blocks/TeacherTrainingTeaser'
+import type { PriceCardLinks } from '@/components/pricing/PriceCard'
 import { PriceGroupBlock } from '@/components/pricing/PriceGroupBlock'
+import { PricingTerms } from '@/components/pricing/PricingTerms'
 import groupStyles from '@/components/pricing/PriceGroupBlock.module.css'
-import { SignupWays } from '@/components/pricing/SignupWays'
+import { signupWayCount, SignupWays } from '@/components/pricing/SignupWays'
 import { Section } from '@/components/ui/Section'
 import {
   getBusinessSettings,
@@ -29,17 +31,20 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-function GroupStack({ groups, groupUrl }: { groups: PriceGroupView[]; groupUrl: string | null }) {
+function GroupStack({ groups, links }: { groups: PriceGroupView[]; links: PriceCardLinks }) {
   return (
     <div className={groupStyles.stack}>
       {groups.map((group) => (
-        <PriceGroupBlock key={group.id} group={group} groupUrl={groupUrl} />
+        <PriceGroupBlock key={group.id} group={group} links={links} />
       ))}
     </div>
   )
 }
 
-/** Mitgliedschaft & Preise: price groups from the admin, the teaser, and the ways to sign up. */
+/**
+ * Mitgliedschaft & Preise: price groups from the admin, the teaser, the ways to sign up and, last,
+ * the Teilnahmebedingungen. "Online anmelden" opens EasyWeek.
+ */
 export default async function PricingPage() {
   const [copy, settings, groups, training, downloads, images] = await Promise.all([
     getPageCopy('pricing'),
@@ -49,7 +54,13 @@ export default async function PricingPage() {
     getDownloads(),
     getCopyImages(),
   ])
-  const { groupUrl } = settings.whatsApp
+  const links: PriceCardLinks = {
+    whatsAppUrl: settings.whatsApp.personalChatUrl,
+    bookingUrl: settings.booking.easyWeekUrl,
+  }
+  const contract = downloads['membership-contract']
+  const hasSignupWays =
+    signupWayCount({ bookingUrl: links.bookingUrl, contract, bank: settings.bank }) > 0
   const first = groups.slice(0, GROUPS_BEFORE_TEASER)
   const rest = groups.slice(GROUPS_BEFORE_TEASER)
 
@@ -66,7 +77,7 @@ export default async function PricingPage() {
 
       {first.length > 0 ? (
         <Section flushTop reveal={false}>
-          <GroupStack groups={first} groupUrl={groupUrl} />
+          <GroupStack groups={first} links={links} />
         </Section>
       ) : null}
 
@@ -78,18 +89,31 @@ export default async function PricingPage() {
 
       {rest.length > 0 ? (
         <Section tone="sand" paper reveal={false}>
-          <GroupStack groups={rest} groupUrl={groupUrl} />
+          <GroupStack groups={rest} links={links} />
         </Section>
       ) : null}
 
-      <Section labelledBy="signup-ways-heading">
-        <SignupWays
-          copy={copy.signupWays}
-          contract={downloads['membership-contract']}
-          bank={settings.bank}
-          headingId="signup-ways-heading"
-        />
-      </Section>
+      {hasSignupWays ? (
+        <Section labelledBy="signup-ways-heading">
+          <SignupWays
+            copy={copy.signupWays}
+            bookingUrl={links.bookingUrl}
+            contract={contract}
+            bank={settings.bank}
+            headingId="signup-ways-heading"
+          />
+        </Section>
+      ) : null}
+
+      {copy.terms ? (
+        <Section tone="sand" paper labelledBy="terms-heading">
+          <PricingTerms
+            heading={copy.termsHeading}
+            content={copy.terms}
+            headingId="terms-heading"
+          />
+        </Section>
+      ) : null}
     </>
   )
 }

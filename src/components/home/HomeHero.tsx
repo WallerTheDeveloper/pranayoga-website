@@ -12,11 +12,11 @@ interface HomeHeroProps {
   heading: AccentHeading
   lead: string
   image: ImageData | null
-  groupUrl: string | null
+  whatsAppUrl: string | null
   contact: ContactData
 }
 
-export function HomeHero({ eyebrow, heading, lead, image, groupUrl, contact }: HomeHeroProps) {
+export function HomeHero({ eyebrow, heading, lead, image, whatsAppUrl, contact }: HomeHeroProps) {
   return (
     <section>
       <div className={styles.inner}>
@@ -28,12 +28,12 @@ export function HomeHero({ eyebrow, heading, lead, image, groupUrl, contact }: H
               size="display"
               accent={heading.accent}
               accentTone="moss"
-              className="in2"
+              className={`in2 ${styles.heading}`}
             >
               {heading.text}
             </Heading>
             <p className={`in3 ${styles.lead}`}>{lead}</p>
-            <WhatsAppBand groupUrl={groupUrl} contact={contact} className="in4" />
+            <WhatsAppBand whatsAppUrl={whatsAppUrl} contact={contact} className="in4" />
           </div>
           <figure className={styles.figure}>
             <div className={styles.offset} aria-hidden="true" />

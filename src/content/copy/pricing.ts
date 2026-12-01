@@ -23,22 +23,23 @@ export const pricingCopy = {
     priceOnRequest: 'Preis auf Anfrage',
     inclusionsLabel: 'Enthalten',
     signup: 'Online anmelden',
-    /** Accessible name: "Online anmelden: 1× pro Woche". */
-    signupAriaLabel: (name: string): string => `Online anmelden: ${name}`,
+    /** Accessible name: "Online anmelden: 1× pro Woche (öffnet EasyWeek)". */
+    signupAriaLabel: (name: string): string => `Online anmelden: ${name} (öffnet EasyWeek)`,
   },
   teacherTrainingLabel: 'Yogaausbildung',
   signupWays: {
     eyebrow: 'Anmelden',
     heading: 'So melden Sie sich an',
-    /** "Drei Wege – wählen Sie den, der für Sie am einfachsten ist." */
-    intro: (count: number): string =>
+    /** "Drei Wege – wählen Sie den, der für Sie am einfachsten ist."; nothing for a single way. */
+    intro: (count: number): string | null =>
       count <= 1
-        ? 'Füllen Sie das Formular aus und senden Sie es ab – wir melden uns bei Ihnen.'
+        ? null
         : `${WAY_COUNT_WORDS[count] ?? String(count)} Wege – wählen Sie den, der für Sie am einfachsten ist.`,
     online: {
       title: 'Online anmelden',
-      text: 'Formular ausfüllen und absenden – wir melden uns bei Ihnen.',
+      text: 'Kurs auswählen und Ihren Platz direkt online bei EasyWeek buchen.',
       button: 'Online anmelden',
+      buttonAriaLabel: 'Online anmelden (öffnet EasyWeek)',
     },
     contract: {
       title: 'Vertrag herunterladen',
@@ -49,6 +50,8 @@ export const pricingCopy = {
       title: 'Per Überweisung',
     },
   },
+  /** Above the Teilnahmebedingungen (Seitentexte rich text) at the end of the page. */
+  termsHeading: 'Teilnahmebedingungen',
   bank: {
     bankName: 'Bank',
     accountHolder: 'Kontoinhaber',

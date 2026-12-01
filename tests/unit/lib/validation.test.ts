@@ -7,6 +7,7 @@ import { isValidWhatsAppUrl, WHATSAPP_URL_PREFIXES } from '@/lib/validation/what
 import { isAllowedSocialUrl } from '@/lib/validation/social'
 import { meetsImageTier, IMAGE_TIER_MIN_SHORT_SIDE } from '@/lib/validation/imageTier'
 import { canResolveSlug, slugify } from '@/lib/validation/slug'
+import { followsTitle } from '@/fields/slug'
 
 describe('IBAN', () => {
   it('accepts a valid German IBAN with or without spaces', () => {
@@ -138,5 +139,22 @@ describe('slugify', () => {
     expect(canResolveSlug(undefined, undefined)).toBe(false)
     expect(canResolveSlug('', '')).toBe(false)
     expect(canResolveSlug('  ', '!!!')).toBe(false)
+  })
+})
+
+describe('followsTitle', () => {
+  it('lets a slug made from the title, or a numbered one beside a copy, follow the title', () => {
+    expect(followsTitle(null, 'Rad Yoga')).toBe(true)
+    expect(followsTitle('rad-yoga', 'Rad Yoga')).toBe(true)
+    expect(followsTitle('rad-yoga-2', 'Rad Yoga')).toBe(true)
+    expect(followsTitle('rad-yoga-20', 'Rad Yoga')).toBe(true)
+  })
+
+  it('keeps a slug typed by hand', () => {
+    expect(followsTitle('rad-am-morgen', 'Rad Yoga')).toBe(false)
+    expect(followsTitle('rad-yoga-2026', 'Rad Yoga')).toBe(false)
+    expect(followsTitle('rad-yoga-1', 'Rad Yoga')).toBe(false)
+    expect(followsTitle('rad-yoga-copy', 'Rad Yoga')).toBe(false)
+    expect(followsTitle('rad-yoga', undefined)).toBe(false)
   })
 })

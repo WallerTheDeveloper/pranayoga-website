@@ -21,6 +21,8 @@ interface LinkButtonProps extends CommonProps {
   href: string
   /** A file or another app (PDF, tel:): a plain anchor, no client-side navigation or prefetch. */
   plain?: boolean
+  /** Another site (EasyWeek): a plain anchor that opens in a new tab. */
+  external?: boolean
 }
 
 interface ActionButtonProps extends CommonProps {
@@ -50,6 +52,19 @@ export function Button(props: ButtonProps) {
     </>
   )
   if (props.href !== undefined) {
+    if (props.external) {
+      return (
+        <a
+          className={classes}
+          href={props.href}
+          aria-label={ariaLabel}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {content}
+        </a>
+      )
+    }
     if (props.plain) {
       return (
         <a className={classes} href={props.href} aria-label={ariaLabel}>

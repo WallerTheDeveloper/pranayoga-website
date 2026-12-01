@@ -13,10 +13,6 @@ const monthPicker = {
   date: { pickerAppearance: 'monthOnly', displayFormat: 'MMMM yyyy' },
 } as const
 
-const dayPicker = {
-  date: { pickerAppearance: 'dayOnly', displayFormat: 'dd.MM.yyyy' },
-} as const
-
 /** A duration as it reads after "fällig" / "spätestens": "14 Tage", "4 Wochen". */
 const deadlineDescription = label(
   'Als Zeitraum, z. B. „14 Tage“ oder „4 Wochen“. Leer = wird nicht genannt.',
@@ -51,8 +47,8 @@ export const TeacherTraining: GlobalConfig = {
     ...globalCacheHooks({ drafts: true, tags: [CACHE_TAGS.teacherTraining] }),
     beforeOperation: [globalRestoreForAdminsOnly],
   },
-  // The editor sees and changes price, deposit, the membership line and the flyer image; every
-  // other field is admin only (docs/PLAN.md "Access & permissions").
+  // The editor sees and changes price, deposit, the membership line, the curriculum image and the
+  // flyer image; every other field is admin only (docs/PLAN.md "Access & permissions").
   fields: [
     adminOnly({
       type: 'row',
@@ -148,42 +144,6 @@ export const TeacherTraining: GlobalConfig = {
       },
     },
     adminOnly({
-      name: 'weekends',
-      type: 'array',
-      label: label('Ausbildungswochenenden', 'Training weekends'),
-      labels: {
-        singular: label('Wochenende', 'Weekend'),
-        plural: label('Wochenenden', 'Weekends'),
-      },
-      maxRows: 12,
-      admin: {
-        description: label(
-          'In zeitlicher Reihenfolge. Das erste Wochenende ist der Starttermin.',
-          'In date order. The first weekend is the start date.',
-        ),
-      },
-      fields: [
-        {
-          type: 'row',
-          fields: [
-            {
-              name: 'from',
-              type: 'date',
-              label: label('Erster Tag', 'First day'),
-              required: true,
-              admin: dayPicker,
-            },
-            {
-              name: 'to',
-              type: 'date',
-              label: label('Letzter Tag (optional)', 'Last day (optional)'),
-              admin: dayPicker,
-            },
-          ],
-        },
-      ],
-    }),
-    adminOnly({
       name: 'topics',
       type: 'array',
       label: label('Inhalte („Was Sie lernen“)', 'Topics ("Was Sie lernen")'),
@@ -242,14 +202,23 @@ export const TeacherTraining: GlobalConfig = {
         ),
       },
     }),
+    imageField({
+      name: 'curriculumImage',
+      label: label('Ausbildungsplan (Bild)', 'Curriculum image'),
+      tier: 'card',
+      description: label(
+        'Erscheint im grünen Block „Ihr Zeitinvestment“ und lässt sich vergrößern. Kürzere Seite mindestens 440 Pixel. Leer = dort steht „Die genauen Termine geben wir bald bekannt.“',
+        'Shown in the green "Ihr Zeitinvestment" band and can be enlarged. Shorter side at least 440 pixels. Empty = a "dates coming soon" line shows instead.',
+      ),
+    }),
     {
       name: 'flyer',
       type: 'group',
       label: label('Flyer', 'Flyer'),
       admin: {
         description: label(
-          '„Flyer öffnen“ führt zur PDF unter Downloads (Verwendung „Flyer“), sonst zum Bild in voller Größe.',
-          '"Flyer öffnen" opens the PDF in Downloads (usage "Flyer"), or else the full-size image.',
+          '„Flyer öffnen“ zeigt das Bild in voller Größe.',
+          '"Flyer öffnen" opens the full-size image.',
         ),
       },
       fields: [

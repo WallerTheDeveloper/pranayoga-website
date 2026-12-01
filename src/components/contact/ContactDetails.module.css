@@ -91,6 +91,13 @@
   gap: 10px;
 }
 
+/* Without the form: the details in a row across the full width, wrapping on small screens. */
+.wide .details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 20px 40px;
+}
+
 /* "Anfahrt" */
 .directions {
   display: flex;

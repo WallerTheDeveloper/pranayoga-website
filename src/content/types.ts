@@ -37,6 +37,8 @@ export interface CourseSummary {
   cardImage: ImageData | null
   /** "Für jeden geeignet": the overview cards' "Für wen" line and the hero tag. */
   audienceLabel: string | null
+  /** The "Neu im Studio" line on the home page; null unless the course is announced there. */
+  announcement: string | null
 }
 
 export interface CourseStep {
@@ -85,6 +87,8 @@ export interface CourseDetail extends CourseSummary {
   }
   steps: { heading: string | null; items: CourseStep[] }
   benefits: { heading: string | null; items: CourseStep[]; sideImage: ImageData | null }
+  /** "Weitere Infos" after the benefits; hidden while it has no paragraphs. */
+  moreInfo: { heading: string | null; paragraphs: string[] }
   schedule: ScheduleEntry[]
   faqs: FaqEntry[]
   seo: SeoData
@@ -148,16 +152,14 @@ export interface TeacherTrainingPageView {
   depositDeadline: string | null
   balanceDeadline: string | null
   membershipDiscount: string | null
-  /** One label per weekend, in admin order: "14.–15. März 2027". */
-  weekends: string[]
-  /** "14. März 2027": the first day of the first weekend. */
-  firstDayLabel: string | null
+  /** The study plan in the "Ihr Zeitinvestment" band; zoomable. */
+  curriculumImage: ImageData | null
   topics: TeacherTrainingTopic[]
   requirements: string[]
   certification: string | null
   flyer: {
     image: ImageData | null
-    /** The full-size flyer image, for "Flyer öffnen" when there is no PDF. */
+    /** The full-size flyer image, for "Flyer öffnen". */
     imageHref: string | null
   }
 }
@@ -236,7 +238,10 @@ export interface ContactData {
 
 export interface BusinessSettingsView {
   contact: ContactData
-  whatsApp: { groupUrl: string | null; personalChatUrl: string | null }
+  /** Every WhatsApp button opens Liudmyla's personal chat. */
+  whatsApp: { personalChatUrl: string | null }
+  /** EasyWeek: only the "Online anmelden" buttons on Preise link to it. */
+  booking: { easyWeekUrl: string | null }
   social: {
     instagramUrl: string | null
     facebookUrl: string | null
@@ -255,7 +260,14 @@ export interface TechnicalSettingsView {
   siteUrl: string
   noindex: boolean
   defaultSeo: SeoData
-  featureFlags: { introLoader: boolean; cookieBanner: boolean }
+  featureFlags: {
+    introLoader: boolean
+    cookieBanner: boolean
+    /** Off: /anmeldeformular/ redirects to Preise and leaves the footer and sitemap. */
+    signupForm: boolean
+    /** Off: Kontakt shows no form. */
+    contactForm: boolean
+  }
   googleMapsEmbedUrl: string | null
 }
 

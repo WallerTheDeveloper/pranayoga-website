@@ -68,7 +68,7 @@ export const seedPrivacyPolicy = placeholderText([
   '1. Verantwortliche Stelle',
   '2. Erhebung und Speicherung personenbezogener Daten',
   '3. Kontakt- und Anmeldeformular',
-  '4. WhatsApp-Gruppe',
+  '4. WhatsApp',
   '5. Cookies',
   '6. Karte',
   '7. Ihre Rechte',

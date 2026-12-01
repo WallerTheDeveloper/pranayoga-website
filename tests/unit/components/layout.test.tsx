@@ -260,18 +260,17 @@ describe('MobileMenu', () => {
 describe('MobileActionBar', () => {
   const settings = settingsView()
 
-  it('books through the group and offers call and email', () => {
+  it('opens the personal chat and offers call and email', () => {
     render(
       <MobileActionBar
-        groupUrl={settings.whatsApp.groupUrl}
-        personalChatUrl={settings.whatsApp.personalChatUrl}
+        whatsAppUrl={settings.whatsApp.personalChatUrl}
         contact={settings.contact}
       />,
     )
     const bar = screen.getByRole('region', { name: 'Kontakt' })
-    expect(within(bar).getByRole('link', { name: /Termin über WhatsApp/ })).toHaveAttribute(
+    expect(within(bar).getByRole('link', { name: /Schreib uns auf WhatsApp/ })).toHaveAttribute(
       'href',
-      'https://chat.whatsapp.com/abc',
+      'https://wa.me/491755830372',
     )
     expect(within(bar).getByRole('link', { name: 'Anrufen: 0175 5830372' })).toBeInTheDocument()
     expect(
@@ -279,26 +278,9 @@ describe('MobileActionBar', () => {
     ).toBeInTheDocument()
   })
 
-  it('opens the personal chat on the teacher-training page', () => {
-    navigation.pathname = '/teacher-training/'
-    render(
-      <MobileActionBar
-        groupUrl={settings.whatsApp.groupUrl}
-        personalChatUrl={settings.whatsApp.personalChatUrl}
-        contact={settings.contact}
-      />,
-    )
-    expect(screen.getByRole('link', { name: /^Persönlich schreiben/ })).toHaveAttribute(
-      'href',
-      'https://wa.me/491755830372',
-    )
-  })
-
   it('renders nothing without any way to get in touch', () => {
     const empty = { ...settings.contact, phoneHref: null, emailHref: null }
-    const { container } = render(
-      <MobileActionBar groupUrl={null} personalChatUrl={null} contact={empty} />,
-    )
+    const { container } = render(<MobileActionBar whatsAppUrl={null} contact={empty} />)
     expect(container).toBeEmptyDOMElement()
   })
 })
@@ -323,10 +305,13 @@ describe('ContactBar and SiteFooter', () => {
   })
 
   it('SiteFooter lists contact, courses, studio and legal links', () => {
-    render(<SiteFooter settings={settingsView()} courses={COURSES} year={2026} />)
-    expect(screen.getByRole('link', { name: 'WhatsApp-Gruppe (öffnet WhatsApp)' })).toHaveAttribute(
-      'target',
-      '_blank',
+    render(<SiteFooter settings={settingsView()} courses={COURSES} year={2026} showSignupLink />)
+    const chat = screen.getByRole('link', { name: 'WhatsApp-Chat (öffnet WhatsApp)' })
+    expect(chat).toHaveAttribute('href', 'https://wa.me/491755830372')
+    expect(chat).toHaveAttribute('target', '_blank')
+    expect(screen.getByRole('link', { name: 'Anmeldeformular' })).toHaveAttribute(
+      'href',
+      '/anmeldeformular/',
     )
     const courses = screen.getByRole('navigation', { name: 'Kurse' })
     expect(within(courses).getAllByRole('link')).toHaveLength(2)
@@ -341,10 +326,19 @@ describe('ContactBar and SiteFooter', () => {
         settings={settingsView({ contact: undefined, social: undefined, whatsApp: undefined })}
         courses={[]}
         year={2026}
+        showSignupLink={false}
       />,
     )
     expect(screen.queryByRole('navigation', { name: 'Kurse' })).toBeNull()
     expect(document.querySelector('address')).toBeNull()
+    expect(screen.queryByRole('link', { name: /WhatsApp/ })).toBeNull()
+  })
+
+  it('SiteFooter leaves out the Anmeldeformular while the form is off', () => {
+    render(
+      <SiteFooter settings={settingsView()} courses={COURSES} year={2026} showSignupLink={false} />,
+    )
+    expect(screen.queryByRole('link', { name: 'Anmeldeformular' })).toBeNull()
   })
 })
 
@@ -357,9 +351,9 @@ describe('SiteHeader', () => {
     expect(screen.getByRole('button', { name: 'Menü' })).toBeInTheDocument()
   })
 
-  it('drops the header CTA without a group link', () => {
+  it('drops the header CTA without a chat link', () => {
     render(<SiteHeader settings={settingsView({ whatsApp: undefined })} courses={COURSES} />)
-    expect(screen.queryByRole('link', { name: /Termin über WhatsApp/ })).toBeNull()
+    expect(screen.queryByRole('link', { name: /Schreib uns auf WhatsApp/ })).toBeNull()
   })
 })
 

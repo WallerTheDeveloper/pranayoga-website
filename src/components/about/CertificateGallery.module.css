@@ -105,6 +105,11 @@
   font-size: var(--text-meta);
 }
 
+/* Right-aligned also when there is no counter (a single image). */
+.close {
+  margin-left: auto;
+}
+
 .image {
   display: block;
   max-width: min(1024px, 100%);

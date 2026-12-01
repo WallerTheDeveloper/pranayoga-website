@@ -136,23 +136,47 @@
   color: var(--color-moss-light);
 }
 
-.weekends {
-  list-style: none;
+/* The training plan in the moss band: a tall image, so its thumbnail stays narrow. */
+.curriculum {
+  justify-self: end;
+  width: 100%;
+  max-width: 380px;
+}
+
+.curriculum figcaption {
+  color: var(--color-moss-light);
+}
+
+.professional {
+  display: grid;
+  gap: 40px;
+}
+
+.tagline {
   margin: 0;
-  padding: 0;
-  border-top: 1px solid rgba(246, 240, 230, 0.18);
+  max-width: 640px;
+  font-size: var(--text-lead);
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--color-moss);
 }
 
-.weekend {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  padding: 14px 0;
-  border-bottom: 1px solid rgba(246, 240, 230, 0.18);
+.accreditations {
+  display: grid;
+  gap: 20px;
 }
 
-/* Costs and requirements, side by side. */
+.subheading {
+  margin: 0;
+  font-size: var(--text-h3-small);
+  font-weight: 500;
+}
+
+.sampleCertificate {
+  max-width: 300px;
+  margin-top: 8px;
+}
+
 .twoColumns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -347,6 +371,10 @@
   .signupGrid {
     grid-template-columns: minmax(0, 1fr);
     gap: 48px;
+  }
+
+  .curriculum {
+    justify-self: start;
   }
 }
 

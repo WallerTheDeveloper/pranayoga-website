@@ -162,6 +162,16 @@ export interface Course {
    * Card image: shorter side at least 440 pixels.
    */
   cardImage?: (number | null) | Media;
+  /**
+   * Shown under "Neu im Studio" with the card photo and badge once the course is published.
+   */
+  homeAnnouncement?: {
+    show?: boolean | null;
+    /**
+     * Empty = the card teaser is used.
+     */
+    text?: string | null;
+  };
   hero: {
     /**
      * e.g. "Kurs · sanft"
@@ -220,8 +230,20 @@ export interface Course {
      */
     sideImage?: (number | null) | Media;
   };
+  moreInfo?: {
+    /**
+     * Empty = "Weitere Infos".
+     */
+    heading?: string | null;
+    paragraphs?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
   /**
-   * Empty = the block is hidden; only the WhatsApp line remains.
+   * Empty = the block is hidden; only the EasyWeek and WhatsApp line remains.
    */
   schedule?:
     | {
@@ -253,7 +275,7 @@ export interface Course {
     image?: (number | null) | Media;
   };
   /**
-   * Made from the title on save. Fixed after the first publish (part of the URL).
+   * Made from the title on save; you can change it by hand until the first publish. Fixed after that (part of the URL).
    */
   slug?: string | null;
   /**
@@ -587,6 +609,12 @@ export interface CoursesSelect<T extends boolean = true> {
       };
   cardTeaser?: T;
   cardImage?: T;
+  homeAnnouncement?:
+    | T
+    | {
+        show?: T;
+        text?: T;
+      };
   hero?:
     | T
     | {
@@ -634,6 +662,17 @@ export interface CoursesSelect<T extends boolean = true> {
               id?: T;
             };
         sideImage?: T;
+      };
+  moreInfo?:
+    | T
+    | {
+        heading?: T;
+        paragraphs?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
       };
   schedule?:
     | T
@@ -885,13 +924,15 @@ export interface BusinessSetting {
   };
   whatsApp: {
     /**
-     * Used by the booking buttons. Starts with https://chat.whatsapp.com/
+     * Used by every WhatsApp button on the site. Starts with https://wa.me/
      */
-    groupUrl: string;
+    personalChatUrl: string;
+  };
+  booking?: {
     /**
-     * Used on the teacher-training page. Starts with https://wa.me/
+     * Used by the "Online anmelden" buttons on the pricing page. Empty = the buttons are hidden.
      */
-    personalChatUrl?: string | null;
+    easyWeekUrl?: string | null;
   };
   /**
    * When empty, the button is hidden.
@@ -950,16 +991,6 @@ export interface TeacherTraining {
    * e.g. "20 % Rabatt". Empty = the line is hidden.
    */
   membershipDiscount?: string | null;
-  /**
-   * In date order. The first weekend is the start date.
-   */
-  weekends?:
-    | {
-        from: string;
-        to?: string | null;
-        id?: string | null;
-      }[]
-    | null;
   topics?:
     | {
         title: string;
@@ -981,7 +1012,11 @@ export interface TeacherTraining {
    */
   certification?: string | null;
   /**
-   * "Flyer öffnen" opens the PDF in Downloads (usage "Flyer"), or else the full-size image.
+   * Shown in the green "Ihr Zeitinvestment" band and can be enlarged. Shorter side at least 440 pixels. Empty = a "dates coming soon" line shows instead.
+   */
+  curriculumImage?: (number | null) | Media;
+  /**
+   * "Flyer öffnen" opens the full-size image.
    */
   flyer?: {
     /**
@@ -1403,6 +1438,14 @@ export interface TechnicalSetting {
      * Not needed today: the site sets no visitor cookies.
      */
     cookieBanner?: boolean | null;
+    /**
+     * Off: /anmeldeformular/ redirects to the pricing page and the footer link is gone.
+     */
+    signupForm?: boolean | null;
+    /**
+     * Off: the contact page shows only WhatsApp, phone, email and address.
+     */
+    contactForm?: boolean | null;
   };
   /**
    * Loaded on the contact page only after "Karte laden" is clicked.
@@ -1430,8 +1473,12 @@ export interface BusinessSettingsSelect<T extends boolean = true> {
   whatsApp?:
     | T
     | {
-        groupUrl?: T;
         personalChatUrl?: T;
+      };
+  booking?:
+    | T
+    | {
+        easyWeekUrl?: T;
       };
   social?:
     | T
@@ -1465,13 +1512,6 @@ export interface TeacherTrainingSelect<T extends boolean = true> {
   depositDeadline?: T;
   balanceDeadline?: T;
   membershipDiscount?: T;
-  weekends?:
-    | T
-    | {
-        from?: T;
-        to?: T;
-        id?: T;
-      };
   topics?:
     | T
     | {
@@ -1486,6 +1526,7 @@ export interface TeacherTrainingSelect<T extends boolean = true> {
         id?: T;
       };
   certification?: T;
+  curriculumImage?: T;
   flyer?:
     | T
     | {
@@ -1685,6 +1726,8 @@ export interface TechnicalSettingsSelect<T extends boolean = true> {
     | {
         introLoader?: T;
         cookieBanner?: T;
+        signupForm?: T;
+        contactForm?: T;
       };
   googleMapsEmbedUrl?: T;
   _status?: T;

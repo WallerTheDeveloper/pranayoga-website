@@ -7,7 +7,7 @@ import { TeacherCard } from '@/components/blocks/TeacherCard'
 import { TrialOffer } from '@/components/blocks/TrialOffer'
 import { CourseGrid } from '@/components/courses/CourseCard'
 import { HomeHero } from '@/components/home/HomeHero'
-import { NewInStudio, resolveNewCourses } from '@/components/home/NewInStudio'
+import { NewInStudio } from '@/components/home/NewInStudio'
 import { Section } from '@/components/ui/Section'
 import { TextLink } from '@/components/ui/TextLink'
 import {
@@ -39,8 +39,9 @@ export default async function HomePage() {
     getTrialOffer(),
     getCopyImages(),
   ])
-  const { groupUrl } = settings.whatsApp
-  const newCourses = resolveNewCourses(copy.newInStudio.items, courses)
+  const whatsAppUrl = settings.whatsApp.personalChatUrl
+  // Courses the admin announces on the home page, in course order.
+  const announced = courses.filter((course) => course.announcement !== null)
   const reviewsUrl = settings.social.googleReviewsUrl
 
   return (
@@ -50,7 +51,7 @@ export default async function HomePage() {
         heading={copy.hero.heading}
         lead={copy.hero.lead}
         image={images[copy.hero.image]}
-        groupUrl={groupUrl}
+        whatsAppUrl={whatsAppUrl}
         contact={settings.contact}
       />
 
@@ -68,14 +69,13 @@ export default async function HomePage() {
         </Section>
       ) : null}
 
-      {newCourses.length > 0 ? (
+      {announced.length > 0 ? (
         <Section flushBottom labelledBy="new-courses-heading">
           <NewInStudio
             eyebrow={copy.newInStudio.eyebrow}
             heading={copy.newInStudio.heading}
             linkLabel={copy.newInStudio.link}
-            teasers={newCourses}
-            images={images}
+            courses={announced}
             headingId="new-courses-heading"
           />
         </Section>
@@ -112,7 +112,7 @@ export default async function HomePage() {
             eyebrow={copy.trial.eyebrow}
             priceJoiner={copy.trial.priceJoiner}
             text={copy.trial.text}
-            groupUrl={groupUrl}
+            whatsAppUrl={whatsAppUrl}
             contact={settings.contact}
             headingId="trial-heading"
           />

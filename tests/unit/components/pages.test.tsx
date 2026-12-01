@@ -11,6 +11,7 @@ import { LegalText } from '@/components/legal/LegalText'
 import { ProviderCard } from '@/components/legal/ProviderCard'
 import { COPIED_RESET_MS, IbanCopyButton } from '@/components/pricing/IbanCopyButton'
 import { PriceGroupBlock } from '@/components/pricing/PriceGroupBlock'
+import { PricingTerms } from '@/components/pricing/PricingTerms'
 import { SignupWays } from '@/components/pricing/SignupWays'
 import { SignupAside } from '@/components/signup/SignupAside'
 import { StatusPage } from '@/components/status/StatusPage'
@@ -266,6 +267,21 @@ function legalContent(): RichTextData {
 }
 
 describe('legal pages', () => {
+  it('shows the Teilnahmebedingungen under their heading', () => {
+    render(
+      <PricingTerms
+        heading={pricingCopy.termsHeading}
+        content={legalContent()}
+        headingId="terms-heading"
+      />,
+    )
+    expect(screen.getAllByRole('heading', { level: 2 })[0]).toHaveTextContent(
+      'Teilnahmebedingungen',
+    )
+    expect(screen.getAllByRole('heading', { level: 2 })[0]).toHaveAttribute('id', 'terms-heading')
+    expect(screen.getByRole('link', { name: 'info@pranayogastudio.de' })).toBeInTheDocument()
+  })
+
   it('renders the rich text with safe links only', () => {
     render(<LegalText content={legalContent()} />)
     expect(screen.getByRole('heading', { level: 2, name: 'Kontakt' })).toBeInTheDocument()
@@ -343,26 +359,37 @@ describe('pricing', () => {
     }),
   )!
 
+  const links = {
+    whatsAppUrl: 'https://wa.me/491755830372',
+    bookingUrl: 'https://yoga-essen.easyweek.de/',
+  }
+
   it('shows each block with price, badge and the right action', () => {
-    render(<PriceGroupBlock group={group} groupUrl="https://chat.whatsapp.com/abc" />)
+    render(<PriceGroupBlock group={group} links={links} />)
     const section = screen.getByRole('region', { name: 'Regelmäßig üben' })
     const cards = within(section).getAllByRole('article')
     expect(cards).toHaveLength(2)
     expect(cards[0]).toHaveTextContent('Beliebt')
-    expect(
-      within(cards[0]!).getByRole('link', { name: 'Online anmelden: 1× pro Woche' }),
-    ).toHaveAttribute('href', '/anmeldeformular/')
+    const online = within(cards[0]!).getByRole('link', {
+      name: 'Online anmelden: 1× pro Woche (öffnet EasyWeek)',
+    })
+    expect(online).toHaveAttribute('href', 'https://yoga-essen.easyweek.de/')
+    expect(online).toHaveAttribute('target', '_blank')
+    expect(online).toHaveAttribute('rel', 'noopener noreferrer')
     expect(within(cards[0]!).getByRole('list', { name: 'Enthalten' })).toBeInTheDocument()
     expect(cards[1]).toHaveTextContent('Preis auf Anfrage')
     expect(within(cards[1]!).getByRole('link')).toHaveAttribute(
       'href',
-      'https://chat.whatsapp.com/abc',
+      'https://wa.me/491755830372',
     )
   })
 
-  it('leaves out the WhatsApp action without a group link', () => {
-    render(<PriceGroupBlock group={group} groupUrl={null} />)
-    expect(within(screen.getAllByRole('article')[1]!).queryByRole('link')).not.toBeInTheDocument()
+  it('leaves out each action while its link is missing', () => {
+    const { container } = render(
+      <PriceGroupBlock group={group} links={{ whatsAppUrl: null, bookingUrl: null }} />,
+    )
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    expect(container.querySelectorAll('article')).toHaveLength(2)
   })
 
   const bank: BusinessSettingsView['bank'] = {
@@ -372,16 +399,23 @@ describe('pricing', () => {
     paymentReference: 'Name + Monat',
   }
 
-  it('offers three ways with contract and bank details', () => {
+  it('offers three ways with EasyWeek, contract and bank details', () => {
     render(
       <SignupWays
         copy={pricingCopy.signupWays}
+        bookingUrl="https://yoga-essen.easyweek.de/"
         contract={{ title: 'Vertrag', href: '/api/downloads/file/vertrag.pdf?v=1' }}
         bank={bank}
         headingId="ways"
       />,
     )
     expect(screen.getByText(/^Drei Wege/)).toBeInTheDocument()
+    const online = screen.getByRole('link', { name: 'Online anmelden (öffnet EasyWeek)' })
+    expect(online).toHaveAttribute('href', 'https://yoga-essen.easyweek.de/')
+    expect(online).toHaveAttribute('target', '_blank')
+    expect(
+      screen.getByText('Kurs auswählen und Ihren Platz direkt online bei EasyWeek buchen.'),
+    ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Vertrag herunterladen/ })).toHaveAttribute(
       'href',
       '/api/downloads/file/vertrag.pdf?v=1',
@@ -391,24 +425,52 @@ describe('pricing', () => {
     expect(screen.getByRole('button', { name: 'IBAN kopieren' })).toBeInTheDocument()
   })
 
-  it('falls back to the online form alone', () => {
+  it('shows EasyWeek alone without an intro', () => {
     render(
       <SignupWays
         copy={pricingCopy.signupWays}
+        bookingUrl="https://yoga-essen.easyweek.de/"
         contract={null}
         bank={{ accountHolder: null, bankName: null, iban: null, paymentReference: null }}
         headingId="ways"
       />,
     )
     expect(screen.getAllByRole('listitem')).toHaveLength(1)
-    expect(screen.getByText(/^Füllen Sie das Formular aus/)).toBeInTheDocument()
+    expect(screen.queryByText(/Wege –/)).not.toBeInTheDocument()
+  })
+
+  it('leaves out the online way without EasyWeek, and everything without any way', () => {
+    const noBank = { accountHolder: null, bankName: null, iban: null, paymentReference: null }
+    const { container, rerender } = render(
+      <SignupWays
+        copy={pricingCopy.signupWays}
+        bookingUrl={null}
+        contract={{ title: 'Vertrag', href: '/api/downloads/file/vertrag.pdf?v=1' }}
+        bank={bank}
+        headingId="ways"
+      />,
+    )
+    expect(screen.getByText(/^Zwei Wege/)).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /EasyWeek/ })).not.toBeInTheDocument()
+    rerender(
+      <SignupWays
+        copy={pricingCopy.signupWays}
+        bookingUrl={null}
+        contract={null}
+        bank={noBank}
+        headingId="ways"
+      />,
+    )
+    expect(container).toBeEmptyDOMElement()
   })
 })
 
 describe('signup aside and contact details', () => {
   it('offers WhatsApp, phone and email next to the form', () => {
     const settings = settingsView()
-    render(<SignupAside groupUrl={settings.whatsApp.groupUrl} contact={settings.contact} />)
+    render(
+      <SignupAside whatsAppUrl={settings.whatsApp.personalChatUrl} contact={settings.contact} />,
+    )
     expect(screen.getByRole('link', { name: 'Zu den Preisen' })).toHaveAttribute(
       'href',
       '/mitgliedschaft-preise/',
@@ -422,7 +484,7 @@ describe('signup aside and contact details', () => {
   it('hides the direct-contact block when nothing is set', () => {
     const { contact } = settingsView()
     render(
-      <SignupAside groupUrl={null} contact={{ ...contact, phoneHref: null, emailHref: null }} />,
+      <SignupAside whatsAppUrl={null} contact={{ ...contact, phoneHref: null, emailHref: null }} />,
     )
     expect(screen.queryByText('Lieber direkt fragen?')).not.toBeInTheDocument()
   })
@@ -439,17 +501,27 @@ describe('signup aside and contact details', () => {
     )
     expect(screen.getByText(/45356 Essen-Borbeck/)).toBeInTheDocument()
     expect(screen.getByRole('group', { name: 'Soziale Netzwerke' })).toBeInTheDocument()
-    expect(screen.getByText('WhatsApp-Gruppe')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Schreib uns auf WhatsApp/ })).toHaveAttribute(
+      'href',
+      'https://wa.me/491755830372',
+    )
+  })
+
+  it('spreads the details across the full width without the form', () => {
+    const { container, rerender } = render(<ContactDetails settings={settingsView()} />)
+    expect(container.firstElementChild?.className).not.toMatch(/wide/)
+    rerender(<ContactDetails settings={settingsView()} wide />)
+    expect(container.firstElementChild?.className).toMatch(/wide/)
   })
 
   it('leaves out what the admin has not filled in', () => {
     const settings = settingsView({
-      whatsApp: { groupUrl: '', personalChatUrl: '' },
+      whatsApp: { personalChatUrl: '' },
       social: { instagramUrl: null, facebookUrl: null },
     })
     render(<ContactDetails settings={settings} />)
     expect(screen.queryByRole('group', { name: 'Soziale Netzwerke' })).not.toBeInTheDocument()
-    expect(screen.queryByText('WhatsApp-Gruppe')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /WhatsApp/ })).not.toBeInTheDocument()
   })
 })
 

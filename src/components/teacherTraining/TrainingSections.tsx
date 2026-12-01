@@ -1,10 +1,11 @@
+import { CertificateGallery } from '@/components/about/CertificateGallery'
 import { CheckIcon, ExternalArrowIcon } from '@/components/icons/UiIcons'
 import { Eyebrow } from '@/components/ui/Eyebrow'
 import { Heading } from '@/components/ui/Heading'
 import { ContainedImage } from '@/components/ui/TreatedImage'
 import type { PageCopy } from '@/content/copy'
 import { teacherTrainingCopy } from '@/content/copy/teacherTraining'
-import type { TeacherTrainingPageView } from '@/content/types'
+import type { ImageData, TeacherTrainingPageView } from '@/content/types'
 
 import styles from './TrainingSections.module.css'
 
@@ -48,6 +49,41 @@ export function TrainingFacts({ training }: TrainingProps) {
         <dd className={styles.factLabel}>{facts.languages.label}</dd>
       </div>
     </dl>
+  )
+}
+
+interface ProfessionalBlockProps {
+  professional: PageTexts['professional']
+  headingId: string
+}
+
+/** The block is shown only with a tagline or at least one accreditation. */
+export function hasProfessionalContent(professional: PageTexts['professional']): boolean {
+  return professional.accreditations.length > 0 || Boolean(professional.tagline)
+}
+
+/**
+ * "Professionelle Yogalehrerausbildung" under the hero: heading, tagline and the zoomable
+ * accreditations. Left out while it has neither a tagline nor an accreditation to show.
+ */
+export function ProfessionalBlock({ professional, headingId }: ProfessionalBlockProps) {
+  const { accreditations, tagline } = professional
+  if (!hasProfessionalContent(professional)) return null
+  return (
+    <div className={styles.professional}>
+      <div className={styles.block}>
+        <Heading as="h2" size="section" id={headingId}>
+          {professional.heading}
+        </Heading>
+        {tagline ? <p className={`serif ${styles.tagline}`}>{tagline}</p> : null}
+      </div>
+      {accreditations.length > 0 ? (
+        <div className={styles.accreditations}>
+          <h3 className={`serif ${styles.subheading}`}>{professional.galleryHeading}</h3>
+          <CertificateGallery certificates={accreditations} />
+        </div>
+      ) : null}
+    </div>
   )
 }
 
@@ -110,7 +146,7 @@ interface TrainingDatesProps extends HeadedProps {
   dates: PageTexts['dates']
 }
 
-/** "Ihr Zeitinvestment" on moss: start and end month, then one line per weekend. */
+/** "Ihr Zeitinvestment" on moss: start and end month, then the zoomable training plan. */
 export function TrainingDates({ training, dates, headingId }: TrainingDatesProps) {
   const span = [
     training.startMonthLabel ? `${dates.start} ${training.startMonthLabel}` : null,
@@ -126,15 +162,13 @@ export function TrainingDates({ training, dates, headingId }: TrainingDatesProps
         <p className={styles.onDarkText}>{dates.text}</p>
         {span.length > 0 ? <p className={styles.onDarkMeta}>{span.join(' · ')}</p> : null}
       </div>
-      {training.weekends.length > 0 ? (
-        <ol className={styles.weekends} aria-label={dates.listLabel}>
-          {training.weekends.map((weekend, index) => (
-            <li key={`${weekend}-${index}`} className={styles.weekend}>
-              <span>{dates.weekend(index + 1)}</span>
-              <span>{weekend}</span>
-            </li>
-          ))}
-        </ol>
+      {training.curriculumImage ? (
+        <CertificateGallery
+          certificates={[{ image: training.curriculumImage, caption: dates.curriculumCaption }]}
+          shape="natural"
+          dialogLabel={dates.curriculumCaption}
+          className={styles.curriculum}
+        />
       ) : (
         <p className={styles.onDarkText}>{dates.pending}</p>
       )}
@@ -187,8 +221,17 @@ export function TrainingCosts({ training, headingId }: HeadedProps) {
   )
 }
 
+interface RequirementsProps extends HeadedProps {
+  /** The Musterzertifikat from Seitentexte; zoomable inside the "Zertifizierung" box. */
+  sampleCertificate: ImageData | null
+}
+
 /** "Während der Ausbildung": the requirements, then certification and the teacher line. */
-export function TrainingRequirements({ training, headingId }: HeadedProps) {
+export function TrainingRequirements({
+  training,
+  sampleCertificate,
+  headingId,
+}: RequirementsProps) {
   const requirements = copy.requirements
   return (
     <div className={styles.column}>
@@ -213,6 +256,14 @@ export function TrainingRequirements({ training, headingId }: HeadedProps) {
         {training.certification ? (
           <p className={styles.certificationText}>{training.certification}</p>
         ) : null}
+        {sampleCertificate ? (
+          <CertificateGallery
+            certificates={[{ image: sampleCertificate, caption: requirements.sampleCertificate }]}
+            shape="natural"
+            dialogLabel={requirements.sampleCertificate}
+            className={styles.sampleCertificate}
+          />
+        ) : null}
         <p className={styles.teacher}>{requirements.teacher}</p>
       </div>
     </div>
@@ -228,7 +279,7 @@ export function TrainingSignupSteps({ training, headingId }: HeadedProps) {
       title: signup.register.title,
       text: signup.register.text(training.depositLabel, training.depositDeadline),
     },
-    { title: signup.start.title, text: signup.start.text(training.firstDayLabel) },
+    { title: signup.start.title, text: signup.start.text },
   ]
   return (
     <>
@@ -255,14 +306,9 @@ export function TrainingSignupSteps({ training, headingId }: HeadedProps) {
   )
 }
 
-interface FlyerProps extends TrainingProps {
-  /** The flyer PDF when one is uploaded; otherwise the full-size flyer image. */
-  pdfHref: string | null
-}
-
-/** The flyer beside the signup steps, with "Flyer öffnen". Left out without image and file. */
-export function TrainingFlyer({ training, pdfHref }: FlyerProps) {
-  const href = pdfHref ?? training.flyer.imageHref
+/** The flyer beside the signup steps; "Flyer öffnen" shows it in full size. Left out without one. */
+export function TrainingFlyer({ training }: TrainingProps) {
+  const href = training.flyer.imageHref
   if (!training.flyer.image && !href) return null
   return (
     <figure className={styles.flyer}>

@@ -19,6 +19,13 @@
   min-width: 0;
 }
 
+/* The h1 is a full sentence (the studio's motto), so it sits smaller than the display size. */
+.copy .heading {
+  font-size: clamp(30px, 3.9cqi, 56px);
+  /* Her quote has short words only ("zusammenpasst" is the longest); split "ei-nem" reads badly. */
+  hyphens: manual;
+}
+
 .lead {
   margin: 0;
   max-width: 560px;
