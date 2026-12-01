@@ -1,0 +1,14 @@
+/*
+ * The editor role may change price amounts only (docs/PLAN.md "Phase 5"). RoleProvider sets
+ * <html data-role>; the server refuses the same changes, so this only hides controls she can't use
+ * and the admin-only note about the trial lesson.
+ */
+html[data-role='editor'] .collection-edit--price-groups {
+  .array-field__add-row,
+  .array-field__header-actions,
+  .field-description-blocks,
+  .collapsible__actions,
+  .collapsible__drag {
+    display: none;
+  }
+}

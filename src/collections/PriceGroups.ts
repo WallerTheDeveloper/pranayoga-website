@@ -5,15 +5,18 @@ import {
   type Where,
 } from 'payload'
 
-import { isLoggedIn, publishedOrLoggedIn } from '@/access'
+import { isAdmin, isLoggedIn, publishedOrLoggedIn } from '@/access'
+import { restoreForAdminsOnly } from '@/access/restore'
 import { collectionCacheHooks } from '@/cache/hooks'
 import { CACHE_TAGS } from '@/cache/tags'
+import { adminOnly } from '@/fields/adminOnly'
 import { orderField } from '@/fields/builders'
 import { ADMIN_GROUPS, label } from '@/fields/labels'
 import { validatePrice } from '@/fields/validators'
 
 import type { PriceGroup } from '@/payload-types'
 
+import { enforceEditorPriceOnly } from './priceOnlyRule'
 import { trialRuleError } from './trialRule'
 
 const priceGroupTags = () => [CACHE_TAGS.priceGroups]
@@ -61,14 +64,15 @@ export const PriceGroups: CollectionConfig = {
   admin: {
     group: ADMIN_GROUPS.prices,
     useAsTitle: 'title',
-    defaultColumns: ['title', 'kicker', 'order', '_status'],
+    defaultColumns: ['title', '_status'],
   },
   defaultSort: 'order',
   access: {
     read: publishedOrLoggedIn,
-    create: isLoggedIn,
+    // The editor changes amounts only (see the fields and ./priceOnlyRule.ts); we add lines and groups.
+    create: isAdmin,
     update: isLoggedIn,
-    delete: isLoggedIn,
+    delete: isAdmin,
     readVersions: isLoggedIn,
   },
   versions: {
@@ -77,10 +81,11 @@ export const PriceGroups: CollectionConfig = {
   },
   hooks: {
     ...priceGroupCacheHooks,
-    beforeChange: [enforceTrialRule, ...priceGroupCacheHooks.beforeChange],
+    beforeOperation: [restoreForAdminsOnly],
+    beforeChange: [enforceEditorPriceOnly, enforceTrialRule, ...priceGroupCacheHooks.beforeChange],
   },
   fields: [
-    {
+    adminOnly({
       type: 'row',
       fields: [
         {
@@ -100,13 +105,13 @@ export const PriceGroups: CollectionConfig = {
           admin: { description: label('z. B. „Regelmäßig üben“', 'e.g. "Regelmäßig üben"') },
         },
       ],
-    },
-    {
+    }),
+    adminOnly({
       name: 'description',
       type: 'textarea',
       label: label('Beschreibung (optional)', 'Description (optional)'),
       maxLength: 240,
-    },
+    }),
     {
       name: 'blocks',
       type: 'array',
@@ -119,9 +124,11 @@ export const PriceGroups: CollectionConfig = {
           'Höchstens ein Block auf der ganzen Website ist die Probestunde. Ohne Probestunde wird das Angebot ausgeblendet.',
           'At most one block site-wide is the trial lesson. Without one, the trial offer is hidden.',
         ),
+        components: { RowLabel: '/components/admin/PriceLineLabel#PriceLineLabel' },
       },
+      // Only `price` is open to the editor; every other line field is admin only.
       fields: [
-        {
+        adminOnly({
           type: 'row',
           fields: [
             {
@@ -145,7 +152,7 @@ export const PriceGroups: CollectionConfig = {
               ],
             },
           ],
-        },
+        }),
         {
           type: 'row',
           fields: [
@@ -163,7 +170,7 @@ export const PriceGroups: CollectionConfig = {
                 ),
               },
             },
-            {
+            adminOnly({
               name: 'unit',
               type: 'text',
               label: label('Einheit', 'Unit'),
@@ -174,10 +181,10 @@ export const PriceGroups: CollectionConfig = {
                   'e.g. "pro Monat", "einmalig", "für 10 Stunden"',
                 ),
               },
-            },
+            }),
           ],
         },
-        {
+        adminOnly({
           name: 'inclusions',
           type: 'array',
           label: label('Leistungen', 'Inclusions'),
@@ -197,8 +204,8 @@ export const PriceGroups: CollectionConfig = {
               maxLength: 80,
             },
           ],
-        },
-        {
+        }),
+        adminOnly({
           type: 'row',
           fields: [
             {
@@ -219,8 +226,8 @@ export const PriceGroups: CollectionConfig = {
               defaultValue: false,
             },
           ],
-        },
-        {
+        }),
+        adminOnly({
           type: 'row',
           fields: [
             {
@@ -236,8 +243,8 @@ export const PriceGroups: CollectionConfig = {
               defaultValue: false,
             },
           ],
-        },
-        {
+        }),
+        adminOnly({
           name: 'course',
           type: 'relationship',
           relationTo: 'courses',
@@ -248,9 +255,9 @@ export const PriceGroups: CollectionConfig = {
               'Optional. The price then appears at the top of that course page.',
             ),
           },
-        },
+        }),
       ],
     },
-    orderField(),
+    adminOnly(orderField()),
   ],
 }

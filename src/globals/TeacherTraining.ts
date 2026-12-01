@@ -1,8 +1,10 @@
 import type { GlobalConfig } from 'payload'
 
 import { isLoggedIn, publishedOrLoggedIn } from '@/access'
+import { globalRestoreForAdminsOnly } from '@/access/restore'
 import { globalCacheHooks } from '@/cache/hooks'
 import { CACHE_TAGS } from '@/cache/tags'
+import { adminOnly } from '@/fields/adminOnly'
 import { imageField } from '@/fields/builders'
 import { ADMIN_GROUPS, label } from '@/fields/labels'
 import { validatePrice } from '@/fields/validators'
@@ -45,9 +47,14 @@ export const TeacherTraining: GlobalConfig = {
     max: 25,
     drafts: { autosave: { interval: 800 }, schedulePublish: false },
   },
-  hooks: globalCacheHooks({ drafts: true, tags: [CACHE_TAGS.teacherTraining] }),
+  hooks: {
+    ...globalCacheHooks({ drafts: true, tags: [CACHE_TAGS.teacherTraining] }),
+    beforeOperation: [globalRestoreForAdminsOnly],
+  },
+  // The editor sees and changes price, deposit, the membership line and the flyer image; every
+  // other field is admin only (docs/PLAN.md "Access & permissions").
   fields: [
-    {
+    adminOnly({
       type: 'row',
       fields: [
         {
@@ -75,7 +82,7 @@ export const TeacherTraining: GlobalConfig = {
           },
         },
       ],
-    },
+    }),
     {
       type: 'row',
       fields: [
@@ -109,7 +116,7 @@ export const TeacherTraining: GlobalConfig = {
         },
       ],
     },
-    {
+    adminOnly({
       type: 'row',
       fields: [
         {
@@ -127,7 +134,7 @@ export const TeacherTraining: GlobalConfig = {
           admin: { description: deadlineDescription },
         },
       ],
-    },
+    }),
     {
       name: 'membershipDiscount',
       type: 'text',
@@ -140,7 +147,7 @@ export const TeacherTraining: GlobalConfig = {
         ),
       },
     },
-    {
+    adminOnly({
       name: 'weekends',
       type: 'array',
       label: label('Ausbildungswochenenden', 'Training weekends'),
@@ -175,8 +182,8 @@ export const TeacherTraining: GlobalConfig = {
           ],
         },
       ],
-    },
-    {
+    }),
+    adminOnly({
       name: 'topics',
       type: 'array',
       label: label('Inhalte („Was Sie lernen“)', 'Topics ("Was Sie lernen")'),
@@ -197,8 +204,8 @@ export const TeacherTraining: GlobalConfig = {
           maxLength: 240,
         },
       ],
-    },
-    {
+    }),
+    adminOnly({
       name: 'requirements',
       type: 'array',
       label: label('Voraussetzungen („Während der Ausbildung“)', 'Requirements'),
@@ -222,8 +229,8 @@ export const TeacherTraining: GlobalConfig = {
           maxLength: 120,
         },
       ],
-    },
-    {
+    }),
+    adminOnly({
       name: 'certification',
       type: 'textarea',
       label: label('Abschluss und Zertifizierung', 'Certification'),
@@ -234,7 +241,7 @@ export const TeacherTraining: GlobalConfig = {
           'Empty or with [square brackets] = the "Zertifizierung" box is hidden.',
         ),
       },
-    },
+    }),
     {
       name: 'flyer',
       type: 'group',
@@ -249,7 +256,7 @@ export const TeacherTraining: GlobalConfig = {
         imageField({ name: 'image', label: label('Bild des Flyers', 'Flyer image'), tier: 'card' }),
       ],
     },
-    {
+    adminOnly({
       name: 'teaser',
       type: 'group',
       label: label('Hinweis-Block', 'Teaser block'),
@@ -324,6 +331,6 @@ export const TeacherTraining: GlobalConfig = {
           },
         },
       ],
-    },
+    }),
   ],
 }

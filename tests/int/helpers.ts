@@ -64,22 +64,50 @@ export async function wipeCollections(payload: Payload): Promise<void> {
 export const ADMIN_EMAIL = 'int-admin@example.test'
 export const ADMIN_PASSWORD = 'int-admin-password-1'
 
-/** Creates (or returns) the suite's admin user, ready to pass as `user` to the Local API. */
-export async function adminUser(payload: Payload): Promise<User & { collection: 'users' }> {
+export type TestUser = User & { collection: 'users' }
+
+/** Creates (or returns) a user with the given role, ready to pass as `user` to the Local API. */
+export async function userWithRole(
+  payload: Payload,
+  role: NonNullable<User['role']>,
+  email: string,
+  password: string,
+): Promise<TestUser> {
   const existing = await payload.find({
     collection: 'users',
-    where: { email: { equals: ADMIN_EMAIL } },
+    where: { email: { equals: email } },
     overrideAccess: true,
     limit: 1,
   })
-  const user =
-    existing.docs[0] ??
-    (await payload.create({
-      collection: 'users',
-      data: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
-      overrideAccess: true,
-    }))
+  const found = existing.docs[0]
+  const user = found
+    ? found.role === role
+      ? found
+      : await payload.update({
+          collection: 'users',
+          id: found.id,
+          data: { role },
+          overrideAccess: true,
+        })
+    : await payload.create({
+        collection: 'users',
+        data: { email, password, role },
+        overrideAccess: true,
+      })
   return { ...user, collection: 'users' }
+}
+
+/** The suite's admin user. */
+export function adminUser(payload: Payload): Promise<TestUser> {
+  return userWithRole(payload, 'admin', ADMIN_EMAIL, ADMIN_PASSWORD)
+}
+
+export const EDITOR_EMAIL = 'int-editor@example.test'
+export const EDITOR_PASSWORD = 'int-editor-password-1'
+
+/** The client's role: courses, price amounts, some teacher-training fields, media. */
+export function editorUser(payload: Payload): Promise<TestUser> {
+  return userWithRole(payload, 'editor', EDITOR_EMAIL, EDITOR_PASSWORD)
 }
 
 /** A generated JPEG of the given size, as an upload file. */

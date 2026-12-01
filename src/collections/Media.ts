@@ -2,7 +2,7 @@ import path from 'node:path'
 
 import { APIError, type CollectionBeforeDeleteHook, type CollectionConfig } from 'payload'
 
-import { anyone, isLoggedIn } from '@/access'
+import { anyone, isAdmin, isLoggedIn } from '@/access'
 import { collectionCacheHooks } from '@/cache/hooks'
 import { CACHE_TAGS } from '@/cache/tags'
 import { COPY_MEDIA_PLACES } from '@/content/copy/mediaRefs'
@@ -55,7 +55,7 @@ export const Media: CollectionConfig = {
     read: anyone,
     create: isLoggedIn,
     update: isLoggedIn,
-    delete: isLoggedIn,
+    delete: isAdmin,
   },
   hooks: {
     ...collectionCacheHooks({ drafts: false, tags: mediaTags }),

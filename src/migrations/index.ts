@@ -1,9 +1,15 @@
 import * as migration_20261114_135648_initial from './20261114_135648_initial';
+import * as migration_20261130_202255_editor_role from './20261130_202255_editor_role';
 
 export const migrations = [
   {
     up: migration_20261114_135648_initial.up,
     down: migration_20261114_135648_initial.down,
-    name: '20261114_135648_initial'
+    name: '20261114_135648_initial',
+  },
+  {
+    up: migration_20261130_202255_editor_role.up,
+    down: migration_20261130_202255_editor_role.down,
+    name: '20261130_202255_editor_role'
   },
 ];

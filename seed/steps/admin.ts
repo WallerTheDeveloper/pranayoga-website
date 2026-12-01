@@ -10,7 +10,8 @@ const adminSchema = z.object({
 
 /**
  * Optional admin account for local work and the E2E suite. Runs only when both SEED_ADMIN_*
- * variables are set; the password is (re)set on every run so tests can rely on it.
+ * variables are set; the password and the admin role are (re)set on every run so tests can rely
+ * on them.
  */
 export async function seedAdmin(payload: Payload): Promise<void> {
   const { SEED_ADMIN_EMAIL: email, SEED_ADMIN_PASSWORD: password } = process.env
@@ -35,11 +36,11 @@ export async function seedAdmin(payload: Payload): Promise<void> {
     await payload.update({
       collection: 'users',
       id: user.id,
-      data: { password: data.password },
+      data: { password: data.password, role: 'admin' },
       ...SEED_WRITE,
     })
   } else {
-    await payload.create({ collection: 'users', data, ...SEED_WRITE })
+    await payload.create({ collection: 'users', data: { ...data, role: 'admin' }, ...SEED_WRITE })
   }
   payload.logger.info('Admin user ready')
 }

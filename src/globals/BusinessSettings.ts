@@ -1,6 +1,6 @@
 import type { GlobalConfig } from 'payload'
 
-import { isLoggedIn, publishedOrLoggedIn } from '@/access'
+import { hiddenFromEditor, isAdmin, publishedOrLoggedIn } from '@/access'
 import { globalCacheHooks } from '@/cache/hooks'
 import { CACHE_TAGS } from '@/cache/tags'
 import { ADMIN_GROUPS, label } from '@/fields/labels'
@@ -18,6 +18,7 @@ export const BusinessSettings: GlobalConfig = {
   label: label('Studio-Daten', 'Studio details'),
   admin: {
     group: ADMIN_GROUPS.settings,
+    hidden: hiddenFromEditor,
     description: label(
       'Kontakt, WhatsApp, soziale Netzwerke und Bankverbindung. Erscheint auf jeder Seite.',
       'Contact, WhatsApp, social links and bank details. Shown on every page.',
@@ -25,8 +26,8 @@ export const BusinessSettings: GlobalConfig = {
   },
   access: {
     read: publishedOrLoggedIn,
-    update: isLoggedIn,
-    readVersions: isLoggedIn,
+    update: isAdmin,
+    readVersions: isAdmin,
   },
   versions: {
     max: 25,

@@ -6,7 +6,7 @@ import {
 } from '@payloadcms/richtext-lexical'
 import type { GlobalConfig } from 'payload'
 
-import { isLoggedIn, publishedOrLoggedIn } from '@/access'
+import { hiddenFromEditor, isAdmin, publishedOrLoggedIn } from '@/access'
 import { globalCacheHooks } from '@/cache/hooks'
 import { CACHE_TAGS } from '@/cache/tags'
 import { ADMIN_GROUPS, label, type Label } from '@/fields/labels'
@@ -56,6 +56,7 @@ function legalGlobal({ slug, title, tag }: LegalGlobalOptions): GlobalConfig {
     label: title,
     admin: {
       group: ADMIN_GROUPS.settings,
+      hidden: hiddenFromEditor,
       description: label(
         'Rechtstext. Bitte nur den Text einfügen, den Sie von Ihrer Rechtsberatung erhalten haben.',
         'Legal text. Paste only the text provided by your legal advisor.',
@@ -63,8 +64,8 @@ function legalGlobal({ slug, title, tag }: LegalGlobalOptions): GlobalConfig {
     },
     access: {
       read: publishedOrLoggedIn,
-      update: isLoggedIn,
-      readVersions: isLoggedIn,
+      update: isAdmin,
+      readVersions: isAdmin,
     },
     versions: {
       max: 25,

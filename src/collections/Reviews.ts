@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { isLoggedIn, publishedOrLoggedIn } from '@/access'
+import { hiddenFromEditor, isAdmin, publishedOrLoggedIn } from '@/access'
 import { collectionCacheHooks } from '@/cache/hooks'
 import { CACHE_TAGS } from '@/cache/tags'
 import { orderField } from '@/fields/builders'
@@ -18,14 +18,15 @@ export const Reviews: CollectionConfig = {
     group: ADMIN_GROUPS.content,
     useAsTitle: 'author',
     defaultColumns: ['author', 'source', 'order', '_status'],
+    hidden: hiddenFromEditor,
   },
   defaultSort: 'order',
   access: {
     read: publishedOrLoggedIn,
-    create: isLoggedIn,
-    update: isLoggedIn,
-    delete: isLoggedIn,
-    readVersions: isLoggedIn,
+    create: isAdmin,
+    update: isAdmin,
+    delete: isAdmin,
+    readVersions: isAdmin,
   },
   versions: {
     maxPerDoc: 10,

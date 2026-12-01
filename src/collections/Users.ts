@@ -1,24 +1,19 @@
-import { APIError, type CollectionBeforeDeleteHook, type CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'payload'
 
-import { hasUser, isLoggedIn } from '@/access'
-import { ADMIN_GROUPS, label } from '@/fields/labels'
+import { hasUser, hiddenFromEditor, isAdmin, isAdminOrSelf, ROLES, type Role } from '@/access'
+import { adminOnly } from '@/fields/adminOnly'
+import { ADMIN_GROUPS, label, type Label } from '@/fields/labels'
 import { getServerEnv } from '@/lib/env'
+
+import { firstUserIsAdmin, preventDeletingLastUser, preventDemotingLastAdmin } from './userGuards'
 
 function isHttpsSite(): boolean {
   return new URL(getServerEnv().NEXT_PUBLIC_SERVER_URL).protocol === 'https:'
 }
 
-/** The last remaining admin user can never be deleted, so nobody gets locked out. */
-export const preventDeletingLastUser: CollectionBeforeDeleteHook = async ({ req }) => {
-  const { totalDocs } = await req.payload.count({ collection: 'users', req, overrideAccess: true })
-  if (totalDocs <= 1) {
-    throw new APIError(
-      'Der letzte Benutzer kann nicht gelöscht werden. Legen Sie zuerst einen weiteren an.',
-      400,
-      undefined,
-      true,
-    )
-  }
+const ROLE_LABELS: Readonly<Record<Role, Label>> = {
+  admin: label('Administration', 'Admin'),
+  editor: label('Redaktion', 'Editor'),
 }
 
 export const Users: CollectionConfig = {
@@ -38,21 +33,42 @@ export const Users: CollectionConfig = {
   },
   admin: {
     useAsTitle: 'email',
+    defaultColumns: ['email', 'name', 'role'],
     group: ADMIN_GROUPS.technical,
+    // The editor manages her own account through the Account view, not the users list.
+    hidden: hiddenFromEditor,
     description: label(
       'Technisch: Zugänge zum Admin-Bereich.',
       'Technical: accounts for the admin panel.',
     ),
   },
   access: {
-    read: isLoggedIn,
-    create: isLoggedIn,
-    update: isLoggedIn,
-    delete: isLoggedIn,
+    read: isAdminOrSelf,
+    create: isAdmin,
+    update: isAdminOrSelf,
+    delete: isAdmin,
     admin: ({ req }) => hasUser(req),
   },
   hooks: {
+    beforeChange: [firstUserIsAdmin, preventDemotingLastAdmin],
     beforeDelete: [preventDeletingLastUser],
   },
-  fields: [{ name: 'name', type: 'text', label: label('Name', 'Name'), maxLength: 80 }],
+  fields: [
+    { name: 'name', type: 'text', label: label('Name', 'Name'), maxLength: 80 },
+    adminOnly({
+      name: 'role',
+      type: 'select',
+      label: label('Rolle', 'Role'),
+      required: true,
+      defaultValue: 'editor',
+      options: ROLES.map((value) => ({ value, label: ROLE_LABELS[value] })),
+      admin: {
+        position: 'sidebar',
+        description: label(
+          'Redaktion: Kurse, Preise, Bilder und Yogaausbildung. Administration: alles.',
+          'Editor: courses, prices, images and teacher training. Admin: everything.',
+        ),
+      },
+    }),
+  ],
 }
