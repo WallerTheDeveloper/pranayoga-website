@@ -32,6 +32,13 @@ export const teacherTrainingCopy = {
       image: 'teacherTrainingHero' as CopyMediaKey,
       questionsPrompt: 'Fragen zur Ausbildung?',
     },
+    /** The block under the hero with the accreditation gallery (Seitentexte images). */
+    professional: {
+      heading: 'Professionelle Yogalehrerausbildung',
+      /** A short line under the heading; empty = not shown. */
+      tagline: '',
+      galleryHeading: 'Unsere Akkreditierungen',
+    },
     whatsApp: {
       label: 'Fragen per WhatsApp',
       // Starts with the visible label, so voice control can use it (WCAG 2.5.3).

@@ -93,7 +93,14 @@ describe('CourseHero', () => {
   })
 
   it('shows breadcrumbs, the title as h1, the audience tag and the booking block', () => {
-    render(<CourseHero course={courseDetail()} groupUrl={GROUP_URL} contact={contact} />)
+    render(
+      <CourseHero
+        copy={courseCopy.hero}
+        course={courseDetail()}
+        groupUrl={GROUP_URL}
+        contact={contact}
+      />,
+    )
     const crumbs = screen.getByRole('navigation', { name: 'Sie sind hier' })
     expect(within(crumbs).getByRole('link', { name: 'Kurse' })).toHaveAttribute('href', '/kurse/')
     expect(within(crumbs).getByText('Hatha Yoga')).toHaveAttribute('aria-current', 'page')
@@ -106,12 +113,18 @@ describe('CourseHero', () => {
 
   it('uses the wide frame for a landscape photo and the narrow one for a portrait', () => {
     const { container, rerender } = render(
-      <CourseHero course={courseDetail()} groupUrl={GROUP_URL} contact={contact} />,
+      <CourseHero
+        copy={courseCopy.hero}
+        course={courseDetail()}
+        groupUrl={GROUP_URL}
+        contact={contact}
+      />,
     )
     expect(container.querySelector('img')).toHaveAttribute('data-preload', '')
     const landscape = container.querySelector('figure')?.className
     rerender(
       <CourseHero
+        copy={courseCopy.hero}
         course={courseDetail({
           hero: { ...courseDetail().hero, image: imageData({ width: 600, height: 900 }) },
         })}
@@ -128,7 +141,7 @@ describe('CourseHero', () => {
       audienceLabel: null,
     })
     const { container } = render(
-      <CourseHero course={course} groupUrl={GROUP_URL} contact={contact} />,
+      <CourseHero copy={courseCopy.hero} course={course} groupUrl={GROUP_URL} contact={contact} />,
     )
     expect(screen.getByText('Yoga für Jugendliche: 45 €')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: courseCopy.hero.allPrices })).toHaveAttribute(
@@ -142,7 +155,9 @@ describe('CourseHero', () => {
     const course = courseDetail({
       hero: { eyebrow: null, lead: '', image: null, secondaryImage: null },
     })
-    const { container } = render(<CourseHero course={course} groupUrl={null} contact={contact} />)
+    const { container } = render(
+      <CourseHero copy={courseCopy.hero} course={course} groupUrl={null} contact={contact} />,
+    )
     expect(container.querySelector('figure')).toBeNull()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Hatha Yoga')
   })

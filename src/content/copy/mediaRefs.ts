@@ -1,8 +1,9 @@
 import type { ImageTier } from '@/lib/validation/imageTier'
 
 /**
- * Images the typed copy modules reference by file name. The seed uploads them; the content layer
- * resolves them at render time. The media collection refuses to delete any of them.
+ * Page photos the typed copy modules reference by file name. The seed uploads them; the content
+ * layer resolves them at render time. The media collection refuses to delete any of them. Seals,
+ * certificates and accreditations are Seitentexte images instead (src/globals/pageTexts).
  */
 export interface CopyMediaRef {
   readonly filename: string
@@ -21,21 +22,6 @@ export const COPY_MEDIA = {
     filename: 'teacher-balance-window.jpg',
     tier: 'card',
     place: 'Startseite: Ihre Lehrerin',
-  },
-  sealEryt200: {
-    filename: 'seal-e-ryt-200.png',
-    tier: 'small',
-    place: 'Startseite: Yoga-Alliance-Siegel',
-  },
-  sealEryt500: {
-    filename: 'seal-e-ryt-500.png',
-    tier: 'small',
-    place: 'Startseite: Yoga-Alliance-Siegel',
-  },
-  sealYacep: {
-    filename: 'seal-yacep.png',
-    tier: 'small',
-    place: 'Startseite: Yoga-Alliance-Siegel',
   },
   newWheelYoga: {
     filename: 'wheel-yoga-two-wheels.jpg',
@@ -86,37 +72,6 @@ export const COPY_MEDIA = {
     filename: 'about-beach-arm-balance.jpg',
     tier: 'card',
     place: 'Über uns: Yoga unterwegs',
-  },
-  // Certificates use the large size: the lightbox shows them up to 900 px wide.
-  certificateHatha: {
-    filename: 'certificate-hatha-200.jpg',
-    tier: 'feature',
-    place: 'Über uns: Zertifikate',
-  },
-  certificateYin: {
-    filename: 'certificate-yin-50.jpg',
-    tier: 'feature',
-    place: 'Über uns: Zertifikate',
-  },
-  certificatePrenatal: {
-    filename: 'certificate-prenatal-85.jpg',
-    tier: 'feature',
-    place: 'Über uns: Zertifikate',
-  },
-  certificateAppreciation: {
-    filename: 'certificate-ukrainian-yoga-alliance.jpg',
-    tier: 'feature',
-    place: 'Über uns: Zertifikate',
-  },
-  certificateIntroduction: {
-    filename: 'certificate-introduction-yoga.jpg',
-    tier: 'feature',
-    place: 'Über uns: Zertifikate',
-  },
-  certificateIntroductionRu: {
-    filename: 'certificate-introduction-yoga-ru.jpg',
-    tier: 'feature',
-    place: 'Über uns: Zertifikate',
   },
   aboutStudio: {
     filename: 'wheel-yoga-class-studio.jpg',

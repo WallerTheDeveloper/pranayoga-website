@@ -31,6 +31,15 @@
   min-width: 0;
 }
 
+/* Her closing line under the story ("Prana Yoga – wo Energien zusammenfließen."). */
+.closing {
+  margin: 0;
+  max-width: 640px;
+  font-size: var(--text-lead);
+  line-height: var(--leading-lead);
+  font-style: italic;
+}
+
 .training {
   margin-top: 16px;
 }

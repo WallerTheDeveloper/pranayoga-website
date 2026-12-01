@@ -19,9 +19,13 @@ const { WhatsAppBand } = await import('@/components/blocks/WhatsAppBand')
 const { Button } = await import('@/components/ui/Button')
 const { Chip } = await import('@/components/ui/Chip')
 
+import { aboutCopy } from '@/content/copy/about'
+import { teacherTrainingCopy } from '@/content/copy/teacherTraining'
 import type { TeacherTrainingPageView } from '@/content/types'
 
-import { copyImages, imageData, settingsView } from '../../fixtures/views'
+import { imageData, sealViews, settingsView } from '../../fixtures/views'
+
+const { dates, bilingual } = teacherTrainingCopy.page
 
 let reducedMotion = false
 let intersect: (entries: Partial<IntersectionObserverEntry>[]) => void = () => {}
@@ -292,10 +296,12 @@ describe('teacher-training sections', () => {
   })
 
   it('lists the weekends, or says they follow', () => {
-    const { rerender } = render(<Training.TrainingDates training={trainingView()} headingId="d" />)
+    const { rerender } = render(
+      <Training.TrainingDates training={trainingView()} dates={dates} headingId="d" />,
+    )
     expect(screen.getByText('Start März 2027 · Abschluss November 2027')).toBeInTheDocument()
     expect(within(screen.getByRole('list')).getAllByRole('listitem')).toHaveLength(2)
-    rerender(<Training.TrainingDates training={EMPTY_TRAINING} headingId="d" />)
+    rerender(<Training.TrainingDates training={EMPTY_TRAINING} dates={dates} headingId="d" />)
     expect(screen.queryByRole('list')).not.toBeInTheDocument()
     expect(screen.getByText('Die genauen Termine geben wir bald bekannt.')).toBeInTheDocument()
   })
@@ -360,7 +366,7 @@ describe('teacher-training sections', () => {
   })
 
   it('shows the three teaching languages', () => {
-    render(<Training.BilingualBlock headingId="b" />)
+    render(<Training.BilingualBlock bilingual={bilingual} headingId="b" />)
     expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
       'Deutsch',
       'Russisch',
@@ -373,18 +379,42 @@ describe('shared pieces with phase-3 options', () => {
   it('tells the story and the philosophy quote', () => {
     render(
       <>
-        <AboutStory headingId="story" />
-        <PhilosophyQuote headingId="quote" />
+        <AboutStory copy={aboutCopy.story} headingId="story" />
+        <PhilosophyQuote copy={aboutCopy.philosophy} headingId="quote" />
       </>,
     )
     expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(2)
     expect(screen.getByRole('figure')).toBeInTheDocument()
+    expect(screen.getByRole('figure').querySelector('em')).toHaveTextContent(
+      aboutCopy.philosophy.accent,
+    )
   })
 
-  it('lists the seals, leaving out missing images', () => {
-    render(<SealList images={copyImages(false)} />)
-    expect(screen.getAllByRole('listitem')).toHaveLength(3)
+  it('adds the closing line and quotes without an italic part', () => {
+    const story = { ...aboutCopy.story, closing: 'Prana Yoga – wo Energien zusammenfließen.' }
+    const philosophy = { ...aboutCopy.philosophy, quote: 'Ein ganzer Satz.', accent: '' }
+    render(
+      <>
+        <AboutStory copy={story} headingId="story" />
+        <PhilosophyQuote copy={philosophy} headingId="quote" />
+      </>,
+    )
+    expect(screen.getByText('Prana Yoga – wo Energien zusammenfließen.')).toBeInTheDocument()
+    expect(screen.getByText('„Ein ganzer Satz.“')).toBeInTheDocument()
+    expect(screen.getByRole('figure').querySelector('em')).toBeNull()
+  })
+
+  it('lists the seals, leaving out missing images and issuers', () => {
+    const seals = [...sealViews(false), { image: null, title: 'RYS 200', issuer: null }]
+    render(<SealList seals={seals} label="Siegel" />)
+    expect(screen.getAllByRole('listitem')).toHaveLength(4)
+    expect(screen.getAllByText('Yoga Alliance')).toHaveLength(3)
     expect(screen.queryByRole('img')).not.toBeInTheDocument()
+  })
+
+  it('renders no seal list without seals', () => {
+    const { container } = render(<SealList seals={[]} label="Siegel" />)
+    expect(container).toBeEmptyDOMElement()
   })
 
   it('lets a page replace the group button with another chat', () => {

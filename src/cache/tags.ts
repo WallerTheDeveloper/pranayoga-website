@@ -12,6 +12,7 @@ export const CACHE_TAGS = {
   downloads: 'downloads',
   legalNotice: 'legal-notice',
   privacyPolicy: 'privacy-policy',
+  pageTexts: 'page-texts',
   redirects: 'redirects',
   media: 'media',
 } as const

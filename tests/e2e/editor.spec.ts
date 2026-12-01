@@ -164,6 +164,7 @@ test('hidden collections and globals are closed to her', async ({ page, request 
     request.post('/api/reviews/', { headers, data: { author: 'X', text: 'Y' } }),
     request.post('/api/globals/business-settings/', { headers, data: {} }),
     request.post('/api/globals/technical-settings/', { headers, data: {} }),
+    request.post('/api/globals/page-texts/', { headers, data: {} }),
     request.delete(`/api/courses/${originalGroup!.id}/`, { headers }),
   ]
   for (const response of await Promise.all(writes)) {
@@ -176,6 +177,7 @@ test('hidden collections and globals are closed to her', async ({ page, request 
     '/admin/collections/reviews/',
     '/admin/collections/users/',
     '/admin/globals/business-settings/',
+    '/admin/globals/page-texts/',
   ]) {
     const response = await page.goto(path)
     expect(response?.status(), path).toBe(404)

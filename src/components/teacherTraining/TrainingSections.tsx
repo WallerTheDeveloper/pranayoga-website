@@ -2,12 +2,16 @@ import { CheckIcon, ExternalArrowIcon } from '@/components/icons/UiIcons'
 import { Eyebrow } from '@/components/ui/Eyebrow'
 import { Heading } from '@/components/ui/Heading'
 import { ContainedImage } from '@/components/ui/TreatedImage'
+import type { PageCopy } from '@/content/copy'
 import { teacherTrainingCopy } from '@/content/copy/teacherTraining'
 import type { TeacherTrainingPageView } from '@/content/types'
 
 import styles from './TrainingSections.module.css'
 
+/** Fixed labels. The Seitentexte parts come in as props from the page's merged copy. */
 const copy = teacherTrainingCopy.page
+
+type PageTexts = PageCopy<'teacherTraining'>['page']
 
 interface TrainingProps {
   training: TeacherTrainingPageView
@@ -47,9 +51,13 @@ export function TrainingFacts({ training }: TrainingProps) {
   )
 }
 
+interface BilingualBlockProps {
+  bilingual: PageTexts['bilingual']
+  headingId: string
+}
+
 /** "Zweisprachiger Unterricht" with the three language pills. */
-export function BilingualBlock({ headingId }: { headingId: string }) {
-  const bilingual = copy.bilingual
+export function BilingualBlock({ bilingual, headingId }: BilingualBlockProps) {
   return (
     <div className={styles.split}>
       <div className={styles.block}>
@@ -98,9 +106,12 @@ export function TopicList({ training, headingId }: HeadedProps) {
   )
 }
 
+interface TrainingDatesProps extends HeadedProps {
+  dates: PageTexts['dates']
+}
+
 /** "Ihr Zeitinvestment" on moss: start and end month, then one line per weekend. */
-export function TrainingDates({ training, headingId }: HeadedProps) {
-  const dates = copy.dates
+export function TrainingDates({ training, dates, headingId }: TrainingDatesProps) {
   const span = [
     training.startMonthLabel ? `${dates.start} ${training.startMonthLabel}` : null,
     training.endMonthLabel ? `${dates.end} ${training.endMonthLabel}` : null,

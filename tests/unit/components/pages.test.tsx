@@ -14,6 +14,7 @@ import { PriceGroupBlock } from '@/components/pricing/PriceGroupBlock'
 import { SignupWays } from '@/components/pricing/SignupWays'
 import { SignupAside } from '@/components/signup/SignupAside'
 import { StatusPage } from '@/components/status/StatusPage'
+import { pricingCopy } from '@/content/copy/pricing'
 import { toPriceGroup } from '@/content/mappers/prices'
 import type { BusinessSettingsView, RichTextData } from '@/content/types'
 
@@ -374,6 +375,7 @@ describe('pricing', () => {
   it('offers three ways with contract and bank details', () => {
     render(
       <SignupWays
+        copy={pricingCopy.signupWays}
         contract={{ title: 'Vertrag', href: '/api/downloads/file/vertrag.pdf?v=1' }}
         bank={bank}
         headingId="ways"
@@ -392,6 +394,7 @@ describe('pricing', () => {
   it('falls back to the online form alone', () => {
     render(
       <SignupWays
+        copy={pricingCopy.signupWays}
         contract={null}
         bank={{ accountHolder: null, bankName: null, iban: null, paymentReference: null }}
         headingId="ways"

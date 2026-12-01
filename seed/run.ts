@@ -7,6 +7,7 @@ import { COPY_MEDIA, COPY_MEDIA_KEYS } from '@/content/copy/mediaRefs'
 
 import { clearDataCache } from '../scripts/clear-data-cache.mjs'
 
+import { pageTextImages } from './data/pageTexts'
 import { seedTechnicalDefaults } from './data/settings'
 import { SEED_FLYER_IMAGE } from './data/teacherTraining'
 import { assertImagesListed, loadManifest } from './manifest'
@@ -19,6 +20,7 @@ import {
   seedReviewDocs,
 } from './steps/content'
 import { seedMedia } from './steps/media'
+import { seedPageTexts } from './steps/pageTexts'
 import { seedGlobals } from './steps/settings'
 
 /**
@@ -33,6 +35,7 @@ export async function runSeed(projectDir: string): Promise<void> {
   assertImagesListed(manifest, [
     ...referencedCourseImages(),
     ...COPY_MEDIA_KEYS.map((key) => COPY_MEDIA[key].filename),
+    ...pageTextImages(),
     seedTechnicalDefaults.defaultSeoImage,
     SEED_FLYER_IMAGE,
   ])
@@ -45,6 +48,7 @@ export async function runSeed(projectDir: string): Promise<void> {
     await seedPriceGroupDocs(ctx, courseIds)
     await seedReviewDocs(ctx)
     await seedGlobals(ctx)
+    await seedPageTexts(ctx)
     await seedRedirectDocs(ctx, courseIds)
     await seedAdmin(payload)
     // The seed skips revalidation, so cached pages would keep the old content.

@@ -136,7 +136,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
 
   return (
     <>
-      <CourseHero course={course} groupUrl={groupUrl} contact={settings.contact} />
+      <CourseHero copy={copy.hero} course={course} groupUrl={groupUrl} contact={settings.contact} />
 
       <Section tone="sand" paper stack="wide" labelledBy="audience-heading">
         <CourseAudience

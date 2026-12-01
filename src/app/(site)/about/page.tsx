@@ -7,7 +7,7 @@ import {
   TravelGallery,
 } from '@/components/about/AboutSections'
 import styles from '@/components/about/About.module.css'
-import { CertificateGallery, type Certificate } from '@/components/about/CertificateGallery'
+import { CertificateGallery } from '@/components/about/CertificateGallery'
 import { PageHero } from '@/components/blocks/PageHero'
 import { PranaBand } from '@/components/blocks/PranaBand'
 import { SealList } from '@/components/blocks/SealList'
@@ -28,16 +28,14 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Über uns: Liudmyla's story, travels, philosophy, Prana, certificates, studio, trial. */
 export default async function AboutPage() {
-  const [copy, settings, trial, images] = await Promise.all([
+  const [copy, teacher, settings, trial, images] = await Promise.all([
     getPageCopy('about'),
+    getPageCopy('teacher'),
     getBusinessSettings(),
     getTrialOffer(),
     getCopyImages(),
   ])
-  const certificates: Certificate[] = copy.certificates.items.flatMap((item) => {
-    const image = images[item.image]
-    return image ? [{ image, caption: item.caption }] : []
-  })
+  const certificates = copy.certificates.items
 
   return (
     <>
@@ -48,11 +46,11 @@ export default async function AboutPage() {
         lead={copy.hero.lead}
         image={images[copy.hero.image]}
       >
-        <SealList images={images} />
+        <SealList seals={teacher.seals} label={teacher.sealsLabel} />
       </PageHero>
 
       <Section tone="sand" paper labelledBy="story-heading">
-        <AboutStory headingId="story-heading" />
+        <AboutStory copy={copy.story} headingId="story-heading" />
         <TravelGallery
           images={copy.gallery.images.map((key) => images[key])}
           headingId="gallery-heading"
@@ -60,7 +58,7 @@ export default async function AboutPage() {
       </Section>
 
       <Section labelledBy="philosophy-heading">
-        <PhilosophyQuote headingId="philosophy-heading" />
+        <PhilosophyQuote copy={copy.philosophy} headingId="philosophy-heading" />
       </Section>
 
       <PranaBand word={copy.prana.word} eyebrow={copy.prana.eyebrow} text={copy.prana.text} />

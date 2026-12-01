@@ -130,6 +130,7 @@ describe('preview paths', () => {
 
   it('maps documents to their page', () => {
     expect(previewPathFor({ kind: 'global', slug: 'business-settings' })).toBe('/')
+    expect(previewPathFor({ kind: 'global', slug: 'page-texts' })).toBe('/')
     expect(previewPathFor({ kind: 'global', slug: 'technical-settings' })).toBeNull()
     expect(previewPathFor({ kind: 'global', slug: 'teacher-training' })).toBe('/yogaausbildungen/')
     expect(previewPathFor({ kind: 'global', slug: 'legal-notice' })).toBe('/impressum/')
