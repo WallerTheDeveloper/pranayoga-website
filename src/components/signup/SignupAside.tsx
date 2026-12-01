@@ -11,14 +11,14 @@ import { routes } from '@/lib/routes'
 import styles from './SignupAside.module.css'
 
 interface SignupAsideProps {
-  groupUrl: string | null
+  whatsAppUrl: string | null
   contact: ContactData
 }
 
 /** "Gut zu wissen" beside the form: a way back to the prices and the direct contacts. */
-export function SignupAside({ groupUrl, contact }: SignupAsideProps) {
+export function SignupAside({ whatsAppUrl, contact }: SignupAsideProps) {
   const copy = signupCopy.aside
-  const hasContact = Boolean(groupUrl || contact.phoneHref || contact.emailHref)
+  const hasContact = Boolean(whatsAppUrl || contact.phoneHref || contact.emailHref)
   return (
     <aside className={styles.aside} aria-labelledby="signup-aside-title">
       <Eyebrow>{copy.eyebrow}</Eyebrow>
@@ -32,9 +32,9 @@ export function SignupAside({ groupUrl, contact }: SignupAsideProps) {
       {hasContact ? (
         <div className={styles.contact}>
           <p className={styles.prompt}>{copy.prompt}</p>
-          {groupUrl ? (
+          {whatsAppUrl ? (
             <WhatsAppButton
-              href={groupUrl}
+              href={whatsAppUrl}
               label={sharedCopy.whatsApp.bookLabel}
               ariaLabel={sharedCopy.whatsApp.bookAriaLabel}
               size="small"

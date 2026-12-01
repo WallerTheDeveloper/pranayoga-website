@@ -215,7 +215,10 @@ export const PriceGroups: CollectionConfig = {
               defaultValue: 'signup',
               required: true,
               options: [
-                { value: 'signup', label: label('Zum Anmeldeformular', 'Signup form') },
+                {
+                  value: 'signup',
+                  label: label('Online anmelden (EasyWeek)', 'Book online (EasyWeek)'),
+                },
                 { value: 'whatsapp', label: label('Per WhatsApp anfragen', 'Ask via WhatsApp') },
               ],
             },
@@ -241,6 +244,8 @@ export const PriceGroups: CollectionConfig = {
               type: 'checkbox',
               label: label('Im Anmeldeformular wählbar', 'Selectable in signup form'),
               defaultValue: false,
+              // The signup form is switched off (Technik → Funktionen); bookings go to EasyWeek.
+              admin: { hidden: true },
             },
           ],
         }),

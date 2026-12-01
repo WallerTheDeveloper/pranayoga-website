@@ -6,15 +6,6 @@ export interface AccentHeading {
   accent: string
 }
 
-export interface NewCourseTeaser {
-  /** Shown only while this course is published. */
-  courseSlug: string
-  badge: string
-  title: string
-  text: string
-  image: CopyMediaKey
-}
-
 /** Home page copy (Startseite.dc.html). Admin data (courses, reviews, prices) is not in here. */
 export const homeCopy = {
   meta: {
@@ -24,7 +15,10 @@ export const homeCopy = {
   },
   hero: {
     eyebrow: 'Hatha Yoga Studio in Essen-Borbeck',
-    heading: { text: 'Ein gesunder Geist in einem', accent: 'gesunden Körper.' },
+    heading: {
+      text: 'Ein gesunder Geist in einem gesunden Körper und wo das alles zusammenpasst,',
+      accent: 'wohnt auch die Seele gern.',
+    },
     lead: 'Yoga-Kurse für jedes Alter und jede Fitness – bei Liudmyla Schiemann, mit über 20 Jahren Praxiserfahrung.',
     image: 'homeHero' as CopyMediaKey,
   },
@@ -40,22 +34,6 @@ export const homeCopy = {
     eyebrow: 'Neu im Studio',
     heading: { text: 'Zwei neue Kurse –', accent: 'mehr Kraft, mehr Balance.' },
     link: 'Zum Kurs',
-    items: [
-      {
-        courseSlug: 'rad-yoga',
-        badge: 'Neu',
-        title: 'Rad Yoga',
-        text: 'Kraft, Flexibilität und Balance mit dem Yoga-Rad – ideal für jedes Level.',
-        image: 'newWheelYoga',
-      },
-      {
-        courseSlug: 'yoga-sport-balance',
-        badge: 'Neu',
-        title: 'Yoga Sport Balance',
-        text: 'Dynamische Bewegung, Krafttraining und Balance – für Anfänger und Fortgeschrittene.',
-        image: 'newSportBalance',
-      },
-    ] as const satisfies readonly NewCourseTeaser[],
   },
   prana: {
     word: 'Prana',

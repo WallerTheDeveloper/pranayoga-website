@@ -37,7 +37,7 @@ export default async function CoursesPage() {
     getTeacherTraining(),
     getCopyImages(),
   ])
-  const { groupUrl } = settings.whatsApp
+  const whatsAppUrl = settings.whatsApp.personalChatUrl
 
   return (
     <>
@@ -60,7 +60,11 @@ export default async function CoursesPage() {
           variant="photo"
           audienceTerm={copy.grid.audienceTerm}
         />
-        <CourseTimesNote heading={copy.times.heading} text={copy.times.text} groupUrl={groupUrl} />
+        <CourseTimesNote
+          heading={copy.times.heading}
+          text={copy.times.text}
+          whatsAppUrl={whatsAppUrl}
+        />
       </Section>
 
       <Section flushBottom labelledBy="bring-along-heading">
@@ -87,7 +91,7 @@ export default async function CoursesPage() {
             eyebrow={copy.trial.eyebrow}
             priceJoiner={copy.trial.priceJoiner}
             text={copy.trial.text}
-            groupUrl={groupUrl}
+            whatsAppUrl={whatsAppUrl}
             contact={settings.contact}
             headingId="trial-heading"
           />

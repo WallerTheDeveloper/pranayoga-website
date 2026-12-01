@@ -15,9 +15,9 @@ const business: Partial<BusinessSetting> = {
     city: 'Essen-Borbeck',
   },
   whatsApp: {
-    groupUrl: 'https://chat.whatsapp.com/abc',
     personalChatUrl: 'https://wa.me/491755830372',
   },
+  booking: { easyWeekUrl: 'https://yoga-essen.easyweek.de/' },
   social: {
     instagramUrl: 'https://www.instagram.com/pranayoga',
     facebookUrl: 'https://evil.example/fb',
@@ -36,7 +36,8 @@ describe('toBusinessSettings', () => {
       emailHref: 'mailto:info@pranayogastudio.de',
       cityLine: '45356 Essen-Borbeck',
     })
-    expect(view.whatsApp.groupUrl).toBe('https://chat.whatsapp.com/abc')
+    expect(view.whatsApp.personalChatUrl).toBe('https://wa.me/491755830372')
+    expect(view.booking.easyWeekUrl).toBe('https://yoga-essen.easyweek.de/')
     expect(view.bank.iban).toBe('DE11 3607 0024 0454 8384 01')
     expect(view.bank.accountHolder).toBeNull()
   })
@@ -49,20 +50,23 @@ describe('toBusinessSettings', () => {
 
     const broken = toBusinessSettings({
       contact: { ...business.contact!, phoneE164: '0175', email: 'nope' },
-      whatsApp: { groupUrl: 'https://example.com/join' },
+      whatsApp: { personalChatUrl: 'https://example.com/join' },
+      booking: { easyWeekUrl: 'http://yoga-essen.easyweek.de/' },
       bank: { iban: 'DE00 0000' },
     })
     expect(broken.contact.phoneDisplay).toBeNull()
     expect(broken.contact.phoneHref).toBeNull()
     expect(broken.contact.emailHref).toBeNull()
-    expect(broken.whatsApp.groupUrl).toBeNull()
+    expect(broken.whatsApp.personalChatUrl).toBeNull()
+    expect(broken.booking.easyWeekUrl).toBeNull()
     expect(broken.bank.iban).toBeNull()
   })
 
   it('handles a missing document', () => {
     const view = toBusinessSettings(null)
     expect(view.contact.cityLine).toBeNull()
-    expect(view.whatsApp).toEqual({ groupUrl: null, personalChatUrl: null })
+    expect(view.whatsApp).toEqual({ personalChatUrl: null })
+    expect(view.booking).toEqual({ easyWeekUrl: null })
   })
 })
 
@@ -72,7 +76,12 @@ describe('toTechnicalSettings', () => {
       siteUrl: 'http://localhost:3000',
       noindex: true,
       defaultSeo: { title: null, description: null, image: null },
-      featureFlags: { introLoader: false, cookieBanner: false },
+      featureFlags: {
+        introLoader: false,
+        cookieBanner: false,
+        signupForm: false,
+        contactForm: false,
+      },
       googleMapsEmbedUrl: null,
     })
   })
@@ -83,7 +92,7 @@ describe('toTechnicalSettings', () => {
         siteUrl: 'https://pranayogastudio.de',
         noindex: false,
         defaultSeo: { title: 'Prana', image: mediaDoc() },
-        featureFlags: { introLoader: true },
+        featureFlags: { introLoader: true, contactForm: true },
         googleMapsEmbedUrl: 'https://www.google.com/maps/embed?pb=x',
       },
       'http://localhost:3000',
@@ -91,7 +100,12 @@ describe('toTechnicalSettings', () => {
     expect(view).toMatchObject({
       siteUrl: 'https://pranayogastudio.de',
       noindex: false,
-      featureFlags: { introLoader: true, cookieBanner: false },
+      featureFlags: {
+        introLoader: true,
+        cookieBanner: false,
+        signupForm: false,
+        contactForm: true,
+      },
       googleMapsEmbedUrl: 'https://www.google.com/maps/embed?pb=x',
     })
     expect(view.defaultSeo.title).toBe('Prana')

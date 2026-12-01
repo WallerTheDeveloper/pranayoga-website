@@ -7,7 +7,7 @@ export type WhatsAppButtonSize = 'regular' | 'small' | 'bar'
 interface WhatsAppButtonProps {
   href: string
   label: string
-  /** Full sentence for screen readers, e.g. "Termin über WhatsApp (öffnet WhatsApp)". */
+  /** Full sentence for screen readers, e.g. "Schreib uns auf WhatsApp (öffnet WhatsApp)". */
   ariaLabel: string
   size?: WhatsAppButtonSize
   withArrow?: boolean

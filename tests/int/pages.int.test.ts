@@ -202,6 +202,7 @@ describe('legal pages', () => {
 describe('teacher-training page', () => {
   it('maps the page fields from the published global', async () => {
     const flyer = await uploadImage(payload, 800, 1131, 'flyer.jpg')
+    const curriculum = await uploadImage(payload, 900, 1270, 'curriculum.jpg')
     await payload.updateGlobal({
       slug: 'teacher-training',
       data: {
@@ -209,7 +210,7 @@ describe('teacher-training page', () => {
         price: 2400,
         deposit: 500,
         depositDeadline: '14 Tage',
-        weekends: [{ from: '2027-03-13T23:00:00.000Z', to: '2027-03-14T23:00:00.000Z' }],
+        curriculumImage: curriculum,
         topics: [{ title: 'Technik & Anatomie', text: 'Die Asanas.' }],
         requirements: [{ text: 'Volle Teilnahme' }, { text: 'Mindestens [2 oder 3] Kurse' }],
         certification: '[bestätigen]',
@@ -223,8 +224,7 @@ describe('teacher-training page', () => {
 
     const page = await getTeacherTrainingPage()
     expect(page.startMonthLabel).toBe('März 2027')
-    expect(page.weekends).toEqual(['14.–15. März 2027'])
-    expect(page.firstDayLabel).toBe('14. März 2027')
+    expect(page.curriculumImage?.width).toBeGreaterThan(0)
     expect(page.topics).toEqual([{ title: 'Technik & Anatomie', text: 'Die Asanas.' }])
     expect(page.requirements).toEqual(['Volle Teilnahme'])
     expect(page.certification).toBeNull()

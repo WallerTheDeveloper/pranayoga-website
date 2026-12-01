@@ -9,12 +9,13 @@ import { TrialOffer } from '@/components/blocks/TrialOffer'
 import { WhatsAppBand } from '@/components/blocks/WhatsAppBand'
 import { CourseGrid } from '@/components/courses/CourseCard'
 import { HomeHero } from '@/components/home/HomeHero'
-import { NewInStudio, resolveNewCourses } from '@/components/home/NewInStudio'
+import { NewInStudio } from '@/components/home/NewInStudio'
 import { homeCopy } from '@/content/copy/home'
 
 import {
   COURSES,
   copyImages,
+  courseSummary,
   imageData,
   sealViews,
   settingsView,
@@ -22,14 +23,14 @@ import {
 } from '../../fixtures/views'
 
 const contact = settingsView().contact
-const GROUP_URL = 'https://chat.whatsapp.com/abc'
+const CHAT_URL = 'https://wa.me/491755830372'
 
 describe('WhatsAppBand', () => {
   it('shows the booking button, hint and personal chips', () => {
-    render(<WhatsAppBand groupUrl={GROUP_URL} contact={contact} />)
-    expect(screen.getByRole('link', { name: /Termin über WhatsApp/ })).toHaveAttribute(
+    render(<WhatsAppBand whatsAppUrl={CHAT_URL} contact={contact} />)
+    expect(screen.getByRole('link', { name: /Schreib uns auf WhatsApp/ })).toHaveAttribute(
       'href',
-      GROUP_URL,
+      CHAT_URL,
     )
     expect(screen.getByText('Lieber persönlich?')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '0175 5830372' })).toHaveAttribute(
@@ -43,14 +44,14 @@ describe('WhatsAppBand', () => {
   })
 
   it('shows the address instead of the prompt when asked', () => {
-    render(<WhatsAppBand groupUrl={GROUP_URL} contact={contact} personalPrompt={false} />)
+    render(<WhatsAppBand whatsAppUrl={CHAT_URL} contact={contact} personalPrompt={false} />)
     expect(screen.queryByText('Lieber persönlich?')).toBeNull()
     expect(screen.getByRole('link', { name: 'info@pranayogastudio.de' })).toBeInTheDocument()
   })
 
-  it('hides the button without a group link and the chips without contacts', () => {
+  it('hides the button without a chat link and the chips without contacts', () => {
     const empty = { ...contact, phoneHref: null, emailHref: null }
-    const { container } = render(<WhatsAppBand groupUrl={null} contact={empty} />)
+    const { container } = render(<WhatsAppBand whatsAppUrl={null} contact={empty} />)
     expect(container.querySelectorAll('a')).toHaveLength(0)
   })
 })
@@ -60,7 +61,7 @@ describe('TrialOffer', () => {
     eyebrow: 'Einstieg',
     priceJoiner: 'für',
     text: 'Eine Stunde in einem Kurs Ihrer Wahl.',
-    groupUrl: GROUP_URL,
+    whatsAppUrl: CHAT_URL,
     contact,
     headingId: 'trial-heading',
   }
@@ -178,27 +179,56 @@ describe('home sections', () => {
     expect(screen.getByText('Neu')).toBeInTheDocument()
   })
 
-  it('resolveNewCourses keeps only published courses', () => {
-    const teasers = resolveNewCourses(homeCopy.newInStudio.items, COURSES)
-    expect(teasers.map((teaser) => teaser.href)).toEqual(['/kurse/rad-yoga/'])
-    expect(resolveNewCourses(homeCopy.newInStudio.items, COURSES.slice(0, 1))).toEqual([])
-  })
-
-  it('NewInStudio links each teaser and renders nothing without any', () => {
+  describe('NewInStudio', () => {
     const props = {
       eyebrow: homeCopy.newInStudio.eyebrow,
       heading: homeCopy.newInStudio.heading,
       linkLabel: 'Zum Kurs',
-      images: copyImages(),
       headingId: 'new-courses-heading',
     }
-    const teasers = resolveNewCourses(homeCopy.newInStudio.items, COURSES)
-    const { rerender, container } = render(<NewInStudio {...props} teasers={teasers} />)
-    expect(screen.getByRole('heading', { level: 2 })).toHaveAttribute('id', 'new-courses-heading')
-    expect(screen.getByRole('link')).toHaveAttribute('href', '/kurse/rad-yoga/')
+    const announced = [
+      courseSummary({
+        slug: 'rad-yoga',
+        href: '/kurse/rad-yoga/',
+        title: 'Rad Yoga',
+        badge: { text: 'Neu', tone: 'dark' },
+        announcement: 'Kraft, Flexibilität und Balance mit dem Yoga-Rad.',
+      }),
+      courseSummary({
+        slug: 'yoga-sport-balance',
+        href: '/kurse/yoga-sport-balance/',
+        title: 'Yoga Sport Balance',
+        announcement: 'Dynamische Bewegung und Balance.',
+      }),
+    ]
 
-    rerender(<NewInStudio {...props} teasers={[]} />)
-    expect(container).toBeEmptyDOMElement()
+    it('shows one card per announced course with its badge and announcement', () => {
+      const { container } = render(<NewInStudio {...props} courses={announced} />)
+      expect(screen.getByRole('heading', { level: 2 })).toHaveAttribute('id', 'new-courses-heading')
+      const links = screen.getAllByRole('link')
+      expect(links.map((link) => link.getAttribute('href'))).toEqual([
+        '/kurse/rad-yoga/',
+        '/kurse/yoga-sport-balance/',
+      ])
+      expect(within(links[0]!).getByText('Neu')).toBeInTheDocument()
+      expect(
+        within(links[0]!).getByText('Kraft, Flexibilität und Balance mit dem Yoga-Rad.'),
+      ).toBeInTheDocument()
+      expect(within(links[1]!).queryByText('Neu')).toBeNull()
+      expect(container.querySelectorAll('img')).toHaveLength(2)
+    })
+
+    it('gives a single announcement the full width', () => {
+      render(<NewInStudio {...props} courses={announced.slice(0, 1)} />)
+      const link = screen.getByRole('link')
+      expect(link.parentElement?.className).toMatch(/one/)
+      expect(link.parentElement?.className).not.toMatch(/two/)
+    })
+
+    it('renders nothing without an announced course', () => {
+      const { container } = render(<NewInStudio {...props} courses={[]} />)
+      expect(container).toBeEmptyDOMElement()
+    })
   })
 
   it('HomeHero renders the h1, lead and preloaded photo', () => {
@@ -208,7 +238,7 @@ describe('home sections', () => {
         heading={{ text: 'Ein gesunder Geist in einem', accent: 'gesunden Körper.' }}
         lead="Yoga-Kurse für jedes Alter."
         image={imageData({ alt: 'Liudmyla am Fenster' })}
-        groupUrl={GROUP_URL}
+        whatsAppUrl={CHAT_URL}
         contact={contact}
       />,
     )

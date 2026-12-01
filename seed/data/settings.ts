@@ -1,9 +1,9 @@
 import type { BusinessSetting } from '../../src/payload-types'
 
 /**
- * Business details from the design and the studio's current site. The WhatsApp group link is the
- * design's bare placeholder: the studio must paste the real invite link before launch. Social and
- * Google review links are left empty, so those buttons stay hidden until they are filled in.
+ * Business details from the design and the studio's current site. Every WhatsApp button opens the
+ * personal chat; "Online anmelden" opens EasyWeek. Social and Google review links are left empty,
+ * so those buttons stay hidden until they are filled in.
  */
 export const seedBusinessSettings: Omit<BusinessSetting, 'id' | 'createdAt' | 'updatedAt'> = {
   contact: {
@@ -15,8 +15,10 @@ export const seedBusinessSettings: Omit<BusinessSetting, 'id' | 'createdAt' | 'u
     city: 'Essen-Borbeck',
   },
   whatsApp: {
-    groupUrl: 'https://chat.whatsapp.com/',
     personalChatUrl: 'https://wa.me/491755830372',
+  },
+  booking: {
+    easyWeekUrl: 'https://yoga-essen.easyweek.de/',
   },
   social: {
     instagramUrl: null,
@@ -36,5 +38,5 @@ export const seedTechnicalDefaults = {
   noindex: true,
   defaultSeoTitle: 'Prana Yoga Studio Essen',
   defaultSeoImage: 'liudmyla-studio-window.jpg',
-  featureFlags: { introLoader: false, cookieBanner: false },
+  featureFlags: { introLoader: false, cookieBanner: false, signupForm: false, contactForm: false },
 } as const

@@ -111,6 +111,8 @@ test.describe('with noindex off', () => {
       ]
       for (const path of new Set(paths)) expect(xml).toContain(`<loc>${baseURL}${path}</loc>`)
       expect(xml).not.toMatch(/\/(admin|api|next)\//)
+      // Switched off in the seed: it redirects, so it is not listed.
+      expect(xml).not.toContain('/anmeldeformular/')
 
       const robots = await (await request.get('/robots.txt')).text()
       expect(robots).toContain('Allow: /')

@@ -11,7 +11,7 @@ interface CourseScheduleProps {
 
 /**
  * The optional "Kurszeiten" list (Komponenten.dc.html §04). Renders nothing while no times are
- * entered: then only the WhatsApp line and button remain, as on the old course pages.
+ * entered: then only the booking line and the WhatsApp button remain.
  */
 export function CourseSchedule({ heading, entries }: CourseScheduleProps) {
   if (entries.length === 0) return null
@@ -31,7 +31,7 @@ export function CourseSchedule({ heading, entries }: CourseScheduleProps) {
 }
 
 interface CourseSchedulePanelProps extends CourseScheduleProps {
-  groupUrl: string | null
+  whatsAppUrl: string | null
   contact: ContactData
   hint: string
 }
@@ -43,7 +43,7 @@ interface CourseSchedulePanelProps extends CourseScheduleProps {
 export function CourseSchedulePanel({
   heading,
   entries,
-  groupUrl,
+  whatsAppUrl,
   contact,
   hint,
 }: CourseSchedulePanelProps) {
@@ -51,7 +51,12 @@ export function CourseSchedulePanel({
   return (
     <div className={`${styles.panel} paper`}>
       <CourseSchedule heading={heading} entries={entries} />
-      <WhatsAppBand groupUrl={groupUrl} contact={contact} personalPrompt={false} hint={hint} />
+      <WhatsAppBand
+        whatsAppUrl={whatsAppUrl}
+        contact={contact}
+        personalPrompt={false}
+        hint={hint}
+      />
     </div>
   )
 }

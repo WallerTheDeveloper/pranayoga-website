@@ -31,18 +31,24 @@ function Detail({ icon, term, children }: DetailProps) {
   )
 }
 
-/** Kontakt, left column: the WhatsApp group first, then phone, email, address and socials. */
-export function ContactDetails({ settings }: { settings: BusinessSettingsView }) {
+interface ContactDetailsProps {
+  settings: BusinessSettingsView
+  /** Without the contact form beside it: phone, email and address sit side by side. */
+  wide?: boolean
+}
+
+/** Kontakt: WhatsApp first, then phone, email, address and socials. */
+export function ContactDetails({ settings, wide = false }: ContactDetailsProps) {
   const copy = contactCopy
   const { contact, social, whatsApp } = settings
   return (
-    <div className={styles.root}>
-      {whatsApp.groupUrl ? (
+    <div className={[styles.root, wide ? styles.wide : ''].filter(Boolean).join(' ')}>
+      {whatsApp.personalChatUrl ? (
         <div className={styles.whatsApp}>
           <Eyebrow>{copy.whatsAppEyebrow}</Eyebrow>
           <div>
             <WhatsAppButton
-              href={whatsApp.groupUrl}
+              href={whatsApp.personalChatUrl}
               label={sharedCopy.whatsApp.bookLabel}
               ariaLabel={sharedCopy.whatsApp.bookAriaLabel}
               withArrow

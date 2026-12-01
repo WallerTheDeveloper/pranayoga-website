@@ -3,16 +3,16 @@ import { Heading } from '@/components/ui/Heading'
 import type { PriceGroupView } from '@/content/types'
 
 import styles from './PriceCard.module.css'
-import { PriceCard } from './PriceCard'
+import { PriceCard, type PriceCardLinks } from './PriceCard'
 import groupStyles from './PriceGroupBlock.module.css'
 
 interface PriceGroupBlockProps {
   group: PriceGroupView
-  groupUrl: string | null
+  links: PriceCardLinks
 }
 
 /** One price group (design `.pgroup`): kicker, title and description, then its cards. */
-export function PriceGroupBlock({ group, groupUrl }: PriceGroupBlockProps) {
+export function PriceGroupBlock({ group, links }: PriceGroupBlockProps) {
   const headingId = `price-group-${group.id}`
   return (
     <section className={`rv ${groupStyles.group}`} aria-labelledby={headingId}>
@@ -26,7 +26,7 @@ export function PriceGroupBlock({ group, groupUrl }: PriceGroupBlockProps) {
       <ul className={styles.grid}>
         {group.blocks.map((block) => (
           <li key={block.id}>
-            <PriceCard block={block} groupUrl={groupUrl} />
+            <PriceCard block={block} links={links} />
           </li>
         ))}
       </ul>

@@ -91,6 +91,35 @@ export const TechnicalSettings: GlobalConfig = {
             },
           ],
         },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'signupForm',
+              type: 'checkbox',
+              label: label('Anmeldeformular', 'Signup form'),
+              defaultValue: false,
+              admin: {
+                description: label(
+                  'Aus: /anmeldeformular/ leitet zur Preisseite weiter, der Link im Fuß fehlt.',
+                  'Off: /anmeldeformular/ redirects to the pricing page and the footer link is gone.',
+                ),
+              },
+            },
+            {
+              name: 'contactForm',
+              type: 'checkbox',
+              label: label('Kontaktformular', 'Contact form'),
+              defaultValue: false,
+              admin: {
+                description: label(
+                  'Aus: die Kontaktseite zeigt nur WhatsApp, Telefon, E-Mail und Adresse.',
+                  'Off: the contact page shows only WhatsApp, phone, email and address.',
+                ),
+              },
+            },
+          ],
+        },
       ],
     },
     {

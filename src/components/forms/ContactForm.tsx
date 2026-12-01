@@ -24,7 +24,7 @@ import { SubmitButton } from './SubmitButton'
 import { useFormFlow } from './useFormFlow'
 
 interface ContactFormProps {
-  groupUrl: string | null
+  whatsAppUrl: string | null
   className?: string
   submit?: FormSubmitter<typeof EMPTY_CONTACT>
 }
@@ -44,7 +44,7 @@ const LABELS: Readonly<Record<ContactField, string>> = {
 }
 
 /** "Schreiben Sie uns jetzt eine Nachricht!" UI only until launch (docs/PLAN.md). */
-export function ContactForm({ groupUrl, className, submit = stubSubmit }: ContactFormProps) {
+export function ContactForm({ whatsAppUrl, className, submit = stubSubmit }: ContactFormProps) {
   const { values, errors, status, attempt, setField, handleSubmit } = useFormFlow({
     initial: EMPTY_CONTACT,
     validate: validateContact,
@@ -55,9 +55,9 @@ export function ContactForm({ groupUrl, className, submit = stubSubmit }: Contac
     return (
       <div className={className}>
         <FormSuccess heading={copy.success.heading} text={copy.success.text}>
-          {groupUrl ? (
+          {whatsAppUrl ? (
             <WhatsAppButton
-              href={groupUrl}
+              href={whatsAppUrl}
               label={sharedCopy.whatsApp.bookLabel}
               ariaLabel={sharedCopy.whatsApp.bookAriaLabel}
               size="small"

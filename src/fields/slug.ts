@@ -1,4 +1,10 @@
-import type { FieldHook, PayloadRequest, SanitizedCollectionConfig, TextField } from 'payload'
+import {
+  ValidationError,
+  type FieldHook,
+  type PayloadRequest,
+  type SanitizedCollectionConfig,
+  type TextField,
+} from 'payload'
 
 import { hideFromEditor } from '@/access'
 import { canResolveSlug, slugify } from '@/lib/validation/slug'
@@ -12,6 +18,12 @@ import { label } from './labels'
 export const ALLOW_SLUG_CHANGE = 'allowSlugChange'
 
 const MISSING_SLUG_MESSAGE = 'Bitte einen Titel eingeben: daraus entsteht das URL-Kürzel.'
+const LOCKED_SLUG_MESSAGE =
+  'Das URL-Kürzel bleibt nach der ersten Veröffentlichung fest, weil die Adresse schon öffentlich ist.'
+const TAKEN_SLUG_MESSAGE = 'Dieses URL-Kürzel hat schon ein anderer Kurs.'
+
+/** A title slug another course already uses gets `-2` … `-20`; past that the unique index reports it. */
+const MAX_SUFFIX = 20
 
 function textOf(value: unknown): string | null {
   return typeof value === 'string' ? slugify(value) || null : null
@@ -21,6 +33,68 @@ interface LockCheck {
   collection: SanitizedCollectionConfig | null
   originalDoc: Record<string, unknown> | undefined
   req: PayloadRequest
+}
+
+interface SlugScope {
+  collection: SanitizedCollectionConfig | null
+  /** The document being saved, left out of the search; none on create. */
+  id: number | string | undefined
+  req: PayloadRequest
+}
+
+function slugError(message: string, { collection, req }: SlugScope): ValidationError {
+  return new ValidationError({
+    collection: collection?.slug,
+    errors: [{ path: 'slug', message }],
+    req,
+  })
+}
+
+/**
+ * Another course uses the slug in its main row (published or first saved; the unique index's table)
+ * or in its latest draft: a course that has only been autosaved keeps its slug in its versions.
+ */
+async function isTaken(slug: string, { collection, id, req }: SlugScope): Promise<boolean> {
+  if (!collection) return false
+  const otherRows = id === undefined ? [] : [{ id: { not_equals: id } }]
+  const rows = await req.payload.count({
+    collection: collection.slug,
+    where: { and: [{ slug: { equals: slug } }, ...otherRows] },
+    overrideAccess: true,
+    req,
+  })
+  if (rows.totalDocs > 0) return true
+  if (!collection.versions?.drafts) return false
+  const otherDrafts = id === undefined ? [] : [{ parent: { not_equals: id } }]
+  const drafts = await req.payload.countVersions({
+    collection: collection.slug,
+    where: {
+      and: [{ 'version.slug': { equals: slug } }, { latest: { equals: true } }, ...otherDrafts],
+    },
+    overrideAccess: true,
+    req,
+  })
+  return drafts.totalDocs > 0
+}
+
+/** The title's slug, or `<slug>-2`, `-3` … while another course uses it (e.g. a copy). */
+async function freeSlug(base: string | null, scope: SlugScope): Promise<string | null> {
+  if (!base) return null
+  for (let suffix = 1; suffix <= MAX_SUFFIX; suffix += 1) {
+    const candidate = suffix === 1 ? base : `${base}-${suffix}`
+    if (!(await isTaken(candidate, scope))) return candidate
+  }
+  return base
+}
+
+/** True while the slug is still the one made from the title (none yet, `<title>` or `<title>-<n>`). */
+export function followsTitle(slug: string | null, title: unknown): boolean {
+  if (slug === null) return true
+  const base = textOf(title)
+  if (base === null) return false
+  if (slug === base) return true
+  const suffix = slug.startsWith(`${base}-`) ? slug.slice(base.length + 1) : ''
+  return /^\d+$/.test(suffix) && Number(suffix) >= 2 && Number(suffix) <= MAX_SUFFIX
 }
 
 /**
@@ -43,27 +117,39 @@ async function wasEverPublished({ collection, originalDoc, req }: LockCheck): Pr
 
 /**
  * The admin autosaves a new document before its title is typed, so "create" is usually an empty
- * draft. The slug therefore follows the title on every save until the first publish, then stays.
- * On create an explicit slug (seed, API) wins. Empty means `null`, so untitled drafts never clash
- * on the unique index.
+ * draft. Until the first publish the slug therefore follows the title on every save, skipping
+ * slugs other courses use (a copy keeps its title at first). A slug typed by hand replaces it and
+ * then stays. After the first publish it is fixed. On create an explicit slug (seed, API) wins.
+ * Empty means `null`, so untitled drafts never clash on the unique index.
  */
 function slugFromTitle(sourceField: string): FieldHook {
   return async ({ operation, value, data, originalDoc, collection, req }) => {
     const requested = textOf(value)
     const title = data?.[sourceField] ?? originalDoc?.[sourceField]
-    if (operation === 'create') return requested ?? textOf(title)
+    const id = originalDoc?.id as number | string | undefined
+    const scope: SlugScope = { collection, id, req }
+    if (operation === 'create') return requested ?? (await freeSlug(textOf(title), scope))
     if (req.context[ALLOW_SLUG_CHANGE] === true && requested) return requested
     const stored = textOf(originalDoc?.slug)
-    if (await wasEverPublished({ collection, originalDoc, req })) return stored
-    return textOf(title) ?? stored
+    const typed = requested !== null && requested !== stored
+    if (await wasEverPublished({ collection, originalDoc, req })) {
+      if (typed) throw slugError(LOCKED_SLUG_MESSAGE, scope)
+      return stored
+    }
+    if (typed) {
+      if (await isTaken(requested, scope)) throw slugError(TAKEN_SLUG_MESSAGE, scope)
+      return requested
+    }
+    if (!followsTitle(stored, originalDoc?.[sourceField])) return stored
+    return (await freeSlug(textOf(title), scope)) ?? stored
   }
 }
 
 /**
  * URL slug, made from the title until the first publish and locked after that (docs/PLAN.md
- * "Course URL slugs"). The hook decides the value, so admins see it read-only and editors not at
- * all. The hook is also the lock: field access can't be used here, because Payload checks it after
- * `beforeValidate` hooks and would throw away the slug the hook made from the title.
+ * "Course URL slugs"). Admins can type their own until then; editors don't see it. The hook is
+ * also the lock: field access can't be used here, because Payload checks it after `beforeValidate`
+ * hooks and would throw away the slug the hook made from the title.
  */
 export function slugField(sourceField = 'title'): TextField {
   return {
@@ -79,14 +165,17 @@ export function slugField(sourceField = 'title'): TextField {
       canResolveSlug(value, (siblingData as Record<string, unknown> | undefined)?.[sourceField])
         ? true
         : MISSING_SLUG_MESSAGE,
-    hooks: { beforeValidate: [slugFromTitle(sourceField)] },
+    hooks: {
+      beforeValidate: [slugFromTitle(sourceField)],
+      // Instead of Payload's "<slug> - Copy": the copy's first save picks a free slug from its title.
+      beforeDuplicate: [() => null],
+    },
     admin: {
       position: 'sidebar',
-      readOnly: true,
       condition: hideFromEditor,
       description: label(
-        'Entsteht beim Speichern aus dem Titel. Nach der ersten Veröffentlichung bleibt es fest (Teil der Adresse).',
-        'Made from the title on save. Fixed after the first publish (part of the URL).',
+        'Entsteht beim Speichern aus dem Titel und lässt sich bis zur ersten Veröffentlichung von Hand ändern. Danach bleibt es fest (Teil der Adresse).',
+        'Made from the title on save; you can change it by hand until the first publish. Fixed after that (part of the URL).',
       ),
     },
   }

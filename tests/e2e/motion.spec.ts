@@ -76,7 +76,9 @@ test.describe('intro loader', () => {
 
   test('plays on a fresh visit only, behind its feature flag', async ({ page, request }) => {
     const headers = await login(request)
-    const flags = (introLoader: boolean) => ({ featureFlags: { introLoader, cookieBanner: false } })
+    const flags = (introLoader: boolean) => ({
+      featureFlags: { introLoader, cookieBanner: false, signupForm: false, contactForm: false },
+    })
     await publishGlobal(request, headers, 'technical-settings', flags(true))
     try {
       await expect(async () => {

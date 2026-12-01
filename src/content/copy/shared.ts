@@ -11,14 +11,13 @@ export const sharedCopy = {
   skipLink: 'Zum Inhalt springen',
   /** The first-visit loader's word (Sanskrit). */
   introWord: 'Prana',
+  /** Every WhatsApp button opens Liudmyla's personal chat. */
   whatsApp: {
-    bookLabel: 'Termin über WhatsApp',
-    /** Spoken by screen readers: the link leaves the site. */
-    bookAriaLabel: 'Termin über WhatsApp (öffnet WhatsApp)',
-    personalLabel: 'Persönlich schreiben',
-    // Starts with the visible label, so voice control can use it (WCAG 2.5.3).
-    personalAriaLabel: 'Persönlich schreiben (öffnet WhatsApp)',
-    hint: 'In unserer WhatsApp-Gruppe finden Sie alle aktuellen Kurszeiten und können Ihren Platz anfragen.',
+    bookLabel: 'Schreib uns auf WhatsApp',
+    // Spoken by screen readers: the link leaves the site. Starts with the visible label, so
+    // voice control can use it (WCAG 2.5.3).
+    bookAriaLabel: 'Schreib uns auf WhatsApp (öffnet WhatsApp)',
+    hint: 'Aktuelle Termine und verfügbare Plätze finden Sie in unserem Online-Buchungssystem EasyWeek. Gerne können Sie uns auch per WhatsApp kontaktieren.',
     personalPrompt: 'Lieber persönlich?',
     emailChip: 'E-Mail schreiben',
   },
@@ -43,12 +42,13 @@ export const sharedCopy = {
     menu: 'Menü',
     menuDialogLabel: 'Menü',
     closeMenu: 'Menü schließen',
-    dropdownHint: 'Kurszeiten und freie Plätze in der WhatsApp-Gruppe',
+    dropdownHint:
+      'Aktuelle Termine und verfügbare Plätze finden Sie in unserem Online-Buchungssystem EasyWeek.',
     dropdownAllCourses: 'Alle Kurse im Überblick',
   },
   mobileBar: {
     label: 'Kontakt',
-    book: 'Termin über WhatsApp',
+    book: 'Schreib uns auf WhatsApp',
     call: 'Anrufen',
     callAriaPrefix: 'Anrufen:',
     email: 'E-Mail',
@@ -56,8 +56,8 @@ export const sharedCopy = {
   },
   footer: {
     contactHeading: 'Kontakt',
-    whatsAppGroup: 'WhatsApp-Gruppe',
-    whatsAppGroupAriaLabel: 'WhatsApp-Gruppe (öffnet WhatsApp)',
+    whatsApp: 'WhatsApp',
+    whatsAppAriaLabel: 'WhatsApp-Chat (öffnet WhatsApp)',
     coursesHeading: 'Kurse',
     studioHeading: 'Studio',
     signup: 'Anmeldeformular',

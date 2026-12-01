@@ -1,23 +1,13 @@
-import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 
 import { seedCourses } from '../../seed/data/courses'
+import { seriousViolations } from './axe'
 import { INFO_PAGES } from './pages'
 
-/** axe-core on every built page: no serious or critical WCAG 2.2 AA violations. */
-
-const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
-
-async function seriousViolations(page: Page) {
-  const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze()
-  return results.violations
-    .filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
-    .map((violation) => ({
-      id: violation.id,
-      help: violation.help,
-      targets: violation.nodes.map((node) => node.target.join(' ')),
-    }))
-}
+/**
+ * axe-core on every built page: no serious or critical WCAG 2.2 AA violations. The forms are off in
+ * the seed; forms.spec switches them on and checks them with their errors showing.
+ */
 
 test('home page, desktop', async ({ page }) => {
   await page.goto('/')
@@ -91,20 +81,6 @@ test('404 page, desktop', async ({ page }) => {
   await page.goto('/gibt-es-nicht/')
   expect(await seriousViolations(page)).toEqual([])
 })
-
-for (const { path, submit } of [
-  { path: '/anmeldeformular/', submit: 'Anmeldung senden' },
-  { path: '/kontakt/', submit: 'Nachricht senden' },
-]) {
-  test(`${path} showing its errors`, async ({ page }) => {
-    await page.goto(path)
-    const button = page.getByRole('button', { name: submit })
-    await expect(button).toBeEnabled()
-    await button.click()
-    await expect(page.getByRole('alert').filter({ hasText: 'Bitte prüfen Sie' })).toBeFocused()
-    expect(await seriousViolations(page)).toEqual([])
-  })
-}
 
 test('certificate lightbox open', async ({ page }) => {
   await page.goto('/ueber-uns/')

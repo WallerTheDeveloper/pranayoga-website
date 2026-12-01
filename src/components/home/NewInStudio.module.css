@@ -1,4 +1,4 @@
-/* Two wide cards for the new courses (design `.two`). */
+/* Cards for the announced courses (design `.two`); a single one spans the width. */
 .stack {
   display: flex;
   flex-direction: column;
@@ -17,6 +17,20 @@
   gap: 24px;
 }
 
+/* One announcement: photo 5 parts, text 7 parts, landscape photo. */
+.one .card {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+
+.one .body {
+  justify-content: center;
+  padding: clamp(24px, 3.2cqi, 48px);
+}
+
+.one .text {
+  font-size: var(--text-lead);
+}
+
 .card {
   padding: 0;
   overflow: hidden;
@@ -26,8 +40,13 @@
   gap: 0;
 }
 
+/*
+ * Fills its column and crops. With the 3:4 ratio alone it took its width from the card's height,
+ * so on a phone, where the text wraps into a tall card, it grew over the text.
+ */
 .photo {
   border-radius: 0;
+  width: 100%;
   height: 100%;
 }
 
@@ -62,5 +81,9 @@
 @container page (max-width: 760px) {
   .two {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .one .card {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   }
 }

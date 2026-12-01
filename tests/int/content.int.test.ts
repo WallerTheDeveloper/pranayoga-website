@@ -16,6 +16,7 @@ import {
   getTechnicalSettings,
   getTrialOffer,
 } from '@/content'
+import { homeCopy } from '@/content/copy/home'
 import { redirectTarget } from '@/content/redirects'
 import { getReadMode } from '@/content/source'
 
@@ -138,7 +139,7 @@ beforeAll(async () => {
         postalCode: '45356',
         city: 'Essen-Borbeck',
       },
-      whatsApp: { groupUrl: 'https://chat.whatsapp.com/live' },
+      whatsApp: { personalChatUrl: 'https://wa.me/491700000001' },
       _status: 'published',
     },
     draft: false,
@@ -146,7 +147,7 @@ beforeAll(async () => {
   })
   await payload.updateGlobal({
     slug: 'business-settings',
-    data: { whatsApp: { groupUrl: 'https://chat.whatsapp.com/draft' } },
+    data: { whatsApp: { personalChatUrl: 'https://wa.me/491700000002' } },
     draft: true,
     ...SYSTEM,
   })
@@ -307,7 +308,7 @@ describe('published reads', () => {
 
   it('reads the published settings, not the draft', async () => {
     const settings = await getBusinessSettings()
-    expect(settings.whatsApp.groupUrl).toBe('https://chat.whatsapp.com/live')
+    expect(settings.whatsApp.personalChatUrl).toBe('https://wa.me/491700000001')
     expect(settings.contact.cityLine).toBe('45356 Essen-Borbeck')
     const technical = await getTechnicalSettings()
     expect(technical).toMatchObject({ siteUrl: 'https://pranayogastudio.de', noindex: true })
@@ -320,7 +321,7 @@ describe('published reads', () => {
   })
 
   it('serves the typed copy', async () => {
-    expect((await getPageCopy('home')).hero.heading.accent).toBe('gesunden Körper.')
+    expect((await getPageCopy('home')).hero.heading.accent).toBe(homeCopy.hero.heading.accent)
   })
 })
 
@@ -361,7 +362,9 @@ describe('draft mode', () => {
     expect(await getReadMode()).toBe('draft')
     expect((await getCourses()).map((course) => course.slug)).toContain('content-draft')
     expect((await getReviews()).map((review) => review.author)).toContain('Entwurf')
-    expect((await getBusinessSettings()).whatsApp.groupUrl).toBe('https://chat.whatsapp.com/draft')
+    expect((await getBusinessSettings()).whatsApp.personalChatUrl).toBe(
+      'https://wa.me/491700000002',
+    )
     expect((await getTeacherTraining())?.teaser.heading).toBe('Entwurf-Ausbildung')
     expect(vi.mocked(unstable_cache)).not.toHaveBeenCalled()
   })

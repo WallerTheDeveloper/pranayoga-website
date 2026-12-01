@@ -66,9 +66,9 @@ export function settingsView(
       city: 'Essen-Borbeck',
     },
     whatsApp: {
-      groupUrl: 'https://chat.whatsapp.com/abc',
       personalChatUrl: 'https://wa.me/491755830372',
     },
+    booking: { easyWeekUrl: 'https://yoga-essen.easyweek.de/' },
     social: { instagramUrl: 'https://www.instagram.com/prana', facebookUrl: null },
     ...overrides,
   })
@@ -85,6 +85,7 @@ export function courseSummary(overrides: Partial<CourseSummary> = {}): CourseSum
     cardTeaser: 'Gleichgewicht zwischen Körper und Geist.',
     cardImage: imageData(),
     audienceLabel: 'Für jeden geeignet',
+    announcement: null,
     ...overrides,
   }
 }
@@ -128,6 +129,7 @@ export function courseDetail(overrides: Partial<CourseDetail> = {}): CourseDetai
       items: [{ title: 'Beweglichkeit', text: 'Der Körper wird geschmeidiger.', image: null }],
       sideImage: null,
     },
+    moreInfo: { heading: null, paragraphs: [] },
     schedule: [],
     faqs: [
       { question: 'Brauche ich Vorkenntnisse?', answer: 'Nein.' },

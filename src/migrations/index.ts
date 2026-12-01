@@ -1,6 +1,7 @@
 import * as migration_20261114_135648_initial from './20261114_135648_initial';
 import * as migration_20261130_202255_editor_role from './20261130_202255_editor_role';
 import * as migration_20261201_125555_page_texts from './20261201_125555_page_texts';
+import * as migration_20261201_142138_feedback_site from './20261201_142138_feedback_site';
 
 export const migrations = [
   {
@@ -16,6 +17,11 @@ export const migrations = [
   {
     up: migration_20261201_125555_page_texts.up,
     down: migration_20261201_125555_page_texts.down,
-    name: '20261201_125555_page_texts'
+    name: '20261201_125555_page_texts',
+  },
+  {
+    up: migration_20261201_142138_feedback_site.up,
+    down: migration_20261201_142138_feedback_site.down,
+    name: '20261201_142138_feedback_site',
   },
 ];

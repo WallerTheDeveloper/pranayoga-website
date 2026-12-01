@@ -13,7 +13,7 @@ interface TrialOfferProps {
   /** "für", between the block name and the price. */
   priceJoiner: string
   text: string
-  groupUrl: string | null
+  whatsAppUrl: string | null
   contact: ContactData
   /** Line under the WhatsApp button; defaults to the shared hint. */
   hint?: string
@@ -28,7 +28,7 @@ export function TrialOffer({
   eyebrow,
   priceJoiner,
   text,
-  groupUrl,
+  whatsAppUrl,
   contact,
   hint,
   headingId,
@@ -55,7 +55,12 @@ export function TrialOffer({
       </div>
       <div className={styles.booking}>
         {children}
-        <WhatsAppBand groupUrl={groupUrl} contact={contact} personalPrompt={false} hint={hint} />
+        <WhatsAppBand
+          whatsAppUrl={whatsAppUrl}
+          contact={contact}
+          personalPrompt={false}
+          hint={hint}
+        />
       </div>
     </div>
   )

@@ -39,7 +39,14 @@ export function toCourseSummary(doc: Course): CourseSummary | null {
     cardTeaser: cleanText(doc.cardTeaser) ?? '',
     cardImage: toImage(doc.cardImage, 'card'),
     audienceLabel: cleanText(doc.hero?.audienceLabel),
+    announcement: toAnnouncement(doc),
   }
+}
+
+/** Switched on in the admin: its own text, else the card teaser. Null when off or empty. */
+function toAnnouncement(doc: Course): string | null {
+  if (doc.homeAnnouncement?.show !== true) return null
+  return cleanText(doc.homeAnnouncement.text) ?? cleanText(doc.cardTeaser)
 }
 
 function toSteps(items: NonNullable<Course['steps']['items']> | null | undefined): CourseStep[] {
@@ -128,6 +135,12 @@ export function toCourseDetail(doc: Course, context: CourseDetailContext): Cours
       heading: cleanText(doc.benefits?.heading),
       items: toSteps(doc.benefits?.items),
       sideImage: toImage(doc.benefits?.sideImage, 'card'),
+    },
+    moreInfo: {
+      heading: cleanText(doc.moreInfo?.heading),
+      paragraphs: asArray(doc.moreInfo?.paragraphs)
+        .map((row) => cleanText(row.text))
+        .filter(isPresent),
     },
     schedule: toSchedule(doc.schedule),
     faqs: toFaqs(doc.faqs, context.trialPriceLabel),

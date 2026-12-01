@@ -20,7 +20,7 @@ interface SiteHeaderProps {
 export function SiteHeader({ settings, courses }: SiteHeaderProps) {
   const nav = sharedCopy.nav
   const whatsApp = sharedCopy.whatsApp
-  const groupUrl = settings.whatsApp.groupUrl
+  const whatsAppUrl = settings.whatsApp.personalChatUrl
   return (
     <header className={styles.root}>
       <div className={styles.inner}>
@@ -54,9 +54,9 @@ export function SiteHeader({ settings, courses }: SiteHeaderProps) {
             <CertificateIcon size={20} strokeWidth={1.8} />
             <span>{nav.teacherTraining}</span>
           </NavLink>
-          {groupUrl ? (
+          {whatsAppUrl ? (
             <WhatsAppButton
-              href={groupUrl}
+              href={whatsAppUrl}
               label={whatsApp.bookLabel}
               ariaLabel={whatsApp.bookAriaLabel}
               size="small"

@@ -43,6 +43,10 @@ function courseData(ctx: SeedContext, course: SeedCourse, order: number) {
     badge: course.badge ?? { text: null, tone: null },
     cardTeaser: course.cardTeaser,
     cardImage: mediaId(ctx, course.cardImage),
+    homeAnnouncement: {
+      show: course.announcement !== undefined,
+      text: course.announcement ?? null,
+    },
     hero: {
       eyebrow: course.hero.eyebrow,
       lead: course.hero.lead,
@@ -60,6 +64,7 @@ function courseData(ctx: SeedContext, course: SeedCourse, order: number) {
       items: stepItems(ctx, course.benefits.items),
       sideImage: optionalMediaId(ctx, course.benefits.sideImage),
     },
+    moreInfo: { heading: null, paragraphs: [] },
     schedule: [],
     faqs: course.faqs.map((faq) => ({ ...faq })),
     order,

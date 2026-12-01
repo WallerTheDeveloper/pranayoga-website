@@ -31,7 +31,7 @@ interface SignupFormProps {
   planGroups: readonly SignupPlanGroup[]
   /** For the transfer note: "Deutsche Bank · IBAN DE11 …". Hidden when the IBAN is missing. */
   bank: { bankName: string | null; iban: string | null }
-  groupUrl: string | null
+  whatsAppUrl: string | null
   submit?: FormSubmitter<typeof EMPTY_SIGNUP>
 }
 
@@ -68,7 +68,12 @@ const PAYMENT_OPTIONS: readonly { value: PaymentMethod; label: string }[] = [
 ]
 
 /** Anmeldeformular: three fieldsets, validated on submit. UI only until launch (docs/PLAN.md). */
-export function SignupForm({ planGroups, bank, groupUrl, submit = stubSubmit }: SignupFormProps) {
+export function SignupForm({
+  planGroups,
+  bank,
+  whatsAppUrl,
+  submit = stubSubmit,
+}: SignupFormProps) {
   const planIds = useMemo(
     () => planGroups.flatMap((group) => group.plans.map((plan) => plan.id)),
     [planGroups],
@@ -82,9 +87,9 @@ export function SignupForm({ planGroups, bank, groupUrl, submit = stubSubmit }: 
   if (status === 'sent') {
     return (
       <FormSuccess heading={copy.success.heading} text={copy.success.text}>
-        {groupUrl ? (
+        {whatsAppUrl ? (
           <WhatsAppButton
-            href={groupUrl}
+            href={whatsAppUrl}
             label={sharedCopy.whatsApp.bookLabel}
             ariaLabel={sharedCopy.whatsApp.bookAriaLabel}
             size="small"
@@ -99,9 +104,9 @@ export function SignupForm({ planGroups, bank, groupUrl, submit = stubSubmit }: 
     return (
       <div className={`${styles.panel} ${styles.unavailable}`} role="note">
         <p className={styles.unavailableText}>{copy.subscription.noPlans}</p>
-        {groupUrl ? (
+        {whatsAppUrl ? (
           <WhatsAppButton
-            href={groupUrl}
+            href={whatsAppUrl}
             label={sharedCopy.whatsApp.bookLabel}
             ariaLabel={sharedCopy.whatsApp.bookAriaLabel}
             size="small"

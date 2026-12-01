@@ -78,9 +78,9 @@ export const teacherTrainingCopy = {
       text: 'Neun Wochenenden vor Ort im Yogastudio. Bitte beachten Sie: Kleine Änderungen sind eventuell noch möglich.',
       start: 'Start',
       end: 'Abschluss',
-      /** "3. Wochenende" */
-      weekend: (position: number): string => `${position}. Wochenende`,
-      listLabel: 'Ausbildungswochenenden',
+      /** Caption of the zoomable curriculum image. */
+      curriculumCaption: 'Ausbildungsplan',
+      /** Shown while no curriculum image is uploaded. */
       pending: 'Die genauen Termine geben wir bald bekannt.',
     },
     costs: {
@@ -101,6 +101,8 @@ export const teacherTrainingCopy = {
       eyebrow: 'Voraussetzungen',
       heading: 'Während der Ausbildung',
       certificationEyebrow: 'Zertifizierung',
+      /** Caption of the zoomable sample certificate (Seitentexte image). */
+      sampleCertificate: 'Musterzertifikat',
       teacher: 'Ihre Lehrerin: Liudmyla Schiemann, E-RYT 500 und YACEP (Yoga Alliance).',
     },
     signup: {
@@ -123,10 +125,7 @@ export const teacherTrainingCopy = {
       },
       start: {
         title: 'Starten',
-        text: (firstDay: string | null): string =>
-          firstDay
-            ? `Die Ausbildung beginnt am ersten Wochenende, am ${firstDay}.`
-            : 'Die Ausbildung beginnt am ersten Wochenende.',
+        text: 'Die Ausbildung beginnt am ersten Wochenende.',
       },
     },
     flyer: {

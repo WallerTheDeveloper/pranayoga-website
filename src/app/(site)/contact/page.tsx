@@ -19,7 +19,10 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-/** Kontakt: WhatsApp, phone, email, the (UI-only) form, and the map behind a consent click. */
+/**
+ * Kontakt: WhatsApp, phone, email, the (UI-only) form while it is switched on, and the map behind
+ * a consent click. Without the form the details take the full width.
+ */
 export default async function ContactPage() {
   const [copy, settings, technical, images] = await Promise.all([
     getPageCopy('contact'),
@@ -28,6 +31,7 @@ export default async function ContactPage() {
     getCopyImages(),
   ])
   const { contact } = settings
+  const showForm = technical.featureFlags.contactForm
   const address = [contact.street, contact.cityLine].filter(Boolean).join(', ')
 
   return (
@@ -40,9 +44,9 @@ export default async function ContactPage() {
         tight
       />
 
-      <Section flushTop innerClassName={styles.layout}>
-        <ContactDetails settings={settings} />
-        <ContactForm groupUrl={settings.whatsApp.groupUrl} />
+      <Section flushTop innerClassName={showForm ? styles.layout : undefined}>
+        <ContactDetails settings={settings} wide={!showForm} />
+        {showForm ? <ContactForm whatsAppUrl={settings.whatsApp.personalChatUrl} /> : null}
       </Section>
 
       {address ? (

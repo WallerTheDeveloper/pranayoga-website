@@ -17,6 +17,8 @@ export interface SeedCourse {
   badge?: { text: string; tone: 'light' | 'dark' }
   cardTeaser: string
   cardImage: string
+  /** "Neu im Studio" on the home page; the course is announced only when this is set. */
+  announcement?: string
   hero: {
     eyebrow: string
     lead: string
@@ -39,7 +41,7 @@ const SHARED_FAQS = [
   {
     question: 'Wann findet der Kurs statt?',
     answer:
-      'Die aktuellen Kurszeiten und freie Plätze finden Sie in unserer WhatsApp-Gruppe. Sie können uns auch anrufen oder eine E-Mail schreiben.',
+      'Aktuelle Termine und verfügbare Plätze finden Sie in unserem Online-Buchungssystem EasyWeek. Gerne können Sie uns auch per WhatsApp kontaktieren.',
   },
   {
     question: 'Was kostet eine Probestunde?',
@@ -346,6 +348,7 @@ export const seedCourses: SeedCourse[] = [
     cardTeaser:
       'Kraft, Flexibilität und Balance mit dem Yoga-Rad – für eine starke Körpermitte und bessere Haltung.',
     cardImage: 'wheel-yoga-group-standing-balance.jpg',
+    announcement: 'Kraft, Flexibilität und Balance mit dem Yoga-Rad – ideal für jedes Level.',
     hero: {
       eyebrow: 'Kurs · neu',
       lead: 'Kraft, Flexibilität und Balance mit dem Yoga-Rad – ideal für jedes Level, vom Anfänger bis zum Fortgeschrittenen.',
@@ -404,6 +407,8 @@ export const seedCourses: SeedCourse[] = [
     cardTeaser:
       'Dynamische Bewegung, Krafttraining und Balance-Übungen in einem ganzheitlichen Training.',
     cardImage: 'sport-balance-arm-balance-stone-wall.jpg',
+    announcement:
+      'Dynamische Bewegung, Krafttraining und Balance – für Anfänger und Fortgeschrittene.',
     hero: {
       eyebrow: 'Kurs · neu',
       lead: 'Für Anfänger und Fortgeschrittene: Dieser Kurs fordert Sie heraus und bringt Sie auf das nächste Level.',

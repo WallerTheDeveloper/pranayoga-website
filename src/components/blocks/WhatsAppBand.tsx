@@ -7,17 +7,17 @@ import type { ContactData } from '@/content/types'
 
 import styles from './WhatsAppBand.module.css'
 
-/** A different WhatsApp target than the group, e.g. Liudmyla's personal chat. */
-export interface WhatsAppCta {
-  href: string | null
+/** A page-specific button text, e.g. "Fragen per WhatsApp" on the teacher-training page. */
+export interface WhatsAppButtonLabel {
   label: string
   ariaLabel: string
 }
 
 interface WhatsAppBandProps {
-  groupUrl: string | null
-  /** Replaces the group button ("Termin über WhatsApp") with another chat. */
-  cta?: WhatsAppCta
+  /** Liudmyla's personal chat; the button is left out while it is missing. */
+  whatsAppUrl: string | null
+  /** Replaces "Schreib uns auf WhatsApp". */
+  buttonLabel?: WhatsAppButtonLabel
   contact: ContactData
   /** "Lieber persönlich?" before the chips and "E-Mail schreiben" (hero, menu); else the address. */
   personalPrompt?: boolean
@@ -28,8 +28,8 @@ interface WhatsAppBandProps {
 
 /** The booking block: WhatsApp first, phone and email as the quieter alternatives. */
 export function WhatsAppBand({
-  groupUrl,
-  cta,
+  whatsAppUrl,
+  buttonLabel,
   contact,
   personalPrompt = true,
   hint,
@@ -37,14 +37,10 @@ export function WhatsAppBand({
 }: WhatsAppBandProps) {
   const copy = sharedCopy.whatsApp
   const hasChips = Boolean(contact.phoneHref || contact.emailHref)
-  const button = cta ?? {
-    href: groupUrl,
-    label: copy.bookLabel,
-    ariaLabel: copy.bookAriaLabel,
-  }
+  const button = buttonLabel ?? { label: copy.bookLabel, ariaLabel: copy.bookAriaLabel }
   return (
     <div className={[styles.root, className ?? ''].filter(Boolean).join(' ')}>
-      <AdminValue value={button.href}>
+      <AdminValue value={whatsAppUrl}>
         {(href) => (
           <>
             <div className={styles.buttonRow}>

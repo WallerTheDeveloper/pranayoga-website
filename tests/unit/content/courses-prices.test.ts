@@ -38,6 +38,19 @@ describe('toCourseSummary', () => {
     expect(toCourseSummary(courseDoc({ slug: '../admin' }))).toBeNull()
     expect(toCourseSummary(courseDoc({ icon: 'unknown' as Course['icon'] }))).toBeNull()
   })
+
+  it('announces a course on the home page only when the admin switched it on', () => {
+    const announce = (homeAnnouncement: Course['homeAnnouncement']) =>
+      toCourseSummary(courseDoc({ homeAnnouncement }))?.announcement
+    expect(announce(undefined)).toBeNull()
+    expect(announce({ show: false, text: 'Neu im Studio.' })).toBeNull()
+    expect(announce({ show: true, text: 'Neu im Studio.' })).toBe('Neu im Studio.')
+    // Without its own text the card teaser stands in; a placeholder counts as empty.
+    expect(announce({ show: true, text: ' ' })).toBe('Gleichgewicht zwischen Körper und Geist.')
+    expect(announce({ show: true, text: '[Text folgt]' })).toBe(
+      'Gleichgewicht zwischen Körper und Geist.',
+    )
+  })
 })
 
 describe('toSchedule', () => {
@@ -118,6 +131,23 @@ describe('toSeo and toCourseDetail', () => {
     })
     expect(detail?.steps.items).toHaveLength(1)
     expect(detail?.faqs).toEqual([{ question: 'Preis?', answer: '15 €' }])
+    expect(detail?.moreInfo).toEqual({ heading: null, paragraphs: [] })
+  })
+
+  it('keeps the filled "Weitere Infos" paragraphs', () => {
+    const detail = toCourseDetail(
+      courseDoc({
+        moreInfo: {
+          heading: 'Was dich erwartet',
+          paragraphs: [{ text: 'Klang und Stille.' }, { text: ' ' }, { text: '[offen]' }],
+        },
+      }),
+      { trialPriceLabel: null, priceLines: new Map() },
+    )
+    expect(detail?.moreInfo).toEqual({
+      heading: 'Was dich erwartet',
+      paragraphs: ['Klang und Stille.'],
+    })
   })
 
   it('returns null when the summary is invalid', () => {

@@ -7,17 +7,25 @@ import { Heading } from '@/components/ui/Heading'
 import type { PageCopy } from '@/content/copy'
 import { pricingCopy } from '@/content/copy/pricing'
 import type { BusinessSettingsView, DownloadView } from '@/content/types'
-import { routes } from '@/lib/routes'
 
 import { IbanCopyButton } from './IbanCopyButton'
 import styles from './SignupWays.module.css'
 
 interface SignupWaysProps {
   copy: PageCopy<'pricing'>['signupWays']
+  /** EasyWeek; the online card is left out while it is missing. */
+  bookingUrl: string | null
   /** The membership contract PDF; its card is left out until one is uploaded. */
   contract: DownloadView | null
   bank: BusinessSettingsView['bank']
   headingId: string
+}
+
+type SignupWayLinks = Pick<SignupWaysProps, 'bookingUrl' | 'contract' | 'bank'>
+
+/** How many ways to sign up can be shown; the page leaves the section out at zero. */
+export function signupWayCount({ bookingUrl, contract, bank }: SignupWayLinks): number {
+  return [bookingUrl, contract, bank.iban].filter(Boolean).length
 }
 
 interface WayProps {
@@ -44,10 +52,15 @@ interface BankRow {
   value: string | null
 }
 
-/** "So melden Sie sich an": online, by contract, by bank transfer. Missing ways are left out. */
-export function SignupWays({ copy, contract, bank, headingId }: SignupWaysProps) {
+/**
+ * "So melden Sie sich an": online at EasyWeek, by contract, by bank transfer. Missing ways are left
+ * out; with none at all the section is too.
+ */
+export function SignupWays({ copy, bookingUrl, contract, bank, headingId }: SignupWaysProps) {
   const bankCopy = pricingCopy.bank
-  const count = 1 + (contract ? 1 : 0) + (bank.iban ? 1 : 0)
+  const count = signupWayCount({ bookingUrl, contract, bank })
+  if (count === 0) return null
+  const intro = copy.intro(count)
   const rows: BankRow[] = [
     { term: bankCopy.bankName, value: bank.bankName },
     { term: bankCopy.accountHolder, value: bank.accountHolder },
@@ -59,17 +72,19 @@ export function SignupWays({ copy, contract, bank, headingId }: SignupWaysProps)
         <Heading as="h2" size="section" id={headingId}>
           {copy.heading}
         </Heading>
-        <p className={styles.lead}>{copy.intro(count)}</p>
+        {intro ? <p className={styles.lead}>{intro}</p> : null}
       </div>
       <ul className={styles.ways}>
-        <Way icon={<FormIcon size={26} />} title={copy.online.title}>
-          <p className={styles.text}>{copy.online.text}</p>
-          <div className={styles.action}>
-            <Button href={routes.signup()} withArrow>
-              {copy.online.button}
-            </Button>
-          </div>
-        </Way>
+        {bookingUrl ? (
+          <Way icon={<FormIcon size={26} />} title={copy.online.title}>
+            <p className={styles.text}>{copy.online.text}</p>
+            <div className={styles.action}>
+              <Button href={bookingUrl} external withArrow ariaLabel={copy.online.buttonAriaLabel}>
+                {copy.online.button}
+              </Button>
+            </div>
+          </Way>
+        ) : null}
         {contract ? (
           <Way icon={<DownloadIcon size={26} />} title={copy.contract.title}>
             <p className={styles.text}>{copy.contract.text}</p>

@@ -56,7 +56,8 @@ test('a new course takes its slug from the title and the slug never blocks publi
   await page.locator('#field-title').fill(`${TITLE_PREFIX} Abend`)
 
   const slug = page.locator('#field-slug')
-  await expect(slug).toBeDisabled()
+  // Admins may type their own slug until the first publish.
+  await expect(slug).toBeEditable()
   await expect(slug).toHaveValue('e2e-kurs-abend', { timeout: 15_000 })
 
   // Other required fields are still empty, so publishing fails, but not because of the slug.
@@ -77,7 +78,7 @@ test('a duplicated course publishes under the URL made from its new title', asyn
 
   await page.locator('.doc-controls .popup-button').click()
   await page.locator('#action-duplicate').click()
-  await expect(page.locator('#field-slug')).toHaveValue('rad-yoga-copy', { timeout: 15_000 })
+  await expect(page.locator('#field-slug')).toHaveValue('rad-yoga-2', { timeout: 15_000 })
 
   await page.locator('#field-title').fill(`${TITLE_PREFIX} Rad am Morgen`)
   await expect(page.locator('#field-slug')).toHaveValue('e2e-kurs-rad-am-morgen', {
@@ -93,6 +94,34 @@ test('a duplicated course publishes under the URL made from its new title', asyn
 
   await expect
     .poll(async () => (await request.get('/kurse/e2e-kurs-rad-am-morgen/')).status(), {
+      timeout: 15_000,
+    })
+    .toBe(200)
+})
+
+test('an admin can type the slug of an unpublished copy by hand', async ({ page, request }) => {
+  await logIn(page)
+  await page.goto('/admin/collections/courses/')
+  await page.locator('table a', { hasText: /^Hatha Yoga$/ }).click()
+  await expect(page.locator('#field-slug')).toHaveValue('hatha-yoga')
+
+  await page.locator('.doc-controls .popup-button').click()
+  await page.locator('#action-duplicate').click()
+  const slug = page.locator('#field-slug')
+  await expect(slug).toHaveValue('hatha-yoga-2', { timeout: 15_000 })
+  await expect(slug).toBeEditable()
+
+  await page.locator('#field-title').fill(`${TITLE_PREFIX} Hatha Eigen`)
+  await expect(slug).toHaveValue('e2e-kurs-hatha-eigen', { timeout: 15_000 })
+  await slug.fill('e2e-kurs-eigene-adresse')
+  const published = page.waitForResponse(isPublishResponse)
+  await page.locator('#action-save').click()
+  expect((await published).ok()).toBe(true)
+  await expect(page.locator('.toast-error')).toHaveCount(0)
+  await expect(slug).toHaveValue('e2e-kurs-eigene-adresse')
+
+  await expect
+    .poll(async () => (await request.get('/kurse/e2e-kurs-eigene-adresse/')).status(), {
       timeout: 15_000,
     })
     .toBe(200)

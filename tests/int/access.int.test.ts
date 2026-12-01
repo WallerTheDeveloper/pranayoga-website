@@ -180,21 +180,28 @@ describe('logged-in admins', () => {
 })
 
 describe('locked fields and guards', () => {
-  it('keeps the course slug after creation', async () => {
+  it('refuses a new slug for a published course', async () => {
     const course = await payload.find({
       collection: 'courses',
       where: { slug: { equals: 'access-live' } },
       overrideAccess: true,
     })
-    const updated = await payload.update({
-      collection: 'courses',
-      id: course.docs[0]!.id,
-      data: { slug: 'renamed' },
-      overrideAccess: false,
-      user: admin,
-      context: { disableRevalidate: true },
+    const id = course.docs[0]!.id
+    await expect(
+      payload.update({
+        collection: 'courses',
+        id,
+        data: { slug: 'renamed' },
+        overrideAccess: false,
+        user: admin,
+        context: { disableRevalidate: true },
+      }),
+    ).rejects.toMatchObject({
+      status: 400,
+      data: { errors: [expect.objectContaining({ path: 'slug' })] },
     })
-    expect(updated.slug).toBe('access-live')
+    const unchanged = await payload.findByID({ collection: 'courses', id, overrideAccess: true })
+    expect(unchanged.slug).toBe('access-live')
   })
 
   it('generates the slug from the German title', async () => {
@@ -298,6 +305,107 @@ describe('locked fields and guards', () => {
       ...asAdmin,
     })
     expect(renamed.slug).toBe('abendkurs-am-mittwoch')
+  })
+
+  it('publishes a copy that keeps its title under a free slug (the clash it once had)', async () => {
+    const asAdmin = { overrideAccess: false, user: admin, context: { disableRevalidate: true } }
+    const original = await payload.create({
+      collection: 'courses',
+      data: { ...courseData('slug-twice', heroImage), title: 'Slug Twice', _status: 'published' },
+      ...asAdmin,
+    })
+    const first = await payload.duplicate({
+      collection: 'courses',
+      id: original.id,
+      draft: true,
+      ...asAdmin,
+    })
+    const second = await payload.duplicate({
+      collection: 'courses',
+      id: original.id,
+      draft: true,
+      ...asAdmin,
+    })
+    expect([first.slug, second.slug]).toEqual(['slug-twice-2', 'slug-twice-3'])
+
+    // An autosave with the copied title keeps the free slug instead of taking the original's.
+    const saved = await payload.update({
+      collection: 'courses',
+      id: first.id,
+      data: { tagline: 'Kopie' },
+      draft: true,
+      autosave: true,
+      ...asAdmin,
+    })
+    expect(saved.slug).toBe('slug-twice-2')
+    const published = await payload.update({
+      collection: 'courses',
+      id: first.id,
+      data: { _status: 'published' },
+      ...asAdmin,
+    })
+    expect(published.slug).toBe('slug-twice-2')
+  })
+
+  it('keeps a slug typed by hand before the first publish, also when the title changes', async () => {
+    const asAdmin = { overrideAccess: false, user: admin, context: { disableRevalidate: true } }
+    const draft = await payload.create({
+      collection: 'courses',
+      data: { ...courseData('slug-by-hand', heroImage), title: 'Slug By Hand' },
+      draft: true,
+      ...asAdmin,
+    })
+    expect(draft.slug).toBe('slug-by-hand')
+
+    const typed = await payload.update({
+      collection: 'courses',
+      id: draft.id,
+      data: { slug: 'Eigene Adresse' },
+      draft: true,
+      autosave: true,
+      ...asAdmin,
+    })
+    expect(typed.slug).toBe('eigene-adresse')
+
+    // The admin sends the whole form, slug included, with each autosave.
+    const retitled = await payload.update({
+      collection: 'courses',
+      id: draft.id,
+      data: { title: 'Ganz neuer Titel', slug: 'eigene-adresse' },
+      draft: true,
+      autosave: true,
+      ...asAdmin,
+    })
+    expect(retitled.slug).toBe('eigene-adresse')
+    const published = await payload.update({
+      collection: 'courses',
+      id: draft.id,
+      data: { _status: 'published' },
+      ...asAdmin,
+    })
+    expect(published.slug).toBe('eigene-adresse')
+  })
+
+  it('refuses a typed slug another course already uses', async () => {
+    const asAdmin = { overrideAccess: false, user: admin, context: { disableRevalidate: true } }
+    const draft = await payload.create({
+      collection: 'courses',
+      data: { ...courseData('slug-taken-try', heroImage) },
+      draft: true,
+      ...asAdmin,
+    })
+    await expect(
+      payload.update({
+        collection: 'courses',
+        id: draft.id,
+        data: { slug: 'access-live' },
+        draft: true,
+        ...asAdmin,
+      }),
+    ).rejects.toMatchObject({
+      status: 400,
+      data: { errors: [expect.objectContaining({ path: 'slug' })] },
+    })
   })
 
   it('lets a maintenance script rename a published slug on purpose', async () => {

@@ -8,11 +8,11 @@ import styles from './CourseTimesNote.module.css'
 interface CourseTimesNoteProps {
   heading: string
   text: string
-  groupUrl: string | null
+  whatsAppUrl: string | null
 }
 
-/** Under the course grid: times and free places are in the WhatsApp group. */
-export function CourseTimesNote({ heading, text, groupUrl }: CourseTimesNoteProps) {
+/** Under the course grid: where to find times and free places, and the WhatsApp button. */
+export function CourseTimesNote({ heading, text, whatsAppUrl }: CourseTimesNoteProps) {
   return (
     <div className={styles.root}>
       <div className={styles.copy}>
@@ -22,7 +22,7 @@ export function CourseTimesNote({ heading, text, groupUrl }: CourseTimesNoteProp
           <p className={styles.body}>{text}</p>
         </div>
       </div>
-      <AdminValue value={groupUrl}>
+      <AdminValue value={whatsAppUrl}>
         {(href) => (
           <WhatsAppButton
             href={href}

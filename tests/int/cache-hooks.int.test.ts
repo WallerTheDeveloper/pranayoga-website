@@ -206,7 +206,7 @@ describe('globals', () => {
       slug: 'business-settings',
       data: {
         contact,
-        whatsApp: { groupUrl: 'https://chat.whatsapp.com/a' },
+        whatsApp: { personalChatUrl: 'https://wa.me/491700000001' },
         _status: 'published',
       },
       user: admin,
@@ -216,7 +216,7 @@ describe('globals', () => {
     vi.mocked(revalidateTag).mockClear()
     await payload.updateGlobal({
       slug: 'business-settings',
-      data: { whatsApp: { groupUrl: 'https://chat.whatsapp.com/b' } },
+      data: { whatsApp: { personalChatUrl: 'https://wa.me/491700000002' } },
       draft: true,
       user: admin,
     })
@@ -228,14 +228,14 @@ describe('globals', () => {
       slug: 'business-settings',
       data: {
         contact,
-        whatsApp: { groupUrl: 'https://chat.whatsapp.com/c' },
+        whatsApp: { personalChatUrl: 'https://wa.me/491700000003' },
         _status: 'published',
       },
       user: admin,
     })
     await payload.updateGlobal({
       slug: 'business-settings',
-      data: { whatsApp: { groupUrl: 'https://chat.whatsapp.com/d' } },
+      data: { whatsApp: { personalChatUrl: 'https://wa.me/491700000004' } },
       draft: true,
       user: admin,
     })

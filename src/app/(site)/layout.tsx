@@ -75,10 +75,14 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
           <main id={MAIN_CONTENT_ID} tabIndex={-1}>
             <PageTransition>{children}</PageTransition>
           </main>
-          <SiteFooter settings={settings} courses={courses} year={year} />
+          <SiteFooter
+            settings={settings}
+            courses={courses}
+            year={year}
+            showSignupLink={technical.featureFlags.signupForm}
+          />
           <MobileActionBar
-            groupUrl={settings.whatsApp.groupUrl}
-            personalChatUrl={settings.whatsApp.personalChatUrl}
+            whatsAppUrl={settings.whatsApp.personalChatUrl}
             contact={settings.contact}
           />
         </div>

@@ -52,7 +52,7 @@ export function MobileNav({ settings, courses }: MobileNavProps) {
           <span>{nav.teacherTraining}</span>
         </NavLink>
       </nav>
-      <WhatsAppBand groupUrl={settings.whatsApp.groupUrl} contact={settings.contact} />
+      <WhatsAppBand whatsAppUrl={settings.whatsApp.personalChatUrl} contact={settings.contact} />
       {social.instagramUrl || social.facebookUrl ? (
         <div className={styles.socials}>
           {social.instagramUrl ? (

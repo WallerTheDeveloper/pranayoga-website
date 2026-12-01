@@ -139,6 +139,38 @@ export const Courses: CollectionConfig = {
               label: label('Kartenfoto', 'Card photo'),
               tier: 'card',
             }),
+            {
+              name: 'homeAnnouncement',
+              type: 'group',
+              label: label('Ankündigung auf der Startseite', 'Home page announcement'),
+              admin: {
+                description: label(
+                  'Erscheint unter „Neu im Studio“ mit Kartenfoto und Etikett, sobald der Kurs veröffentlicht ist.',
+                  'Shown under "Neu im Studio" with the card photo and badge once the course is published.',
+                ),
+              },
+              fields: [
+                {
+                  name: 'show',
+                  type: 'checkbox',
+                  label: label('Auf der Startseite ankündigen', 'Announce on the home page'),
+                  defaultValue: false,
+                },
+                {
+                  name: 'text',
+                  type: 'textarea',
+                  label: label('Text der Ankündigung', 'Announcement text'),
+                  maxLength: 140,
+                  admin: {
+                    condition: (_, siblingData) => siblingData?.show === true,
+                    description: label(
+                      'Leer = der Kartentext wird verwendet.',
+                      'Empty = the card teaser is used.',
+                    ),
+                  },
+                },
+              ],
+            },
           ],
         },
         {
@@ -157,7 +189,7 @@ export const Courses: CollectionConfig = {
               type: 'textarea',
               label: label('Einleitung', 'Lead'),
               required: true,
-              maxLength: 220,
+              maxLength: 320,
             },
             {
               name: 'audienceLabel',
@@ -291,6 +323,40 @@ export const Courses: CollectionConfig = {
           ],
         },
         {
+          name: 'moreInfo',
+          label: label('Weitere Infos', 'More info'),
+          description: label(
+            'Optionaler Abschnitt nach „Wirkung“. Ohne Absätze wird er nicht angezeigt.',
+            'Optional section after the benefits. Hidden without paragraphs.',
+          ),
+          fields: [
+            {
+              name: 'heading',
+              type: 'text',
+              label: label('Überschrift', 'Heading'),
+              maxLength: 60,
+              admin: {
+                description: label('Leer = „Weitere Infos“.', 'Empty = "Weitere Infos".'),
+              },
+            },
+            {
+              name: 'paragraphs',
+              type: 'array',
+              label: label('Absätze', 'Paragraphs'),
+              maxRows: 8,
+              fields: [
+                {
+                  name: 'text',
+                  type: 'textarea',
+                  label: label('Text', 'Text'),
+                  required: true,
+                  maxLength: 400,
+                },
+              ],
+            },
+          ],
+        },
+        {
           label: label('Kurszeiten & Fragen', 'Schedule & FAQ'),
           fields: [
             {
@@ -299,8 +365,8 @@ export const Courses: CollectionConfig = {
               label: label('Kurszeiten (optional)', 'Schedule (optional)'),
               admin: {
                 description: label(
-                  'Leer = der Block wird nicht angezeigt; dann bleibt nur der Hinweis auf die WhatsApp-Gruppe.',
-                  'Empty = the block is hidden; only the WhatsApp line remains.',
+                  'Leer = der Block wird nicht angezeigt; dann bleibt nur der Hinweis auf EasyWeek und WhatsApp.',
+                  'Empty = the block is hidden; only the EasyWeek and WhatsApp line remains.',
                 ),
               },
               fields: [

@@ -1,0 +1,38 @@
+/* "Weitere Infos": the "Für wen" split without a photo (design `.split`, 5fr / 7fr). */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 72px;
+  align-items: start;
+}
+
+.titles,
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.first,
+.paragraph {
+  margin: 0;
+  max-width: 640px;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+.first {
+  color: var(--color-ink);
+}
+
+.paragraph {
+  color: var(--color-ink-muted);
+}
+
+@container page (max-width: 960px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px;
+  }
+}

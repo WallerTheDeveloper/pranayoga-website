@@ -14,6 +14,14 @@ export type Certificate = CertificateView
 
 interface CertificateGalleryProps {
   certificates: readonly Certificate[]
+  /**
+   * `fixed`: 4:3 thumbnails in a grid (Über uns). `natural`: each thumbnail keeps its image's own
+   * shape, for a single tall image such as the training plan.
+   */
+  shape?: 'fixed' | 'natural'
+  /** The lightbox's accessible name; defaults to "Zertifikat in voller Größe". */
+  dialogLabel?: string
+  className?: string
 }
 
 // Imported here rather than passed in: the counter is a function, which cannot cross from a
@@ -33,7 +41,12 @@ export function stepIndex(current: number, step: number, total: number): number 
  * is a native modal <dialog>: focus stays inside, the page behind is inert and Escape closes it.
  * Arrow keys step through the certificates; focus returns to the thumbnail that opened it.
  */
-export function CertificateGallery({ certificates }: CertificateGalleryProps) {
+export function CertificateGallery({
+  certificates,
+  shape = 'fixed',
+  dialogLabel = copy.label,
+  className,
+}: CertificateGalleryProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const openerRefs = useRef<(HTMLButtonElement | null)[]>([])
   const [index, setIndex] = useState<number | null>(null)
@@ -81,7 +94,7 @@ export function CertificateGallery({ certificates }: CertificateGalleryProps) {
 
   return (
     <>
-      <ul className={styles.grid}>
+      <ul className={[styles.grid, className ?? ''].filter(Boolean).join(' ')}>
         {certificates.map((certificate, position) => (
           <li key={certificate.image.src}>
             <figure className={styles.figure}>
@@ -100,7 +113,11 @@ export function CertificateGallery({ certificates }: CertificateGalleryProps) {
                   image={certificate.image}
                   alt=""
                   sizes="(max-width: 700px) 100vw, 400px"
-                  aspectRatio="4 / 3"
+                  aspectRatio={
+                    shape === 'natural'
+                      ? `${certificate.image.width} / ${certificate.image.height}`
+                      : '4 / 3'
+                  }
                   className={styles.thumb}
                 />
                 <span className={styles.zoomHint} aria-hidden="true">
@@ -116,7 +133,7 @@ export function CertificateGallery({ certificates }: CertificateGalleryProps) {
       <dialog
         ref={dialogRef}
         className={styles.lightbox}
-        aria-label={copy.label}
+        aria-label={dialogLabel}
         onKeyDown={handleKeyDown}
         onClick={handleClick}
         onClose={handleClose}
@@ -124,10 +141,17 @@ export function CertificateGallery({ certificates }: CertificateGalleryProps) {
         {current && index !== null ? (
           <>
             <div className={styles.top}>
-              <p className={styles.counter} aria-live="polite">
-                {copy.counter(index + 1, total)}
-              </p>
-              <button className={styles.control} type="button" onClick={close} autoFocus>
+              {total > 1 ? (
+                <p className={styles.counter} aria-live="polite">
+                  {copy.counter(index + 1, total)}
+                </p>
+              ) : null}
+              <button
+                className={`${styles.control} ${styles.close}`}
+                type="button"
+                onClick={close}
+                autoFocus
+              >
                 <CloseIcon size={20} />
                 <span>{copy.close}</span>
               </button>

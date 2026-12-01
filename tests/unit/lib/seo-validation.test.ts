@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { DOWNLOAD_USAGES, isDownloadUsage } from '@/lib/downloads'
 import { DEFAULT_DOWNLOADS_DIR, EnvValidationError, getDownloadsDir } from '@/lib/env'
-import { formatDate, formatDateRange } from '@/lib/format'
+import { formatDate } from '@/lib/format'
 import { PRIVATE_PATHS, STATIC_PATHS, buildRobots, buildSitemap } from '@/lib/seo'
 import { safeHref } from '@/lib/validation/href'
 import { redirectLoops, sameSiteRedirectPath } from '@/lib/validation/url'
@@ -20,6 +20,15 @@ describe('sitemap and robots', () => {
     ])
     expect(STATIC_PATHS).toContain('/impressum/')
     expect(STATIC_PATHS).not.toContain('/courses/')
+  })
+
+  it('leaves out fixed pages that are switched off', () => {
+    const urls = buildSitemap(SITE, ['/kurse/hatha-yoga/'], false, ['/anmeldeformular/']).map(
+      (entry) => entry.url,
+    )
+    expect(urls).not.toContain(`${SITE}/anmeldeformular/`)
+    expect(urls).toContain(`${SITE}/mitgliedschaft-preise/`)
+    expect(urls).toHaveLength(STATIC_PATHS.length)
   })
 
   it('blocks everything and lists nothing while noindex is on', () => {
@@ -110,25 +119,6 @@ describe('date formatting', () => {
     expect(formatDate('2027-03-13T23:00:00.000Z')).toBe('14. März 2027')
     expect(formatDate(null)).toBeNull()
     expect(formatDate('kein Datum')).toBeNull()
-  })
-
-  it('formatDateRange keeps a span as short as German allows', () => {
-    expect(formatDateRange('2027-03-14T10:00:00Z', '2027-03-15T10:00:00Z')).toBe(
-      '14.–15. März 2027',
-    )
-    expect(formatDateRange('2027-05-31T10:00:00Z', '2027-06-01T10:00:00Z')).toBe(
-      '31. Mai – 1. Juni 2027',
-    )
-    expect(formatDateRange('2027-12-31T10:00:00Z', '2028-01-01T10:00:00Z')).toBe(
-      '31. Dezember 2027 – 1. Januar 2028',
-    )
-  })
-
-  it('formatDateRange collapses a missing, earlier or same-day end to the first day', () => {
-    expect(formatDateRange('2027-03-14T10:00:00Z', null)).toBe('14. März 2027')
-    expect(formatDateRange('2027-03-14T10:00:00Z', '2027-03-13T10:00:00Z')).toBe('14. März 2027')
-    expect(formatDateRange('2027-03-14T08:00:00Z', '2027-03-14T18:00:00Z')).toBe('14. März 2027')
-    expect(formatDateRange(null, '2027-03-14T10:00:00Z')).toBeNull()
   })
 })
 

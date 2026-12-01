@@ -4,6 +4,8 @@ import { PageHero } from '@/components/blocks/PageHero'
 import { WhatsAppBand } from '@/components/blocks/WhatsAppBand'
 import {
   BilingualBlock,
+  hasProfessionalContent,
+  ProfessionalBlock,
   TopicList,
   TrainingCosts,
   TrainingDates,
@@ -15,13 +17,7 @@ import {
 import styles from '@/components/teacherTraining/TrainingSections.module.css'
 import { Eyebrow } from '@/components/ui/Eyebrow'
 import { Section } from '@/components/ui/Section'
-import {
-  getBusinessSettings,
-  getCopyImages,
-  getDownloads,
-  getPageCopy,
-  getTeacherTrainingPage,
-} from '@/content'
+import { getBusinessSettings, getCopyImages, getPageCopy, getTeacherTrainingPage } from '@/content'
 import { routes } from '@/lib/routes'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -34,29 +30,24 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Yogaausbildungen: the 200-hour teacher training. Questions go to Liudmyla's personal chat, not
- * the class group (the phone action bar switches the same way on this page).
+ * Yogaausbildungen: the 200-hour teacher training. Its WhatsApp button reads "Fragen per WhatsApp";
+ * like every WhatsApp button it opens Liudmyla's personal chat.
  */
 export default async function TeacherTrainingPage() {
-  const [{ page: copy }, settings, training, downloads, images] = await Promise.all([
+  const [{ page: copy }, settings, training, images] = await Promise.all([
     getPageCopy('teacherTraining'),
     getBusinessSettings(),
     getTeacherTrainingPage(),
-    getDownloads(),
     getCopyImages(),
   ])
-  const personalChat = {
-    href: settings.whatsApp.personalChatUrl,
-    label: copy.whatsApp.label,
-    ariaLabel: copy.whatsApp.ariaLabel,
-  }
+  const hasProfessional = hasProfessionalContent(copy.professional)
   const kicker = training.startMonthLabel
     ? `${copy.hero.label} · ${copy.hero.startPrefix} ${training.startMonthLabel}`
     : copy.hero.label
   const booking = (
     <WhatsAppBand
-      groupUrl={null}
-      cta={personalChat}
+      whatsAppUrl={settings.whatsApp.personalChatUrl}
+      buttonLabel={copy.whatsApp}
       contact={settings.contact}
       hint={copy.whatsApp.hint}
     />
@@ -81,6 +72,12 @@ export default async function TeacherTrainingPage() {
         <TrainingFacts training={training} />
       </Section>
 
+      {hasProfessional ? (
+        <Section flushTop labelledBy="professional-heading">
+          <ProfessionalBlock professional={copy.professional} headingId="professional-heading" />
+        </Section>
+      ) : null}
+
       <Section tone="sand" paper labelledBy="bilingual-heading">
         <BilingualBlock bilingual={copy.bilingual} headingId="bilingual-heading" />
         <TopicList training={training} headingId="topics-heading" />
@@ -92,7 +89,11 @@ export default async function TeacherTrainingPage() {
 
       <Section labelledBy="costs-heading" innerClassName={styles.twoColumns}>
         <TrainingCosts training={training} headingId="costs-heading" />
-        <TrainingRequirements training={training} headingId="requirements-heading" />
+        <TrainingRequirements
+          training={training}
+          sampleCertificate={copy.certificateImage}
+          headingId="requirements-heading"
+        />
       </Section>
 
       <Section tone="sand" paper labelledBy="training-signup-heading">
@@ -101,10 +102,7 @@ export default async function TeacherTrainingPage() {
             <TrainingSignupSteps training={training} headingId="training-signup-heading" />
             <div className={styles.booking}>{booking}</div>
           </div>
-          <TrainingFlyer
-            training={training}
-            pdfHref={downloads['teacher-training-flyer']?.href ?? null}
-          />
+          <TrainingFlyer training={training} />
         </div>
       </Section>
     </>

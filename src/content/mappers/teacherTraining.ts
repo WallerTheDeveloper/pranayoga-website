@@ -1,4 +1,4 @@
-import { formatDate, formatDateRange, formatMonthYear, formatPrice } from '@/lib/format'
+import { formatMonthYear, formatPrice } from '@/lib/format'
 import type { TeacherTraining } from '@/payload-types'
 
 import type {
@@ -41,14 +41,6 @@ export function toTeacherTraining(doc: TeacherTraining): TeacherTrainingView | n
   }
 }
 
-type WeekendRows = TeacherTraining['weekends']
-
-function toWeekends(rows: WeekendRows): string[] {
-  return asArray(rows)
-    .map((row) => formatDateRange(row.from, row.to))
-    .filter(isPresent)
-}
-
 function toTopics(rows: TeacherTraining['topics']): TeacherTrainingTopic[] {
   return asArray(rows)
     .map((row) => {
@@ -67,7 +59,6 @@ function price(value: number | null | undefined): number | null {
  * own, and the page leaves out each line that has nothing to show.
  */
 export function toTeacherTrainingPage(doc: TeacherTraining): TeacherTrainingPageView {
-  const firstWeekend = asArray(doc.weekends)[0]
   const flyerImage = doc.flyer?.image
   return {
     startMonthLabel: formatMonthYear(doc.startMonth),
@@ -77,8 +68,7 @@ export function toTeacherTrainingPage(doc: TeacherTraining): TeacherTrainingPage
     depositDeadline: cleanText(doc.depositDeadline),
     balanceDeadline: cleanText(doc.balanceDeadline),
     membershipDiscount: cleanText(doc.membershipDiscount),
-    weekends: toWeekends(doc.weekends),
-    firstDayLabel: formatDate(firstWeekend?.from),
+    curriculumImage: toImage(doc.curriculumImage, 'feature'),
     topics: toTopics(doc.topics),
     requirements: asArray(doc.requirements)
       .map((row) => cleanText(row.text))

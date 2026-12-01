@@ -67,16 +67,16 @@ describe('links and buttons', () => {
     render(
       <WhatsAppButton
         href="https://chat.whatsapp.com/abc"
-        label="Termin über WhatsApp"
-        ariaLabel="Termin über WhatsApp (öffnet WhatsApp)"
+        label="Schreib uns auf WhatsApp"
+        ariaLabel="Schreib uns auf WhatsApp (öffnet WhatsApp)"
         size="bar"
         withArrow
       />,
     )
-    const link = screen.getByRole('link', { name: 'Termin über WhatsApp (öffnet WhatsApp)' })
+    const link = screen.getByRole('link', { name: 'Schreib uns auf WhatsApp (öffnet WhatsApp)' })
     expect(link).toHaveAttribute('target', '_blank')
     expect(link).toHaveAttribute('rel', 'noopener noreferrer')
-    expect(link).toHaveTextContent('Termin über WhatsApp')
+    expect(link).toHaveTextContent('Schreib uns auf WhatsApp')
   })
 
   it('Button renders a link with href and a button without', async () => {

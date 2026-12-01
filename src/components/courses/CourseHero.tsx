@@ -13,7 +13,7 @@ import styles from './CourseHero.module.css'
 interface CourseHeroProps {
   copy: PageCopy<'course'>['hero']
   course: CourseDetail
-  groupUrl: string | null
+  whatsAppUrl: string | null
   contact: ContactData
 }
 
@@ -23,7 +23,7 @@ export function priceLineText(line: CoursePriceLine): string {
 }
 
 /** Course page hero: icon and eyebrow, title, lead, audience tag, booking block, price line. */
-export function CourseHero({ copy, course, groupUrl, contact }: CourseHeroProps) {
+export function CourseHero({ copy, course, whatsAppUrl, contact }: CourseHeroProps) {
   return (
     <PageHero
       crumbs={[{ label: sharedCopy.nav.courses, href: routes.courses() }, { label: course.title }]}
@@ -45,7 +45,7 @@ export function CourseHero({ copy, course, groupUrl, contact }: CourseHeroProps)
           </div>
         </dl>
       ) : null}
-      <WhatsAppBand groupUrl={groupUrl} contact={contact} hint={copy.hint} />
+      <WhatsAppBand whatsAppUrl={whatsAppUrl} contact={contact} hint={copy.hint} />
       {course.priceLine ? (
         <p className={styles.price}>
           <span>{priceLineText(course.priceLine)}</span>

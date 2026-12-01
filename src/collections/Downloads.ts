@@ -14,11 +14,16 @@ const downloadTags = () => [CACHE_TAGS.downloads]
 /** Where each usage appears; also the admin's option labels. */
 const USAGE_LABELS = {
   'membership-contract': label('Vertrag (Mitgliedschaft & Preise)', 'Contract (pricing page)'),
-  'teacher-training-flyer': label('Flyer (Yogaausbildung)', 'Flyer (teacher training)'),
+  // No page shows it since Phase 7 ("Flyer öffnen" opens the flyer image). The value stays so
+  // the stored row can still be read until the round-1 content script deletes it.
+  'teacher-training-flyer': label(
+    'Flyer (Yogaausbildung, nicht mehr verwendet)',
+    'Flyer (teacher training, no longer used)',
+  ),
 } as const satisfies Record<(typeof DOWNLOAD_USAGES)[number], ReturnType<typeof label>>
 
 /**
- * PDFs visitors can download: the membership contract and the teacher-training flyer. Each usage
+ * PDFs visitors can download: the membership contract on the pricing page. Each usage
  * belongs to one file at most; without one, the page hides its download button. Like images,
  * files have no drafts: a new upload is live at once.
  */

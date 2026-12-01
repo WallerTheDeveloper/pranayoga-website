@@ -20,7 +20,7 @@ export default async function NotFound() {
       lead={notFound.lead}
       mark={notFound.mark}
     >
-      <WhatsAppBand groupUrl={settings.whatsApp.groupUrl} contact={settings.contact} />
+      <WhatsAppBand whatsAppUrl={settings.whatsApp.personalChatUrl} contact={settings.contact} />
     </StatusPage>
   )
 }

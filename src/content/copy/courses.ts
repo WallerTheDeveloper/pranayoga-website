@@ -22,7 +22,7 @@ export const coursesCopy = {
   },
   times: {
     heading: 'Kurszeiten und freie Plätze',
-    text: 'Die aktuellen Kurszeiten und Änderungen erfahren Sie in unserer WhatsApp-Gruppe.',
+    text: 'Aktuelle Termine und verfügbare Plätze finden Sie in unserem Online-Buchungssystem EasyWeek. Gerne können Sie uns auch per WhatsApp kontaktieren.',
   },
   bringAlong: {
     eyebrow: 'Gut zu wissen',

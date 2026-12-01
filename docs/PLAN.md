@@ -105,8 +105,9 @@ Each function returns a typed object.
 Through Phase 4 every admin user could do everything. From Phase 5 there are two roles, `admin` and `editor` (see "Phase 5"). Anonymous visitors can only read published content.
 - **Helpers** in `src/access/`: `isLoggedIn` (editor or admin), `isAdmin`, `isAdminOrSelf` (users), `publishedOrLoggedIn` (anonymous reads get published docs only), `nobody`, plus `isAdminField`, `hideFromEditor` and `hiddenFromEditor` for the editor role. Every collection and global uses them instead of inline access logic.
 - **Admin nav groups** (labels de/en): Inhalte/Content · Preise/Prices · Einstellungen/Settings · Technik/Technical. Technik holds `users`, `technical-settings` and `redirects`, with a description saying these are technical.
-- **Course URL slugs:** made from the title on every save until the course is first published, then locked, also after unpublishing (`src/fields/slug.ts`). The admin shows the slug read-only.
+- **Course URL slugs:** made from the title on every save until the course is first published, then locked, also after unpublishing (`src/fields/slug.ts`). Admins can type their own slug until the first publish; it then stays, also when the title changes. After the first publish a different slug is refused with a field error. Editors don't see the field.
   - The admin autosaves a new course before its title is typed, so "set on create" alone left the slug empty and blocked publishing (fixed on 2026-11-12).
+  - A title slug another course already uses gets `-2`, `-3` …, so a copy is `hatha-yoga-2` and keeps it while its title is unchanged. Before 2026-12-01 a copy started as `<slug>-copy`, but its next autosave took the original's slug from the unchanged title, so it could not be published. A typed slug that is taken is refused right away.
   - Changing a published slug goes through us: a script with `context: { allowSlugChange: true }` plus a 301 in Redirects.
 - **Secrets** stay in env, never in the DB.
 
@@ -612,7 +613,7 @@ Working rule, replacing the earlier price rule: easy changes are done; hard ones
   - 03 Meditation: unchanged.
   - The 4 benefits are rewritten; the extra benefit rows below them stay.
 - **Psychologisches Yoga:**
-  - Intro → hero lead.
+  - Intro: its opening sentences become the hero lead (up to the 320-character limit). The rest opens "Weitere Infos", ahead of Folie 4 (decided 2026-12-01).
   - Folie 2 → Für wen.
   - Folie 3 (3 principles) → the steps.
   - Folie 4 ("Was dich erwartet", the invitation, duration, "Jetzt zum Kurs anmelden!") → "Weitere Infos".
@@ -679,7 +680,7 @@ The QR code for the accreditation gallery is cropped from her PDF.
 
 **Status:** built on 2026-11-30; waiting for review. Not committed (branch suggestion: `feat/editor-role`).
 - **Changed from the plan while building:**
-  - **Course slug:** hidden from the editor with `hideFromEditor`, but not locked with field access. Payload checks field access *after* `beforeValidate` hooks and puts the stored value back, which would throw away the slug the hook makes from the title (a new course would keep an empty slug). The slug hook already is the lock: it ignores sent values on update and fixes the slug at the first publish.
+  - **Course slug:** hidden from the editor with `hideFromEditor`, but not locked with field access. Payload checks field access *after* `beforeValidate` hooks and puts the stored value back, which would throw away the slug the hook makes from the title (a new course would keep an empty slug). The slug hook already is the lock: it fixes the slug at the first publish (since 2026-12-01 it takes a typed slug before that and refuses one after; see "Course URL slugs").
   - **Restoring versions:** admin only on Preisgruppen and Yogaausbildung (`src/access/restore.ts`, a `beforeOperation` hook). Restoring a global version skips field access and hooks, so it would bypass every lock. She still sees the version history; "Wiederherstellen" answers with a German message.
   - **`curriculumImage`** doesn't exist yet. Phase 7 adds it to Yogaausbildung without `adminOnly`, so the editor sees it.
   - **Hidden collections and globals:** `readVersions` is admin only too. Redirects `read` became admin only; the site and the validators read them with `overrideAccess`.
@@ -804,6 +805,29 @@ The QR code for the accreditation gallery is cropped from her PDF.
   - int test that publishing refreshes the page
 
 ## Phase 7: site changes from the feedback, ~1–1.5 days
+
+**Status:** built on 2026-12-01; waiting for review. Not committed (branch suggestion: `feat/feedback-site`).
+- **Changed from the plan while building:**
+  - **Professional block:** sits after the facts row (hero, facts, then the block), so the facts stay right under the hero.
+  - **Hero lead:** the maximum is now 320 characters. The Psych intro (579 characters) doesn't fit, so part of it moves into "Weitere Infos" in Phase 8 (see the Psych decisions above).
+  - **Neu im Studio heading:** still "Zwei neue Kurse – mehr Kraft, mehr Balance." (Seitentexte). It has to change in Phase 8, when only the Psych course is announced.
+  - **Downloads:** the flyer option stays (labelled "nicht mehr verwendet") until Phase 8's content script deletes the entry; removing it now would break the existing row.
+  - **Signup page:** rendered per request (`dynamic = 'force-dynamic'`), so it's no longer static/ISR. From the cache, Next 16.4.6 sent the 307's `Location` header twice on the first visit after a publish: it appends the stored headers to the ones the fresh render set. Only the page redirects; the metadata just sets `noindex` while the form is off.
+  - **Screenshot fixes:** in Neu im Studio on phones the photo took its width from the card's height and covered the text, so it now fills its column. The home quote no longer hyphenates ("ei-nem").
+  - **Mobile bar:** "Schreib uns auf WhatsApp" wraps onto two lines at 390 px; it fits the button, so it stays.
+  - **Lightbox:** with a single image (Ausbildungsplan, Musterzertifikat) there's no counter and no live region; "Schließen" stays on the right.
+  - **Course slugs (bug found while testing):** a copy could not be published. Fixed, and admins can now type the slug until the first publish; see "Course URL slugs".
+- **Migration** (`20261201_142138_feedback_site`): generated in three passes and merged by hand, because drizzle-kit asks interactively whether a dropped table or column was renamed. Checked by running all migrations on an empty database: its schema matches the pushed one (only the order of two `users` columns differs, which dates back to Phase 5). The drift check finds nothing.
+- **Dev and test databases:** the old weekend tables and the group-link column had to go before the schema push. Payload's push asks the same rename question and hangs without a terminal (all integration suites timed out in setup).
+- **Stored page texts (important for Phase 8):** stored values beat the code copy (Phase 6, "Defaults are stored on first save"). Wherever Seitentexte was saved, the old wording stays until it's overwritten: home heading, the WhatsApp-Gruppe hints, the medical note, the contact lead and the Preise online text. The same goes for the course FAQ answer "…in unserer WhatsApp-Gruppe" and the Datenschutz placeholder heading. Phase 8's content script must overwrite them on staging.
+  - **Dev database, updated on 2026-12-01** with a one-off script through Payload. Only fields that still held the old default were replaced, and each was saved as a new published version: the eight Seitentexte fields, the FAQ answer in all six courses, and "[4. WhatsApp]". No "Gruppe" or group link is left. Still empty on dev until Phase 8: the EasyWeek link (so the "Online anmelden" buttons are hidden) and the course announcements (so Neu im Studio is hidden).
+- **Not seeded, so hidden:** Teilnahmebedingungen, accreditations and the Musterzertifikat. Their sections appear once filled in.
+- **Tests:**
+  - Unit: the announcement selection, "Weitere Infos", the single wide Neu im Studio card, curriculum image present and missing, the professional block, the sample certificate, the flyer as an image, every price action left out while its link is missing, the three signup ways, the wide Kontakt details, the footer signup link, sitemap hidden paths, the slug follow rule.
+  - Integration: the new BusinessSettings guards (`personalChatUrl`, `easyWeekUrl`), the curriculum image upload, and for slugs: two copies get `-2` and `-3`, a copy with an unchanged title publishes, a typed slug stays, a taken or a published slug is refused.
+  - E2E: forms switched off as seeded (307, no footer link, wide Kontakt) and switched on (both forms with axe and their errors); the curriculum lightbox with axe and focus return; the flyer image; EasyWeek links only on Preise, in a new tab; Neu im Studio; every page sends WhatsApp to the personal chat and has no "WhatsApp-Gruppe" and no group link; the sitemap without `/anmeldeformular/`; the admin slug of a copy, typed by hand and published.
+  - Results: Vitest 590 green (468 unit, 122 integration); Playwright 184 passed; lint, typecheck and Prettier clean; `pnpm build` green, every page static/ISR except `/signup` (see above); the migration drift check finds nothing.
+
 **Site-wide**
 - **Personal chat:**
   - Every `groupUrl` prop becomes `whatsAppUrl`, fed by `personalChatUrl`. This touches the pages under `src/app/(site)/` plus `WhatsAppBand`, `TrialOffer`, `PriceCard`, `ContactDetails` and `SiteFooter`.

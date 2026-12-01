@@ -46,7 +46,7 @@ function renderSignup(submit = vi.fn(() => Promise.resolve<SubmitResult>({ ok: t
     <SignupForm
       planGroups={PLAN_GROUPS}
       bank={BANK}
-      groupUrl="https://chat.whatsapp.com/abc"
+      whatsAppUrl="https://chat.whatsapp.com/abc"
       submit={submit}
     />,
   )
@@ -104,7 +104,7 @@ describe('SignupForm', () => {
   })
 
   it('points to WhatsApp instead of a form nobody could send when no plan is offered', () => {
-    render(<SignupForm planGroups={[]} bank={BANK} groupUrl="https://chat.whatsapp.com/abc" />)
+    render(<SignupForm planGroups={[]} bank={BANK} whatsAppUrl="https://chat.whatsapp.com/abc" />)
     expect(screen.queryByRole('form')).not.toBeInTheDocument()
     const note = screen.getByRole('note')
     expect(note).toHaveTextContent(/Die Abonnements werden gerade aktualisiert/)
@@ -143,7 +143,7 @@ describe('SignupForm', () => {
 describe('ContactForm', () => {
   function renderContact(result: SubmitResult = { ok: true }) {
     const submit = vi.fn(() => Promise.resolve(result))
-    render(<ContactForm groupUrl={null} submit={submit} />)
+    render(<ContactForm whatsAppUrl={null} submit={submit} />)
     return submit
   }
 

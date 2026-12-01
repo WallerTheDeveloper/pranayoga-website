@@ -13,12 +13,14 @@ export const COURSE_PAGES: readonly SitePage[] = [
   { path: '/kurse/hatha-yoga/', name: 'kurs-hatha-yoga', heading: /Hatha Yoga/ },
 ]
 
-/** Added in phase 3. */
+/**
+ * Added in phase 3. The Anmeldeformular is not listed: it is switched off in the seed and redirects
+ * to the prices (forms.spec switches it on to test it).
+ */
 export const INFO_PAGES: readonly SitePage[] = [
   { path: '/ueber-uns/', name: 'ueber-uns', heading: /Liudmyla Schiemann/ },
   { path: '/yogaausbildungen/', name: 'yogaausbildungen', heading: /200 Stunden/ },
   { path: '/mitgliedschaft-preise/', name: 'mitgliedschaft-preise', heading: /Mitgliedschaft/ },
-  { path: '/anmeldeformular/', name: 'anmeldeformular', heading: 'Anmeldeformular' },
   { path: '/kontakt/', name: 'kontakt', heading: 'Kontakt' },
   { path: '/impressum/', name: 'impressum', heading: 'Impressum' },
   { path: '/datenschutz/', name: 'datenschutz', heading: /Datenschutz/ },

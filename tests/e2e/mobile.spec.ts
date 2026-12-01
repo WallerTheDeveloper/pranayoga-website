@@ -62,10 +62,9 @@ test('the close button closes the menu @mobile', async ({ page }) => {
 test('the action bar offers WhatsApp, call and email @mobile', async ({ page }) => {
   const bar = page.getByRole('region', { name: 'Kontakt' })
   await expect(bar).toBeVisible()
-  await expect(bar.getByRole('link', { name: /Termin über WhatsApp/ })).toHaveAttribute(
-    'href',
-    /^https:\/\/chat\.whatsapp\.com\//,
-  )
+  await expect(
+    bar.getByRole('link', { name: 'Schreib uns auf WhatsApp (öffnet WhatsApp)' }),
+  ).toHaveAttribute('href', 'https://wa.me/491755830372')
   await expect(bar.getByRole('link', { name: /Anrufen/ })).toHaveAttribute(
     'href',
     'tel:+491755830372',
@@ -76,13 +75,13 @@ test('the action bar offers WhatsApp, call and email @mobile', async ({ page }) 
   )
 })
 
-test('on the teacher-training page the action bar opens the personal chat @mobile', async ({
+test('on the teacher-training page the action bar opens the same chat @mobile', async ({
   page,
 }) => {
   await page.goto('/yogaausbildungen/')
   const bar = page.getByRole('region', { name: 'Kontakt' })
   await expect(
-    bar.getByRole('link', { name: 'Persönlich schreiben (öffnet WhatsApp)' }),
+    bar.getByRole('link', { name: 'Schreib uns auf WhatsApp (öffnet WhatsApp)' }),
   ).toHaveAttribute('href', 'https://wa.me/491755830372')
 })
 

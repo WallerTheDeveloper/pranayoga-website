@@ -109,11 +109,7 @@ function trainingDoc(overrides: Partial<TeacherTraining> = {}): TeacherTraining 
     depositDeadline: '14 Tage',
     balanceDeadline: '[Frist]',
     membershipDiscount: '10 %',
-    weekends: [
-      { from: '2027-03-13T23:00:00.000Z', to: '2027-03-14T23:00:00.000Z' },
-      { from: 'kaputt', to: null },
-      { from: '2027-04-10T22:00:00.000Z', to: '2027-04-11T22:00:00.000Z' },
-    ],
+    curriculumImage: mediaDoc({ alt: 'Ausbildungsplan 2027' }),
     topics: [
       { title: 'Technik & Anatomie', text: 'Die Asanas.' },
       { title: '[Thema]', text: 'versteckt' },
@@ -137,8 +133,8 @@ describe('toTeacherTrainingPage', () => {
     expect(page.depositDeadline).toBe('14 Tage')
     expect(page.balanceDeadline).toBeNull()
     expect(page.membershipDiscount).toBe('10 %')
-    expect(page.weekends).toEqual(['14.–15. März 2027', '11.–12. April 2027'])
-    expect(page.firstDayLabel).toBe('14. März 2027')
+    expect(page.curriculumImage?.alt).toBe('Ausbildungsplan 2027')
+    expect(page.curriculumImage?.src).toMatch(/^\/api\/media\/file\/teacher/)
     expect(page.topics).toEqual([
       { title: 'Technik & Anatomie', text: 'Die Asanas.' },
       { title: 'Philosophie', text: null },
@@ -159,8 +155,7 @@ describe('toTeacherTrainingPage', () => {
       depositDeadline: null,
       balanceDeadline: null,
       membershipDiscount: null,
-      weekends: [],
-      firstDayLabel: null,
+      curriculumImage: null,
       topics: [],
       requirements: [],
       certification: null,

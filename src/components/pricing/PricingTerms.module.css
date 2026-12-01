@@ -1,0 +1,6 @@
+/* Teilnahmebedingungen: the legal prose under a section heading, one readable column. */
+.root {
+  display: grid;
+  gap: 28px;
+  max-width: 760px;
+}
