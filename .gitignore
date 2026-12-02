@@ -24,6 +24,9 @@ next-env.d.ts
 # first-load exports (scripts/first-load-export.mjs): database dumps, never in git
 /exports/
 
+# staging backups downloaded with scp (docs/DEPLOY.md "Everyday"): database dumps, never in git
+/staging-backup/
+
 # testing
 /coverage
 /test-results/
