@@ -5,6 +5,7 @@ import { Eyebrow } from '@/components/ui/Eyebrow'
 import { teacherTrainingCopy } from '@/content/copy/teacherTraining'
 import type { TeacherTrainingView } from '@/content/types'
 import { routes } from '@/lib/routes'
+import { textLines } from '@/lib/text'
 
 import styles from './TeacherTrainingTeaser.module.css'
 
@@ -21,11 +22,7 @@ export function teaserEyebrow(startMonthLabel: string | null): string {
 
 /** The teaser text, one paragraph per line (the admin field is a textarea). */
 export function teaserLines(text: string | null): string[] {
-  if (!text) return []
-  return text
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0)
+  return textLines(text)
 }
 
 /**

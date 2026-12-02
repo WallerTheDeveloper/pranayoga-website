@@ -168,19 +168,49 @@ describe('Seitentexte', () => {
     ).rejects.toThrow()
   })
 
-  it('is closed to the editor', async () => {
+  it('lets the editor swap the Teilnahmebedingungen image and keeps every other field', async () => {
     const editor = await editorUser(payload)
+    const flyer = await uploadImage(payload, 1000, 1400, 'int-terms-flyer.jpg')
+    const before = await payload.findGlobal({ slug: 'page-texts', overrideAccess: true })
+
+    const updated = await payload.updateGlobal({
+      slug: 'page-texts',
+      data: {
+        pricing: { termsImage: flyer, heroLead: 'Von der Redaktion.' },
+        contact: { lead: 'Von der Redaktion.' },
+        home: { teacherBio: [] },
+        _status: 'published',
+      },
+      overrideAccess: false,
+      user: editor,
+      ...QUIET,
+    })
+    const image = updated.pricing?.termsImage
+    expect(typeof image === 'object' ? image?.id : image).toBe(flyer)
+    expect(updated.pricing?.heroLead).toBe(before.pricing?.heroLead)
+    expect(updated.contact?.lead).toBe(before.contact?.lead)
+    expect(updated.home?.teacherBio?.map((row) => row.text)).toEqual(
+      before.home?.teacherBio?.map((row) => row.text),
+    )
+  })
+
+  it('lets only admins restore an old version', async () => {
+    const editor = await editorUser(payload)
+    const { docs } = await payload.findGlobalVersions({
+      slug: 'page-texts',
+      overrideAccess: false,
+      user: editor,
+      limit: 1,
+    })
+    expect(docs.length).toBe(1)
     await expect(
-      payload.updateGlobal({
+      payload.restoreGlobalVersion({
         slug: 'page-texts',
-        data: { contact: { lead: 'Von der Redaktion.' } },
+        id: docs[0]!.id,
         overrideAccess: false,
         user: editor,
         ...QUIET,
       }),
-    ).rejects.toMatchObject({ status: 403 })
-    await expect(
-      payload.findGlobalVersions({ slug: 'page-texts', overrideAccess: false, user: editor }),
     ).rejects.toMatchObject({ status: 403 })
   })
 })

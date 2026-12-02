@@ -4,6 +4,9 @@ import {
   SEED_CERTIFICATES,
   seedPricingTerms,
 } from '../../../seed/data/pageTexts'
+import type { MediaRefs } from '../../../seed/steps/context'
+import { pageTextsData } from '../../../seed/steps/pageTexts'
+import { teacherCopy } from '@/content/copy/teacher'
 
 interface Node {
   type: string
@@ -50,5 +53,24 @@ describe('seed Seitentexte images', () => {
     }
     expect(files).toContain('certificate-sample-teacher-training.jpg')
     expect(files).toContain('pricing-terms.jpg')
+  })
+})
+
+describe('seed Seitentexte data', () => {
+  /** Every image counts as uploaded, with id 1. */
+  const anyMedia: MediaRefs = { mediaIds: new Map(pageTextImages().map((file) => [file, 1])) }
+
+  it('sets her flyer as the terms image; the text gives the 10er-Karte 12 weeks', () => {
+    const data = pageTextsData(anyMedia)
+    expect(data.pricing?.termsImage).toBe(1)
+    const texts = JSON.stringify(data.pricing?.terms)
+    expect(texts).toContain('Die 10er-Karte ist 12 Wochen gültig.')
+    expect(texts).not.toContain('14 Wochen')
+  })
+
+  it('fills Über mich and Meine Philosophie from the code copy', () => {
+    const data = pageTextsData(anyMedia)
+    expect(data.home?.teacherBio?.map((row) => row.text)).toEqual(teacherCopy.bio)
+    expect(data.home?.teacherPhilosophy?.map((row) => row.text)).toEqual(teacherCopy.philosophy)
   })
 })

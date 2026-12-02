@@ -70,8 +70,8 @@ const FULL: Omit<PageText, 'id'> = {
     newInStudioEyebrow: 'Neu',
     newInStudioHeading: { text: 'Ein neuer Kurs', accent: '' },
     pranaText: 'Prana ist Lebensenergie.',
-    teacherExperience: '25 Jahre.',
     teacherBio: [{ text: 'Absatz eins.' }, { text: 'Absatz zwei.' }],
+    teacherPhilosophy: [{ text: 'Philosophie eins.' }, { text: ' ' }],
     teacherQuote: 'Ein neues Zitat.',
     seals: [{ image: seal, title: 'RYS 200', issuer: 'Yoga Alliance' }],
   },
@@ -118,6 +118,7 @@ describe('cleaning the Seitentexte', () => {
       heroHeading: null,
       heroLead: null,
       teacherBio: [],
+      teacherPhilosophy: [],
       seals: [],
     })
     expect(view.about).toMatchObject({ storyParagraphs: [], storyFacts: [], certificates: [] })
@@ -260,8 +261,9 @@ describe('merging over the code copy', () => {
 
     const teacher = PAGE_COPY_OVERLAYS.teacher(full)
     expect(teacher).toMatchObject({
-      experience: '25 Jahre.',
       bio: ['Absatz eins.', 'Absatz zwei.'],
+      // The empty row is dropped.
+      philosophy: ['Philosophie eins.'],
       quote: 'Ein neues Zitat.',
     })
     expect(teacher.seals.map((item) => item.title)).toEqual(['RYS 200'])

@@ -194,7 +194,7 @@ export const TeacherTraining: GlobalConfig = {
       name: 'certification',
       type: 'textarea',
       label: label('Abschluss und Zertifizierung', 'Certification'),
-      maxLength: 300,
+      maxLength: 500,
       admin: {
         description: label(
           'Leer oder mit [eckigen Klammern] = der Kasten „Zertifizierung“ wird ausgeblendet.',

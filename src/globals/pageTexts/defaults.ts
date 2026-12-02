@@ -41,8 +41,8 @@ export const PAGE_TEXT_DEFAULTS = {
     newInStudioEyebrow: homeCopy.newInStudio.eyebrow,
     newInStudioHeading: accent(homeCopy.newInStudio.heading),
     pranaText: homeCopy.prana.text,
-    teacherExperience: teacherCopy.experience,
     teacherBio: rows(teacherCopy.bio),
+    teacherPhilosophy: rows(teacherCopy.philosophy),
     teacherQuote: teacherCopy.quote,
   },
   courses: {
@@ -97,6 +97,7 @@ export function pageTextDefaultsData(): PageTextData {
       heroHeading: { ...d.home.heroHeading },
       newInStudioHeading: { ...d.home.newInStudioHeading },
       teacherBio: d.home.teacherBio.map((row) => ({ ...row })),
+      teacherPhilosophy: d.home.teacherPhilosophy.map((row) => ({ ...row })),
       seals: [],
     },
     courses: { ...d.courses },

@@ -189,7 +189,13 @@ export const Courses: CollectionConfig = {
               type: 'textarea',
               label: label('Einleitung', 'Lead'),
               required: true,
-              maxLength: 320,
+              maxLength: 650,
+              admin: {
+                description: label(
+                  'Eine Zeile = ein Absatz. Die erste Zeile ist auch die Suchmaschinen-Beschreibung, wenn unter SEO keine gesetzt ist.',
+                  'One line = one paragraph. The first line is also the search engine description when SEO has none.',
+                ),
+              },
             },
             {
               name: 'audienceLabel',

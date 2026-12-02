@@ -3,6 +3,7 @@ import * as migration_20261130_202255_editor_role from './20261130_202255_editor
 import * as migration_20261201_125555_page_texts from './20261201_125555_page_texts';
 import * as migration_20261201_142138_feedback_site from './20261201_142138_feedback_site';
 import * as migration_20261201_191303_content_round_1 from './20261201_191303_content_round_1';
+import * as migration_20261202_153739_teacher_philosophy from './20261202_153739_teacher_philosophy';
 
 export const migrations = [
   {
@@ -28,6 +29,11 @@ export const migrations = [
   {
     up: migration_20261201_191303_content_round_1.up,
     down: migration_20261201_191303_content_round_1.down,
-    name: '20261201_191303_content_round_1'
+    name: '20261201_191303_content_round_1',
+  },
+  {
+    up: migration_20261202_153739_teacher_philosophy.up,
+    down: migration_20261202_153739_teacher_philosophy.down,
+    name: '20261202_153739_teacher_philosophy'
   },
 ];

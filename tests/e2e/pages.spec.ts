@@ -146,7 +146,44 @@ test('pricing: the Teilnahmebedingungen show as her flyer, the text stays for sc
     return box ? Math.max(box.width, box.height) : null
   })
   expect(clipBox).toBe(1)
-  await expect(section.getByText('Die 10er-Karte ist 14 Wochen gültig.')).toBeAttached()
+  await expect(section.getByText('Die 10er-Karte ist 12 Wochen gültig.')).toBeAttached()
+  // The price card says the same.
+  await expect(page.getByText('12 Wochen gültig', { exact: true })).toBeVisible()
+})
+
+test('home: Ihre Lehrerin has "Über mich" and "Meine Philosophie", no experience line', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const card = page.getByRole('region', { name: 'Liudmyla Schiemann' })
+  await expect(card.getByRole('heading', { level: 3, name: 'Über mich' })).toBeVisible()
+  await expect(card.getByRole('heading', { level: 3, name: 'Meine Philosophie' })).toBeVisible()
+  await expect(card.getByText(/^Aus dieser Überzeugung entstand Prana Yoga/)).toBeVisible()
+  await expect(card.getByText('Über 20 Jahre Praxiserfahrung.')).toHaveCount(0)
+})
+
+test('course cards: Rücken Yoga and Psychologisches Yoga show her card texts', async ({ page }) => {
+  await page.goto('/kurse/')
+  const back = page.getByRole('link', { name: /Rücken Yoga/ }).filter({ hasText: 'vorbeugen' })
+  await expect(back).toContainText(
+    'Den Rücken stärken, Verspannungen lösen und Rückenschmerzen vorbeugen.',
+  )
+  const psych = page
+    .getByRole('link', { name: /Psychologisches Yoga/ })
+    .filter({ hasText: 'Erwecke deine Lebensenergie.' })
+  await expect(psych).toHaveCount(1)
+})
+
+test('Psychologisches Yoga: the Prana paragraph is the second lead paragraph', async ({ page }) => {
+  await page.goto('/kurse/psychologisches-yoga/')
+  const hero = page
+    .locator('section')
+    .filter({ has: page.getByRole('heading', { level: 1, name: 'Psychologisches Yoga' }) })
+  const lead = hero.getByText(/^(Ein Gruppenkurs nach|In der Yogatradition bezeichnet Prana)/)
+  await expect(lead).toHaveCount(2)
+  await expect(lead.nth(1)).toBeVisible()
+  // Only there: "Weitere Infos" no longer has it.
+  await expect(page.getByText(/^In der Yogatradition bezeichnet Prana/)).toHaveCount(1)
 })
 
 test('pricing: the IBAN copies without spaces', async ({ page, context, browserName }) => {

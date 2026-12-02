@@ -1,5 +1,7 @@
 import type { CollapsibleField, Field, Tab } from 'payload'
 
+import { hideFromEditor } from '@/access'
+import { adminOnly } from '@/fields/adminOnly'
 import { legalTextEditor } from '@/globals/legal'
 import { imageField } from '@/fields/builders'
 import { label, type Label } from '@/fields/labels'
@@ -61,16 +63,17 @@ const home: Tab = {
       }),
     ]),
     section(label('Ihre Lehrerin', 'Your teacher'), [
-      copyText({
-        name: 'teacherExperience',
-        label: label('Erfahrung', 'Experience'),
-        maxLength: 80,
-        defaultValue: D.home.teacherExperience,
-      }),
       paragraphList({
         name: 'teacherBio',
         label: label('Über mich', 'About me'),
         defaultValue: D.home.teacherBio,
+        maxRows: 6,
+        maxLength: 700,
+      }),
+      paragraphList({
+        name: 'teacherPhilosophy',
+        label: label('Meine Philosophie', 'My philosophy'),
+        defaultValue: D.home.teacherPhilosophy,
         maxRows: 6,
         maxLength: 700,
       }),
@@ -394,8 +397,8 @@ const pricing: Tab = {
       label: label('Teilnahmebedingungen (Bild)', 'Terms of participation (image)'),
       tier: 'feature',
       description: label(
-        'Ganz unten auf der Preisseite. Leer = stattdessen der Text darunter.',
-        'At the bottom of the pricing page. Empty = the text below instead.',
+        'Ganz unten auf der Preisseite. Leer = stattdessen die Teilnahmebedingungen als Text.',
+        'At the bottom of the pricing page. Empty = the terms as text instead.',
       ),
     }),
     {
@@ -427,4 +430,29 @@ const contact: Tab = {
   ],
 }
 
-export const PAGE_TEXT_TABS: Tab[] = [home, courses, coursePages, about, training, pricing, contact]
+/**
+ * The editor's view (docs/PLAN.md "Access & permissions"): she swaps her Teilnahmebedingungen flyer
+ * and nothing else. Every other field is admin only, and every tab without one of her fields is
+ * hidden from her, so she sees just the Preise tab with that one image.
+ */
+const EDITOR_FIELDS: ReadonlySet<string> = new Set(['termsImage'])
+
+function isEditorField(field: Field): boolean {
+  return 'name' in field && EDITOR_FIELDS.has(field.name)
+}
+
+function forRoles(tab: Tab): Tab {
+  const fields = tab.fields.map((field) => (isEditorField(field) ? field : adminOnly(field)))
+  if (tab.fields.some(isEditorField)) return { ...tab, fields }
+  return { ...tab, admin: { ...tab.admin, condition: hideFromEditor }, fields }
+}
+
+export const PAGE_TEXT_TABS: Tab[] = [
+  home,
+  courses,
+  coursePages,
+  about,
+  training,
+  pricing,
+  contact,
+].map(forRoles)

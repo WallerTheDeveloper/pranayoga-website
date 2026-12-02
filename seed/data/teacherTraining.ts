@@ -41,8 +41,9 @@ export const seedTeacherTraining: Omit<
     { text: 'Tägliche eigene Yoga- und Meditationspraxis zu Hause' },
     { text: 'Teilnahme an mindestens 3 Yogakursen pro Woche' },
   ],
+  // Her two opening sentences added on 2026-12-02, as sent.
   certification:
-    'Nach erfolgreichem Abschluss erhältst du ein international anerkanntes 200-Stunden-Yogazertifikat mit der Möglichkeit, dich bei der Yoga Alliance als Registered Yoga Teacher (RYT® 200) registrieren zu lassen. Bei uns lernst du, professionell und mit Freude Yoga zu unterrichten.',
+    'Unsere Ausbildungen sind zertifiziert. Nach erfolgreichem Abschluss erhältst du ein Zertifikat. Nach erfolgreichem Abschluss erhältst du ein international anerkanntes 200-Stunden-Yogazertifikat mit der Möglichkeit, dich bei der Yoga Alliance als Registered Yoga Teacher (RYT® 200) registrieren zu lassen. Bei uns lernst du, professionell und mit Freude Yoga zu unterrichten.',
   teaser: {
     heading: 'Werden Sie selbst Yogalehrerin oder Yogalehrer.',
     // One paragraph per line.

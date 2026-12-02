@@ -57,6 +57,21 @@ describe('PageHero', () => {
     expect(container.querySelector('figure')).not.toBeNull()
   })
 
+  it('renders each lead line as its own paragraph', () => {
+    const { container } = render(
+      <PageHero
+        crumbs={[{ label: 'Kurse' }]}
+        heading="Psychologisches Yoga"
+        lead={'Erster Absatz.\n\nZweiter Absatz.'}
+        image={null}
+      />,
+    )
+    expect([...container.querySelectorAll('p')].map((p) => p.textContent)).toEqual([
+      'Erster Absatz.',
+      'Zweiter Absatz.',
+    ])
+  })
+
   it('without photo and lead', () => {
     const { container } = render(
       <PageHero crumbs={[{ label: 'Kurse' }]} heading="Kurse" lead={null} image={null} />,

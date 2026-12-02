@@ -4,6 +4,7 @@ import { Breadcrumbs, type Crumb } from '@/components/layout/Breadcrumbs'
 import { Heading } from '@/components/ui/Heading'
 import { TreatedImage } from '@/components/ui/TreatedImage'
 import type { ImageData } from '@/content/types'
+import { textLines } from '@/lib/text'
 
 import styles from './PageHero.module.css'
 
@@ -13,6 +14,7 @@ interface PageHeroProps {
   heading: string
   /** Italic moss words after the heading ("Essen-Borbeck"). */
   accent?: string
+  /** One paragraph per line. */
   lead?: string | null
   image: ImageData | null
   /** Above the heading, e.g. the course icon and eyebrow. */
@@ -43,6 +45,7 @@ export function PageHero({
   tight = false,
 }: PageHeroProps) {
   const portrait = isPortrait(image)
+  const leadParagraphs = textLines(lead)
   return (
     <section>
       <div className={[styles.inner, tight ? styles.tight : ''].filter(Boolean).join(' ')}>
@@ -53,7 +56,13 @@ export function PageHero({
             <Heading as="h1" size="page" accent={accent} accentTone="moss" className="in2">
               {heading}
             </Heading>
-            {lead ? <p className={`in3 ${styles.lead}`}>{lead}</p> : null}
+            {leadParagraphs.length > 0 ? (
+              <div className={`in3 ${styles.lead}`}>
+                {leadParagraphs.map((paragraph, index) => (
+                  <p key={`${index}-${paragraph}`}>{paragraph}</p>
+                ))}
+              </div>
+            ) : null}
             {children ? <div className={`in4 ${styles.extras}`}>{children}</div> : null}
           </div>
           {image ? (

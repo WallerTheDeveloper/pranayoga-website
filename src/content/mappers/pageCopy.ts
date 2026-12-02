@@ -47,8 +47,8 @@ export const PAGE_COPY_OVERLAYS = {
 
   teacher: ({ home }: PageTextsView) => ({
     ...teacherCopy,
-    experience: text(home.teacherExperience, teacherCopy.experience),
     bio: list<string>(home.teacherBio, teacherCopy.bio),
+    philosophy: list<string>(home.teacherPhilosophy, teacherCopy.philosophy),
     quote: text(home.teacherQuote, teacherCopy.quote),
     seals: home.seals,
   }),

@@ -300,8 +300,8 @@ export interface PageTextsView {
     newInStudioHeading: AccentHeading | null
     /** Also the Prana band on Über uns. */
     pranaText: string | null
-    teacherExperience: string | null
     teacherBio: string[]
+    teacherPhilosophy: string[]
     teacherQuote: string | null
     seals: SealView[]
   }

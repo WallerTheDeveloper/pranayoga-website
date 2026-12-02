@@ -128,10 +128,11 @@ Through Phase 4 every admin user could do everything. From Phase 5 there are two
   - **Kurse:** create, edit, publish and unpublish. No delete.
   - **Preise:** change amounts only (`blocks[].price`). A price group shows her only its lines, labelled by name and unit, each with just the amount field. No adding, removing or reordering lines; no creating or deleting groups. We add new price lines.
   - **Yogaausbildung:** `price`, `deposit`, `membershipDiscount`, the curriculum image and the flyer image. Everything else is hidden from her, including the start and end months.
+  - **Seitentexte:** only the Teilnahmebedingungen image (`pricing.termsImage`), so she can swap her flyer herself (user, 2026-12-02). She sees only the Preise tab with that one field. Every other tab is hidden and every other field is admin only. Old versions are restored by admins only, as on Yogaausbildung.
   - **Medien:** upload and edit. No delete.
   - **Her own account:** name and password, not her role.
   - She publishes directly.
-- **Hidden from the editor:** Bewertungen, Downloads, Studio-Daten, Seitentexte, Impressum, Datenschutz, Technik (users list, technical settings, redirects).
+- **Hidden from the editor:** Bewertungen, Downloads, Studio-Daten, Impressum, Datenschutz, Technik (users list, technical settings, redirects), and every Seitentexte field except the Teilnahmebedingungen image.
 
 ## Caching (decided)
 Visitors always get pages from the server cache. A publish in the admin clears exactly the affected entries right away; the next request renders the fresh content and caches it again.
@@ -887,7 +888,7 @@ The QR code for the accreditation gallery is cropped from her PDF.
 
 **Status:** built on 2026-12-01 and run against local dev (a second run changes nothing); waiting for review. The staging rollout is the user's (`docs/DEPLOY.md`, "Content update, round 1"). Not committed (branch suggestion: `feat/content-round-1`).
 - **Changed from the plan while building:**
-  - **Her wording verbatim**, with two fixes: the Rücken lead ends "…und Rückenschmerzen vorbeugen", and Psychologisches Yoga costs 35 €.
+  - **Her wording verbatim**, with one fix: Psychologisches Yoga costs 35 €. The Rücken lead was first completed with "…vorbeugen"; on 2026-12-02 it went back to her exact text (see the additions).
   - **Script:** `pnpm content:round-1 [--url …] [--dry-run]`, in `scripts/content/`. It builds its data with the seed builders, so seed and site can't drift. It keeps course photos, alt texts set in the admin, course times and the training months; everything else it touches goes back to the round-1 wording (the dry run lists each change). The login sends `Origin`, because Payload only accepts the cookie from a known origin.
   - **Schema:** step text max 260 characters (the second Psych principle has 227); teaser fact label max 100 (the bilingual sentence). Migration `content_round_1` also carries the new Seitentexte defaults.
   - **Psychologisches Yoga:** order 4 (after Klangschalen), icon `teens`, badge "Demnächst", no trial FAQ, an empty benefits list for now, the rest of her intro under "Weitere Infos". It uses existing photos until she sends her own.
@@ -917,7 +918,7 @@ The QR code for the accreditation gallery is cropped from her PDF.
     - Probestunde 20 € with "außer Psychologisches Yoga"
     - 1× 85 €, 2× 145 €
     - "Ohne Limit" 165 €
-    - 10er-Karte 200 €, 14 weeks
+    - 10er-Karte 200 €, 14 weeks (12 from 2026-12-02, see the additions below)
     - Einzelstunde 85 €, 5er-Karte 400 €
     - The Jugend group becomes "Neuer Gruppenkurs: Psychologisches Yoga", 35 €, linked to the course.
   - **TeacherTraining:**
@@ -951,7 +952,7 @@ The QR code for the accreditation gallery is cropped from her PDF.
   6. Check every page as a visitor, and the admin as editor and as admin.
 - **Manual checks on local and staging:**
   - **As editor:**
-    - only Kurse, Preisgruppen, Medien, Yogaausbildung and her account
+    - only Kurse, Preisgruppen, Medien, Yogaausbildung, Seitentexte (Preise tab, Teilnahmebedingungen image only) and her account
     - no greyed-out field anywhere
     - price change → publish → site updates
     - adding a price row is impossible
@@ -966,6 +967,50 @@ The QR code for the accreditation gallery is cropped from her PDF.
     - the curriculum image is in the green band
     - Neu im Studio shows Psychologisches Yoga
     - Preise ends with the Teilnahmebedingungen flyer, not the text
+
+### Additions from the user's test on local dev (decided 2026-12-02)
+
+**Status:** built on 2026-12-02 and run against local dev (5 changes; a second run changes nothing); not committed. The changes go into round 1 itself: the seed data and the copy modules change, and `content:round-1` brings them to a site. Round 1 has not run on staging yet, so staging gets everything in one run. The notes are in `feedback-dont-commit/last-changes.md`.
+
+1. **Rücken Yoga** (notes 1 and 6):
+   - The card (start page, Kurse, "more courses" on course pages) says "Den Rücken stärken, Verspannungen lösen und Rückenschmerzen vorbeugen."
+   - The course page's lead is exactly "Den Rücken stärken, Verspannungen lösen und Rückenschmerzen", with no "vorbeugen" and no period (user, after the build). This undoes round 1's completed version.
+2. **Psychologisches Yoga card** (note 2): the card text becomes "Erwecke deine Lebensenergie." The Neu im Studio announcement already says the same.
+3. **Home, Ihre Lehrerin** (note 3):
+   - Under her name come two subheadings (h3), each followed by its text:
+     - "Über mich": the current three paragraphs, unchanged.
+     - "Meine Philosophie": her new text in two paragraphs. The first runs to "…Begegnung mit sich selbst.", the second starts with "Aus dieser Überzeugung…".
+   - The headings live in code (`teacherCopy`). The Philosophie text is a new Seitentexte field, `teacherPhilosophy`, a paragraph list like `teacherBio`.
+   - The "Über 20 Jahre Praxiserfahrung." line goes away. So does its Seitentexte field `teacherExperience`, with its copy, mapper and type.
+   - The quote, the seals and "Mehr über Liudmyla" stay. The compact card on the course pages is unchanged.
+   - Migration: adds the philosophy array and drops `home_teacher_experience` (page_texts and its versions). After it, push the schema to the dev DB before `pnpm build`.
+     - **While building:** the dev push stops at a y/N data-loss prompt, which a background `pnpm dev` can't answer. So the two columns were dropped by hand on dev; they held only the default "Über 20 Jahre Praxiserfahrung.". Staging runs the migration, so it never sees the prompt.
+4. **Yogaausbildungen, Zertifizierung** (note 4): the text starts with "Unsere Ausbildungen sind zertifiziert. Nach erfolgreichem Abschluss erhältst du ein Zertifikat." The current text follows unchanged; her wording repeats "Nach erfolgreichem Abschluss erhältst du", as sent. The field's max goes from 300 to 500 characters. That's a validation change only, so no migration.
+5. **Psychologisches Yoga, hero** (note 5):
+   - The Prana paragraph ("In der Yogatradition bezeichnet Prana…") leaves "Weitere Infos". It becomes a second paragraph of the lead, after "…mit innerer Anspannung umzugehen.".
+   - The course lead becomes one paragraph per line. The admin hint says so, and the max goes from 320 to 650. `PageHero` renders each line as its own `<p>` in the lead style, on every page that uses it.
+   - The course page's meta description falls back to the lead's first paragraph only.
+   - "Weitere Infos" then starts with "Der Kurs findet in der Gruppe statt…".
+6. **10er-Karte, 12 weeks** (note 7):
+   - The price card says "12 Wochen gültig"; Teilnahmebedingungen item 3 says "Die 10er-Karte ist 12 Wochen gültig."
+   - Preise keeps her flyer image (Seitentexte → "Teilnahmebedingungen (Bild)"), although it still prints 14 weeks. Her editor account can swap it too; see "Access & permissions". The validity is her concern (user, 2026-12-02). The text version, visually hidden behind the image, says 12.
+     - **While building:** the terms were switched to text for a while, on a misread of the user's answer. The user corrected it the same day, so the flyer is back.
+   - The contract PDF's validity period ("bis 13 Wochen") is the client's concern; we leave it (user, 2026-12-02).
+- **Tests:** update the seed and copy tests and the page-texts mapper tests. Add tests for:
+  - the multi-line lead
+  - the teacher card's headings
+  - the terms image and Meine Philosophie in the round-1 patch
+  
+  Update the E2E checks for Preise (flyer, hidden text with 12 weeks) and the home teacher card.
+- **Run:** `pnpm content:round-1 --dry-run` against local dev should list exactly these changes. Run it for real, then dry-run once more, which should end with `Would change: 0`. Then `pnpm test`, `pnpm e2e` and `pnpm build`.
+- **Manual checks** (they replace the last Pages item above):
+  - The Rücken and Psych cards show the new texts on Start and Kurse.
+  - The Rücken course page's lead reads "…und Rückenschmerzen" (no "vorbeugen").
+  - Ihre Lehrerin shows Über mich and Meine Philosophie, with no experience line.
+  - The Psych hero has two paragraphs; Weitere Infos starts with "Der Kurs findet…".
+  - Zertifizierung starts with "Unsere Ausbildungen sind zertifiziert."
+  - Preise shows "12 Wochen" on the 10er-Karte and still ends with her flyer.
+  - As editor: Seitentexte shows only the Preise tab with "Teilnahmebedingungen (Bild)". A new image, once published, shows on Preise.
 
 ## Verification
 - `docker compose up -d db`, then `pnpm seed`, then `pnpm dev`.

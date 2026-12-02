@@ -29,6 +29,7 @@ import type { PageCopy } from '@/content/copy'
 import type { ContactData, CourseDetail, TrialOffer as TrialOfferData } from '@/content/types'
 import { openGraphWithImage } from '@/lib/metadata'
 import { isValidSlug, routes } from '@/lib/routes'
+import { textLines } from '@/lib/text'
 
 interface CoursePageProps {
   params: Promise<{ slug: string }>
@@ -117,7 +118,8 @@ export async function generateMetadata({ params }: CoursePageProps): Promise<Met
   if (!course) return leaveMissingCourse(slug)
   return {
     title: course.seo.title ? { absolute: course.seo.title } : course.title,
-    description: course.seo.description ?? (course.hero.lead || undefined),
+    // The lead's first paragraph: the whole multi-paragraph lead is too long for a description.
+    description: course.seo.description ?? textLines(course.hero.lead)[0],
     alternates: { canonical: routes.course(course.slug) },
     openGraph: openGraphWithImage(course.seo.image ?? course.hero.image),
   }

@@ -142,7 +142,7 @@ const TERMS: readonly (readonly [string, string])[] = [
     '2. Gesundheit',
     'Gesundheitliche Beschwerden oder körperliche Einschränkungen bitte vor der Stunde mitteilen.',
   ],
-  ['3. 10er-Karte', 'Die 10er-Karte ist 14 Wochen gültig.'],
+  ['3. 10er-Karte', 'Die 10er-Karte ist 12 Wochen gültig.'],
   ['4. Absagen', 'Absagen sind bis 5 Stunden vor Kursbeginn kostenfrei.'],
   ['5. Probestunden', 'Probestunden sind kostenpflichtig.'],
   ['6. Änderungen', 'Änderungen von Kurszeiten und Kursleitung bleiben vorbehalten.'],

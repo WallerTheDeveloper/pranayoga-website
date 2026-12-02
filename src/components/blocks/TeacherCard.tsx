@@ -16,7 +16,23 @@ interface TeacherCardProps {
   headingId?: string
 }
 
-/** Liudmyla's portrait, bio, quote and her Yoga Alliance seals. */
+/** One subheading with its paragraphs ("Über mich", "Meine Philosophie"). */
+function TeacherText({ heading, paragraphs }: { heading: string; paragraphs: readonly string[] }) {
+  return (
+    <div className={styles.text}>
+      <Heading as="h3" size="cardWide">
+        {heading}
+      </Heading>
+      {paragraphs.map((paragraph, index) => (
+        <p key={`${index}-${paragraph}`} className={styles.bio}>
+          {paragraph}
+        </p>
+      ))}
+    </div>
+  )
+}
+
+/** Liudmyla's portrait, Über mich and Meine Philosophie, quote and her Yoga Alliance seals. */
 export function TeacherCard({ copy, images, headingId }: TeacherCardProps) {
   return (
     <div className={styles.split}>
@@ -32,12 +48,8 @@ export function TeacherCard({ copy, images, headingId }: TeacherCardProps) {
           <Heading as="h2" size="section" id={headingId}>
             {copy.name}
           </Heading>
-          <p className={styles.experience}>{copy.experience}</p>
-          {copy.bio.map((paragraph, index) => (
-            <p key={`${index}-${paragraph}`} className={styles.bio}>
-              {paragraph}
-            </p>
-          ))}
+          <TeacherText heading={copy.bioHeading} paragraphs={copy.bio} />
+          <TeacherText heading={copy.philosophyHeading} paragraphs={copy.philosophy} />
         </div>
         <blockquote className={styles.quote}>
           <QuoteMark color="var(--color-clay)" className={styles.quoteMark} />

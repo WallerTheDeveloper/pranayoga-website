@@ -418,7 +418,9 @@ The image reads the address at runtime, so no rebuild is needed.
 courses, price groups, Yogaausbildung, Seitentexte, the WhatsApp and EasyWeek links, the
 privacy outline heading, the contract PDF and a redirect. It uploads the new images from
 `seed/images/`, deletes the retired flyer download and finally switches the client's account to
-`editor`. The values come from the seed data and the copy modules.
+`editor`. The values come from the seed data and the copy modules. Migration
+`teacher_philosophy` (new Seitentexte field "Meine Philosophie", the "Erfahrung" field dropped)
+runs on deploy, before the script.
 
 - **It overwrites.** Every text it touches goes back to the round-1 wording, also where someone
   changed it in the admin. Course photos, alt texts, course times and the training months stay.

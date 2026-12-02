@@ -153,12 +153,13 @@ export const seedCourses: SeedCourse[] = [
     icon: 'back',
     tagline: 'Für die Generation 50 Plus',
     badge: { text: '50 Plus', tone: 'light' },
-    cardTeaser: 'Den Rücken stärken, Verspannungen lösen und die Beweglichkeit fördern.',
+    // Her card text (2026-12-02).
+    cardTeaser: 'Den Rücken stärken, Verspannungen lösen und Rückenschmerzen vorbeugen.',
     cardImage: 'back-shoulder-stand-window.jpg',
     hero: {
       eyebrow: 'Kurs · 50 Plus',
-      // Her text ended at "…und Rückenschmerzen"; completed as agreed (round 1).
-      lead: 'Den Rücken stärken, Verspannungen lösen und Rückenschmerzen vorbeugen.',
+      // Exactly as she wrote it, without "vorbeugen." (user, 2026-12-02; round 1 had completed it).
+      lead: 'Den Rücken stärken, Verspannungen lösen und Rückenschmerzen',
       audienceLabel: 'Generation 50+',
       image: 'back-bridge-wooden-floor.jpg',
       secondaryImage: 'back-spine-model.jpg',
@@ -312,15 +313,19 @@ export const seedCourses: SeedCourse[] = [
     icon: 'teens',
     tagline: 'Neuer Gruppenkurs',
     badge: { text: 'Demnächst', tone: 'dark' },
-    cardTeaser:
-      'Körper und Psyche verbinden, emotionale Spannungen lösen und die eigene Lebenskraft entdecken.',
+    // Her card text (2026-12-02), the same as the announcement.
+    cardTeaser: 'Erwecke deine Lebensenergie.',
     // Existing photos until she sends her own (round 1).
     cardImage: 'hatha-calm-stretch-studio.jpg',
     announcement: 'Erwecke deine Lebensenergie.',
     hero: {
       eyebrow: 'Neuer Gruppenkurs',
-      // Her introduction up to the 320-character limit; the rest opens "Weitere Infos".
-      lead: 'Ein Gruppenkurs nach meiner eigenen Methode, die Yogatherapie mit moderner Psychologie verbindet. Im Kurs verbinden wir Körperarbeit, Atmung und Aufmerksamkeit mit Selbstreflexion und Emotionsregulation. Wir lernen, körperliche Reaktionen wahrzunehmen und über das Körpererleben mit innerer Anspannung umzugehen.',
+      // Her introduction, one paragraph per line; the Prana paragraph moved up from "Weitere
+      // Infos" (2026-12-02).
+      lead: [
+        'Ein Gruppenkurs nach meiner eigenen Methode, die Yogatherapie mit moderner Psychologie verbindet. Im Kurs verbinden wir Körperarbeit, Atmung und Aufmerksamkeit mit Selbstreflexion und Emotionsregulation. Wir lernen, körperliche Reaktionen wahrzunehmen und über das Körpererleben mit innerer Anspannung umzugehen.',
+        'In der Yogatradition bezeichnet Prana die Lebensenergie. Energieblockaden gelten in dieser Tradition als Hindernisse für ihren freien Fluss. Mit bewusster Atmung und Aufmerksamkeit für den Körper lernen wir, Anspannung wahrzunehmen und sie nach und nach loszulassen.',
+      ].join('\n'),
       audienceLabel: 'Erwachsene',
       image: 'hatha-seated-from-above.jpg',
       secondaryImage: 'hatha-calm-stretch-studio.jpg',
@@ -354,7 +359,6 @@ export const seedCourses: SeedCourse[] = [
     moreInfo: {
       heading: 'Was dich in dieser Yogastunde erwartet',
       paragraphs: [
-        'In der Yogatradition bezeichnet Prana die Lebensenergie. Energieblockaden gelten in dieser Tradition als Hindernisse für ihren freien Fluss. Mit bewusster Atmung und Aufmerksamkeit für den Körper lernen wir, Anspannung wahrzunehmen und sie nach und nach loszulassen.',
         'Der Kurs findet in der Gruppe statt und hat einen therapeutischen Schwerpunkt. Wir nehmen uns mehr Zeit für Pranayama (Atemübungen), achtsam ausgeführte Asanas und Meditation in Shavasana. Mantrasingen oder tibetische Klangschalen ergänzen die Praxis.',
         'Während der Praxis bleiben wir im Austausch. Ich begleite dich einfühlsam dabei, auf deinen Körper zu hören und wahrzunehmen, was du gerade fühlst.',
         'Ich lade Sie herzlich zum Kurs in meiner Prana Yoga Studio in Essen ein.',

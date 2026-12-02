@@ -20,6 +20,7 @@ import { ensureMedia } from '../../../scripts/content/round-1/media'
 import { matchGroup, updatePriceGroups } from '../../../scripts/content/round-1/prices'
 import { redirectTarget, updateRedirects } from '../../../scripts/content/round-1/redirects'
 import { makeClientEditor } from '../../../scripts/content/round-1/users'
+import { teacherCopy } from '@/content/copy/teacher'
 
 const SEED_DIR = path.resolve(__dirname, '../../../seed')
 const CONTRACT = path.join(SEED_DIR, 'downloads', 'prana-yoga-vertrag.pdf')
@@ -246,6 +247,23 @@ describe('global patches', () => {
       .certificates
     expect(certificates[0]).toMatchObject({ id: 'c1', alt: 'Eigener Alt' })
     expect(certificates[1]?.alt).toBeNull()
+  })
+
+  it('sets her flyer on Preise and fills Meine Philosophie (2026-12-02)', () => {
+    const ctx = refsContext()
+    const patch = pageTextsPatch(
+      { home: { teacherBio: [{ id: 'b1', text: 'alt' }] }, pricing: { termsImage: 77 } },
+      ctx,
+    )
+    expect((patch.pricing as { termsImage: unknown }).termsImage).toBe(
+      ctx.mediaIds.get('pricing-terms.jpg'),
+    )
+    const home = patch.home as Record<string, unknown>
+    expect(home).not.toHaveProperty('teacherExperience')
+    expect((home.teacherPhilosophy as { text: string }[]).map((row) => row.text)).toEqual(
+      teacherCopy.philosophy,
+    )
+    expect((home.teacherBio as { id?: string }[])[0]?.id).toBe('b1')
   })
 
   it('sets the chat and EasyWeek links and keeps the other settings', () => {

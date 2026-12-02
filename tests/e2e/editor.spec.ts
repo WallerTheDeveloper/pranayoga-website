@@ -5,8 +5,8 @@ import { E2E_EDITOR } from './constants'
 
 /**
  * The client's cut-down admin (docs/PLAN.md "Access & permissions", Phase 5): she sees Kurse,
- * Preisgruppen, Bilder and Yogaausbildung only, never a read-only field, and in price groups only
- * the amounts. The editor account is created here through the admin API and deleted afterwards.
+ * Preisgruppen, Bilder, Yogaausbildung and Seitentexte only (there just the Teilnahmebedingungen
+ * image), never a read-only field, and in price groups only the amounts. The editor account is created here through the admin API and deleted afterwards.
  */
 
 test.describe.configure({ mode: 'serial' })
@@ -77,7 +77,9 @@ test.afterAll(async ({ request }) => {
   }
 })
 
-test('the editor sees only Kurse, Preisgruppen, Bilder and Yogaausbildung', async ({ page }) => {
+test('the editor sees only Kurse, Preisgruppen, Bilder, Yogaausbildung and Seitentexte', async ({
+  page,
+}) => {
   await logInAsEditor(page)
   await page.goto('/admin/')
   const navIds = await page
@@ -85,6 +87,7 @@ test('the editor sees only Kurse, Preisgruppen, Bilder and Yogaausbildung', asyn
     .evaluateAll((links) => links.map((link) => link.id).sort())
   expect(navIds).toEqual([
     'nav-courses',
+    'nav-global-page-texts',
     'nav-global-teacher-training',
     'nav-media',
     'nav-price-groups',
@@ -106,6 +109,14 @@ test('no read-only field appears in her forms', async ({ page }) => {
   await page.goto('/admin/globals/teacher-training/')
   await expect(page.locator('#field-price')).toBeVisible()
   await expect(page.locator('#field-teaser__heading')).toHaveCount(0)
+  await expectNoReadOnlyField(page)
+
+  // Seitentexte: only the Preise tab, and in it only the Teilnahmebedingungen image.
+  await page.goto('/admin/globals/page-texts/')
+  await expect(page.locator('#field-pricing__termsImage')).toBeVisible()
+  await expect(page.locator('.tabs-field__tab-button:visible')).toHaveText(['Preise'])
+  await expect(page.locator('#field-pricing__heroLead')).toHaveCount(0)
+  await expect(page.locator('#field-home__heroLead')).toHaveCount(0)
   await expectNoReadOnlyField(page)
 
   await page.goto('/admin/account/')
@@ -164,7 +175,6 @@ test('hidden collections and globals are closed to her', async ({ page, request 
     request.post('/api/reviews/', { headers, data: { author: 'X', text: 'Y' } }),
     request.post('/api/globals/business-settings/', { headers, data: {} }),
     request.post('/api/globals/technical-settings/', { headers, data: {} }),
-    request.post('/api/globals/page-texts/', { headers, data: {} }),
     request.delete(`/api/courses/${originalGroup!.id}/`, { headers }),
   ]
   for (const response of await Promise.all(writes)) {
@@ -177,7 +187,6 @@ test('hidden collections and globals are closed to her', async ({ page, request 
     '/admin/collections/reviews/',
     '/admin/collections/users/',
     '/admin/globals/business-settings/',
-    '/admin/globals/page-texts/',
   ]) {
     const response = await page.goto(path)
     expect(response?.status(), path).toBe(404)

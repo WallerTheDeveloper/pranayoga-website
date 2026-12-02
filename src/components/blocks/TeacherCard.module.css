@@ -1,4 +1,4 @@
-/* Teacher section: portrait left, bio, quote and Yoga Alliance seals right (design `.split`). */
+/* Teacher section: portrait left; Über mich, Meine Philosophie, quote and seals right (`.split`). */
 .split {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -25,10 +25,12 @@
   gap: 16px;
 }
 
-.experience {
-  margin: 0;
-  font-size: var(--text-lead);
-  line-height: var(--leading-lead);
+/* "Über mich" or "Meine Philosophie" with its paragraphs. */
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
 }
 
 .bio {

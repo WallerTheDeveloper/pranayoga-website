@@ -1,5 +1,7 @@
-import type { ArrayField, Field, PayloadRequest } from 'payload'
+import type { ArrayField, Condition, Field, PayloadRequest, TabsField } from 'payload'
 import { describe, expect, it } from 'vitest'
+
+import { globalRestoreForAdminsOnly } from '@/access/restore'
 
 import { aboutCopy } from '@/content/copy/about'
 import { homeCopy } from '@/content/copy/home'
@@ -7,7 +9,7 @@ import { teacherCopy } from '@/content/copy/teacher'
 import { PageTexts } from '@/globals/pageTexts'
 import { PAGE_TEXT_DEFAULTS } from '@/globals/pageTexts/defaults'
 
-/** The Seitentexte global's config: defaults that fit their fields, and admin-only access. */
+/** The Seitentexte global's config: defaults that fit their fields, and who may change what. */
 
 interface Leaf {
   path: string
@@ -31,6 +33,34 @@ function leaves(fields: readonly Field[], prefix = ''): Leaf[] {
 }
 
 const ALL = leaves(PageTexts.fields)
+
+const EDITOR = { id: 2, role: 'editor' }
+
+function passes(condition: Condition | undefined, user: unknown): boolean {
+  return condition ? Boolean(condition({}, {}, { user } as never)) : true
+}
+
+function mayUpdate(field: Field, user: unknown): boolean {
+  const update = 'access' in field ? field.access?.update : undefined
+  return update ? Boolean(update({ req: { user } } as never)) : true
+}
+
+/** The value paths `user` may update: no field access on the field or a group above it denies. */
+function editorPaths(fields: readonly Field[], user: unknown = EDITOR, prefix = ''): string[] {
+  return fields.flatMap((field): string[] => {
+    if (field.type === 'tabs') {
+      return field.tabs.flatMap((tab) =>
+        editorPaths(tab.fields, user, 'name' in tab && tab.name ? `${prefix}${tab.name}.` : prefix),
+      )
+    }
+    if (field.type === 'row' || field.type === 'collapsible') {
+      return editorPaths(field.fields, user, prefix)
+    }
+    if (!('name' in field) || !field.name || !mayUpdate(field, user)) return []
+    if (field.type === 'group') return editorPaths(field.fields, user, `${prefix}${field.name}.`)
+    return [`${prefix}${field.name}`]
+  })
+}
 const byPath = new Map(ALL.map((leaf) => [leaf.path, leaf.field]))
 
 /** Texts whose code copy is empty: nothing shows until the admin fills them in. */
@@ -66,6 +96,7 @@ describe('Seitentexte defaults', () => {
     )
     expect(lists.map((leaf) => leaf.path)).toEqual([
       'home.teacherBio',
+      'home.teacherPhilosophy',
       'about.storyParagraphs',
       'about.storyFacts',
     ])
@@ -104,6 +135,10 @@ describe('Seitentexte defaults', () => {
   it('takes the defaults from the code copy', () => {
     expect(PAGE_TEXT_DEFAULTS.home.heroHeading).toEqual(homeCopy.hero.heading)
     expect(PAGE_TEXT_DEFAULTS.home.teacherBio).toEqual(teacherCopy.bio.map((text) => ({ text })))
+    expect(PAGE_TEXT_DEFAULTS.home.teacherPhilosophy).toEqual(
+      teacherCopy.philosophy.map((text) => ({ text })),
+    )
+    expect(byPath.get('home.teacherExperience')).toBeUndefined()
     expect(PAGE_TEXT_DEFAULTS.about.philosophy).toEqual({
       text: aboutCopy.philosophy.quote,
       accent: aboutCopy.philosophy.accent,
@@ -120,14 +155,43 @@ describe('Seitentexte access', () => {
   const admin = { id: 1, role: 'admin' }
   const editor = { id: 2, role: 'editor' }
 
-  it('is admin only and hidden from the editor', () => {
+  it('opens the global to the editor, with old versions restored by admins only', () => {
     const access = PageTexts.access!
     expect(access.update!(args(admin) as never)).toBe(true)
-    expect(access.update!(args(editor) as never)).toBe(false)
-    expect(access.readVersions!(args(editor) as never)).toBe(false)
-    const hidden = PageTexts.admin!.hidden as (args: { user: unknown }) => boolean
-    expect(hidden({ user: editor })).toBe(true)
-    expect(hidden({ user: admin })).toBe(false)
+    expect(access.update!(args(editor) as never)).toBe(true)
+    expect(access.readVersions!(args(editor) as never)).toBe(true)
+    expect(PageTexts.admin?.hidden).toBeUndefined()
+    const hooks = PageTexts.hooks?.beforeOperation ?? []
+    expect(hooks).toContain(globalRestoreForAdminsOnly)
+  })
+
+  it('lets the editor change only the Teilnahmebedingungen image', () => {
+    expect(editorPaths(PageTexts.fields)).toEqual(['pricing.termsImage'])
+    // Admins may change everything.
+    expect(editorPaths(PageTexts.fields, admin)).toEqual(ALL.map((leaf) => leaf.path))
+  })
+
+  it('shows her only the Preise tab, and in it only the image', () => {
+    const tabs = (PageTexts.fields[0] as TabsField).tabs
+    const shown = (user: unknown) =>
+      tabs
+        .filter((tab) => passes(tab.admin?.condition, user))
+        .map((tab) => ('name' in tab ? tab.name : ''))
+    expect(shown(editor)).toEqual(['pricing'])
+    expect(shown(admin)).toEqual([
+      'home',
+      'courses',
+      'coursePages',
+      'about',
+      'training',
+      'pricing',
+      'contact',
+    ])
+    const pricing = tabs.find((tab) => 'name' in tab && tab.name === 'pricing')!
+    const fieldsShown = pricing.fields
+      .filter((field) => passes(field.admin?.condition, editor))
+      .map((field) => ('name' in field ? field.name : field.type))
+    expect(fieldsShown).toEqual(['termsImage'])
   })
 
   it('lets visitors read only the published version', () => {

@@ -177,6 +177,9 @@ export interface Course {
      * e.g. "Kurs · sanft"
      */
     eyebrow?: string | null;
+    /**
+     * One line = one paragraph. The first line is also the search engine description when SEO has none.
+     */
     lead: string;
     audienceLabel?: string | null;
     /**
@@ -1103,13 +1106,18 @@ export interface PageText {
       accent?: string | null;
     };
     /**
-     * When empty, the default text is shown.
-     */
-    teacherExperience?: string | null;
-    /**
      * With no entries, the default text is shown.
      */
     teacherBio?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * With no entries, the default text is shown.
+     */
+    teacherPhilosophy?:
       | {
           text: string;
           id?: string | null;
@@ -1309,7 +1317,7 @@ export interface PageText {
      */
     contractText?: string | null;
     /**
-     * At the bottom of the pricing page. Empty = the text below instead.
+     * At the bottom of the pricing page. Empty = the terms as text instead.
      */
     termsImage?: (number | null) | Media;
     /**
@@ -1578,8 +1586,13 @@ export interface PageTextsSelect<T extends boolean = true> {
               text?: T;
               accent?: T;
             };
-        teacherExperience?: T;
         teacherBio?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        teacherPhilosophy?:
           | T
           | {
               text?: T;

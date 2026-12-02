@@ -157,7 +157,6 @@ describe('editor: hidden collections and globals', () => {
   const hiddenGlobals: readonly GlobalSlug[] = [
     'business-settings',
     'legal-notice',
-    'page-texts',
     'privacy-policy',
     'technical-settings',
   ]

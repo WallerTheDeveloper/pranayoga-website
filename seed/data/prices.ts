@@ -97,7 +97,7 @@ export const seedPriceGroups: SeedPriceGroup[] = [
         name: '10er-Karte',
         price: 200,
         unit: 'für 10 Stunden',
-        inclusions: inclusions(ANY_COURSE, '14 Wochen gültig'),
+        inclusions: inclusions(ANY_COURSE, '12 Wochen gültig'),
         action: 'signup',
         showInSignupForm: true,
       }),

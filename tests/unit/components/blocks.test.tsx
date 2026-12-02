@@ -152,6 +152,25 @@ describe('section blocks', () => {
     )
   })
 
+  it('TeacherCard shows "Über mich" and "Meine Philosophie" with their texts, no experience line', () => {
+    const copy = {
+      ...teacherCopyView(),
+      bio: ['Über mich, Absatz.'],
+      philosophy: ['Philosophie eins.', 'Philosophie zwei.'],
+    }
+    render(<TeacherCard copy={copy} images={copyImages()} />)
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+      'Über mich',
+      'Meine Philosophie',
+    ])
+    const philosophy = screen.getByRole('heading', { level: 3, name: 'Meine Philosophie' })
+    expect(philosophy.parentElement).toHaveTextContent('Philosophie eins.Philosophie zwei.')
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'Über mich' }).parentElement,
+    ).toHaveTextContent('Über mich, Absatz.')
+    expect(screen.queryByText(/Praxiserfahrung/)).toBeNull()
+  })
+
   it('TeacherCard tolerates missing images', () => {
     const { container } = render(
       <TeacherCard copy={teacherCopyView(sealViews(false))} images={copyImages(false)} />,
