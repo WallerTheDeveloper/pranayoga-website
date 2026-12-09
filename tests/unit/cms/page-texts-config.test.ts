@@ -125,12 +125,20 @@ describe('Seitentexte defaults', () => {
       'training.accreditations',
       'training.certificateImage',
       'courses.timesImage',
+      'about.travelImages',
       'pricing.terms',
     ]) {
       const field = byPath.get(path)
       expect(field, path).toBeDefined()
       expect((field as { defaultValue?: unknown }).defaultValue, path).toBeUndefined()
     }
+  })
+
+  it('holds exactly four Yoga unterwegs photos, each required', () => {
+    const travel = byPath.get('about.travelImages') as ArrayField
+    expect(travel).toMatchObject({ type: 'array', minRows: 4, maxRows: 4 })
+    const image = travel.fields.find((child) => 'name' in child && child.name === 'image')
+    expect(image).toMatchObject({ type: 'upload', relationTo: 'media', required: true })
   })
 
   it('takes the defaults from the code copy', () => {
@@ -166,19 +174,23 @@ describe('Seitentexte access', () => {
     expect(hooks).toContain(globalRestoreForAdminsOnly)
   })
 
-  it('lets the editor change only the Kurszeiten and Teilnahmebedingungen images', () => {
-    expect(editorPaths(PageTexts.fields)).toEqual(['courses.timesImage', 'pricing.termsImage'])
+  it('lets the editor change only the Kurszeiten, Yoga unterwegs and Teilnahmebedingungen images', () => {
+    expect(editorPaths(PageTexts.fields)).toEqual([
+      'courses.timesImage',
+      'about.travelImages',
+      'pricing.termsImage',
+    ])
     // Admins may change everything.
     expect(editorPaths(PageTexts.fields, admin)).toEqual(ALL.map((leaf) => leaf.path))
   })
 
-  it('shows her only the Kurse and Preise tabs, and in each only its image', () => {
+  it('shows her only the Kurse, Über uns and Preise tabs, and in each only its images', () => {
     const tabs = (PageTexts.fields[0] as TabsField).tabs
     const shown = (user: unknown) =>
       tabs
         .filter((tab) => passes(tab.admin?.condition, user))
         .map((tab) => ('name' in tab ? tab.name : ''))
-    expect(shown(editor)).toEqual(['courses', 'pricing'])
+    expect(shown(editor)).toEqual(['courses', 'about', 'pricing'])
     expect(shown(admin)).toEqual([
       'home',
       'courses',
@@ -194,6 +206,7 @@ describe('Seitentexte access', () => {
         .fields.filter((field) => passes(field.admin?.condition, editor))
         .map((field) => ('name' in field ? field.name : field.type))
     expect(fieldsShown('courses')).toEqual(['timesImage'])
+    expect(fieldsShown('about')).toEqual(['travelImages'])
     expect(fieldsShown('pricing')).toEqual(['termsImage'])
   })
 

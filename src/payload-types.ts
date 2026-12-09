@@ -456,7 +456,7 @@ export interface User {
   id: number;
   name?: string | null;
   /**
-   * Editor: courses, prices, images and teacher training. Admin: everything.
+   * Editor: courses, prices, teacher training and some page images; images only through the image fields. Admin: everything.
    */
   role?: ('admin' | 'editor') | null;
   updatedAt: string;
@@ -1221,6 +1221,18 @@ export interface PageText {
         }[]
       | null;
     /**
+     * On the About page under “Yoga unterwegs”: four photos side by side, in this order. To swap one, choose or upload another image in its row. Please describe what the photo shows in the image’s alt text.
+     */
+    travelImages?:
+      | {
+          /**
+           * Card image: shorter side at least 440 pixels.
+           */
+          image: number | Media;
+          id?: string | null;
+        }[]
+      | null;
+    /**
      * The italic part comes last. When the text is empty, the default text is shown; the italic part may stay empty.
      */
     philosophy?: {
@@ -1646,6 +1658,12 @@ export interface PageTextsSelect<T extends boolean = true> {
           | {
               value?: T;
               label?: T;
+              id?: T;
+            };
+        travelImages?:
+          | T
+          | {
+              image?: T;
               id?: T;
             };
         philosophy?:

@@ -2,6 +2,7 @@ import {
   pageTextImages,
   SEED_ACCREDITATIONS,
   SEED_CERTIFICATES,
+  SEED_TRAVEL_IMAGES,
   seedPricingTerms,
 } from '../../../seed/data/pageTexts'
 import type { MediaRefs } from '../../../seed/steps/context'
@@ -55,6 +56,16 @@ describe('seed Seitentexte images', () => {
     expect(files).toContain('certificate-sample-teacher-training.jpg')
     expect(files).toContain('pricing-terms.jpg')
     expect(files).toContain('courses-schedule.jpg')
+    for (const file of SEED_TRAVEL_IMAGES) expect(files).toContain(file)
+  })
+
+  it('has her four new Yoga unterwegs photos, in her order (2026-12-09)', () => {
+    expect(SEED_TRAVEL_IMAGES).toEqual([
+      'about-grass-arm-behind-head.jpg',
+      'about-studio-balance-window.jpg',
+      'about-grass-over-shoulder.jpg',
+      'about-studio-raised-leg.jpg',
+    ])
   })
 })
 
@@ -75,6 +86,18 @@ describe('seed Seitentexte data', () => {
     expect(data.courses?.timesImage).toBe(1)
     expect(data.courses?.timesHeading).toBe(coursesCopy.times.heading)
     expect(data.courses?.timesText).toBe(coursesCopy.times.text)
+  })
+
+  it('sets the four Yoga unterwegs photos in order (2026-12-09)', () => {
+    const ids: MediaRefs = {
+      mediaIds: new Map(pageTextImages().map((file, index) => [file, index + 1])),
+    }
+    const data = pageTextsData(ids)
+    expect(data.about?.travelImages?.map((row) => row.image)).toEqual(
+      SEED_TRAVEL_IMAGES.map((file) => ids.mediaIds.get(file)),
+    )
+    // The certificates on the same tab stay.
+    expect(data.about?.certificates).toHaveLength(SEED_CERTIFICATES.length)
   })
 
   it('fills Über mich and Meine Philosophie from the code copy', () => {

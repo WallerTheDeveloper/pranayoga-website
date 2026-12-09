@@ -2,7 +2,7 @@ import path from 'node:path'
 
 import { APIError, type CollectionBeforeDeleteHook, type CollectionConfig } from 'payload'
 
-import { anyone, isAdmin, isLoggedIn } from '@/access'
+import { anyone, hiddenFromEditor, isAdmin, isLoggedIn } from '@/access'
 import { collectionCacheHooks } from '@/cache/hooks'
 import { CACHE_TAGS } from '@/cache/tags'
 import { COPY_MEDIA_PLACES } from '@/content/copy/mediaRefs'
@@ -50,6 +50,9 @@ export const Media: CollectionConfig = {
     group: ADMIN_GROUPS.content,
     useAsTitle: 'alt',
     defaultColumns: ['filename', 'alt', 'width', 'height', 'updatedAt'],
+    // The library alone made no sense to the client (2026-12-09): she changes images in the image
+    // fields of the pages. Their pickers open the library even while it is hidden.
+    hidden: hiddenFromEditor,
   },
   access: {
     read: anyone,

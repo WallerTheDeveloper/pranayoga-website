@@ -333,6 +333,26 @@ describe('media in use', () => {
     }
   })
 
+  it('refuses to delete a Yoga unterwegs photo on Über uns (2026-12-09)', async () => {
+    const photo = await uploadImage(payload, 700, 900, 'int-travel.jpg')
+    // A draft: publishing would also validate whatever else the shared test DB holds.
+    const setTravelImages = (images: number[]) =>
+      payload.updateGlobal({
+        slug: 'page-texts',
+        data: { about: { travelImages: images.map((image) => ({ image })) } },
+        draft: true,
+        ...SYSTEM,
+      })
+    await setTravelImages([photo, photo, photo, photo])
+    try {
+      await expect(payload.delete({ collection: 'media', id: photo, ...SYSTEM })).rejects.toThrow(
+        /page-texts/,
+      )
+    } finally {
+      await setTravelImages([])
+    }
+  })
+
   it('refuses to delete an image the copy modules reference by name', async () => {
     const copyImage = await uploadImage(payload, 700, 900, 'liudmyla-studio-window.jpg')
     await expect(payload.delete({ collection: 'media', id: copyImage, ...SYSTEM })).rejects.toThrow(

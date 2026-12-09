@@ -65,8 +65,8 @@ export const Users: CollectionConfig = {
       admin: {
         position: 'sidebar',
         description: label(
-          'Redaktion: Kurse, Preise, Bilder und Yogaausbildung. Administration: alles.',
-          'Editor: courses, prices, images and teacher training. Admin: everything.',
+          'Redaktion: Kurse, Preise, Yogaausbildung und einzelne Seitenbilder; Bilder nur über die Bildfelder. Administration: alles.',
+          'Editor: courses, prices, teacher training and some page images; images only through the image fields. Admin: everything.',
         ),
       },
     }),

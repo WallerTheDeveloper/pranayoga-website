@@ -271,40 +271,28 @@
       "pages": ["course:yoga-sport-balance"]
     },
     {
-      "blob": "d0eefb668f593d1d495c4f6b61c915d6",
-      "file": "about-beach-handstand.jpg",
-      "alt": "Handstand am Strand.",
-      "pages": ["about"],
-      "focal": {
-        "x": 50,
-        "y": 35
-      }
-    },
-    {
-      "blob": "89240da410fd699635f98cd59ffe58ca",
-      "file": "about-cliff-standing-balance.jpg",
-      "alt": "Standwaage auf einer Klippe über dem Meer.",
+      "file": "about-grass-arm-behind-head.jpg",
+      "alt": "Armdehnung hinter dem Kopf, im Sitzen auf der Matte im hohen Gras.",
       "pages": ["about"]
     },
     {
-      "blob": "5b9d3ac4465760364854a6f2c60ebd1a",
-      "file": "about-beach-side-plank.jpg",
-      "alt": "Seitstütz mit gestrecktem Bein auf einer Matte am Strand.",
+      "file": "about-studio-balance-window.jpg",
+      "alt": "Balance auf einem Bein in der Hocke, die Hände vor der Brust gefaltet, im Studio vor großen Fenstern.",
       "pages": ["about"],
       "focal": {
-        "x": 30,
-        "y": 50
+        "x": 50,
+        "y": 70
       }
     },
     {
-      "blob": "3ea65d14f98ace03066a6d2e3b48c987",
-      "file": "about-beach-arm-balance.jpg",
-      "alt": "Armbalance auf einer Matte am Strand.",
-      "pages": ["about"],
-      "focal": {
-        "x": 45,
-        "y": 50
-      }
+      "file": "about-grass-over-shoulder.jpg",
+      "alt": "Porträt von der Seite im hohen Gras, der Blick über die Schulter gesenkt.",
+      "pages": ["about"]
+    },
+    {
+      "file": "about-studio-raised-leg.jpg",
+      "alt": "Sitzende Dehnung mit nach oben gestrecktem Bein, im Studio auf dem Holzboden.",
+      "pages": ["about"]
     },
     {
       "blob": "b3ebb4ab7dcfaea16b6e6fe8ed60f404",

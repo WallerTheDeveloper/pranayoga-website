@@ -7,6 +7,7 @@ import {
   SEED_PRICING_TERMS_IMAGE,
   SEED_SAMPLE_CERTIFICATE,
   SEED_SEALS,
+  SEED_TRAVEL_IMAGES,
   seedPricingTerms,
   type SeedCertificate,
 } from '../data/pageTexts'
@@ -25,7 +26,7 @@ function captionedImages(ctx: MediaRefs, images: readonly SeedCertificate[]) {
 /**
  * The whole Seitentexte global: every text at its default (the code copy), so a re-run resets
  * admin edits like the rest of the seed, plus the seals, certificates, accreditations, sample
- * certificate, Teilnahmebedingungen and the weekly schedule on Kurse.
+ * certificate, Teilnahmebedingungen, the weekly schedule on Kurse and the Yoga unterwegs photos.
  */
 export function pageTextsData(ctx: MediaRefs): PageTextData {
   const base = pageTextDefaultsData()
@@ -40,7 +41,11 @@ export function pageTextsData(ctx: MediaRefs): PageTextData {
       })),
     },
     courses: { ...base.courses, timesImage: mediaId(ctx, SEED_COURSE_SCHEDULE_IMAGE) },
-    about: { ...base.about, certificates: captionedImages(ctx, SEED_CERTIFICATES) },
+    about: {
+      ...base.about,
+      travelImages: SEED_TRAVEL_IMAGES.map((file) => ({ image: mediaId(ctx, file) })),
+      certificates: captionedImages(ctx, SEED_CERTIFICATES),
+    },
     training: {
       ...base.training,
       accreditations: captionedImages(ctx, SEED_ACCREDITATIONS),

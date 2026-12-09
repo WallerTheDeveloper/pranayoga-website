@@ -45,14 +45,9 @@ export const aboutCopy = {
       },
     ],
   },
+  // The photos are Seitentexte images (Über uns → Yoga unterwegs).
   gallery: {
     heading: 'Yoga unterwegs',
-    images: [
-      'galleryBeachHandstand',
-      'galleryCliffBalance',
-      'galleryBeachSidePlank',
-      'galleryBeachArmBalance',
-    ] as const satisfies readonly CopyMediaKey[],
   },
   philosophy: {
     eyebrow: 'Lebensphilosophie',

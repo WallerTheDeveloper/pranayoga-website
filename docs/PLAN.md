@@ -128,11 +128,11 @@ Through Phase 4 every admin user could do everything. From Phase 5 there are two
   - **Kurse:** create, edit, publish and unpublish. No delete.
   - **Preise:** change amounts only (`blocks[].price`). A price group shows her only its lines, labelled by name and unit, each with just the amount field. No adding, removing or reordering lines; no creating or deleting groups. We add new price lines.
   - **Yogaausbildung:** `price`, `deposit`, `membershipDiscount`, the curriculum image and the flyer image. Everything else is hidden from her, including the start and end months.
-  - **Seitentexte:** only the Teilnahmebedingungen image (`pricing.termsImage`), so she can swap her flyer herself (user, 2026-12-02). She sees only the Preise tab with that one field. Every other tab is hidden and every other field is admin only. Old versions are restored by admins only, as on Yogaausbildung.
-  - **Medien:** upload and edit. No delete.
+  - **Seitentexte:** only her images: Kurszeiten (`courses.timesImage`, 2026-12-09), Yoga unterwegs (`about.travelImages`, 2026-12-09) and Teilnahmebedingungen (`pricing.termsImage`, 2026-12-02), so she can swap them herself. She sees only the Kurse, Über uns and Preise tabs, each with only its images. Every other tab is hidden and every other field is admin only. Old versions are restored by admins only, as on Yogaausbildung.
+  - **Medien:** only through her image fields: choose an image, upload a new one, edit its alt text. No delete. The "Bilder" library itself is hidden from her (2026-12-09): she had changed images there and expected the page to follow.
   - **Her own account:** name and password, not her role.
   - She publishes directly.
-- **Hidden from the editor:** Bewertungen, Downloads, Studio-Daten, Impressum, Datenschutz, Technik (users list, technical settings, redirects), and every Seitentexte field except the Teilnahmebedingungen image.
+- **Hidden from the editor:** Bilder (the library; her image fields still open it), Bewertungen, Downloads, Studio-Daten, Impressum, Datenschutz, Technik (users list, technical settings, redirects), and every Seitentexte field except her three images.
 
 ## Caching (decided)
 Visitors always get pages from the server cache. A publish in the admin clears exactly the affected entries right away; the next request renders the fresh content and caches it again.
@@ -1094,6 +1094,73 @@ The QR code for the accreditation gallery is cropped from her PDF.
   - **Kurse:** the note shows the schedule. Clicking it opens it larger. On a phone the image sits between the text and the button. Removing the image brings back today's note.
   - **Footer:** "… Yoga Alliance RYS-200 · E-RYT 200 …"; "Made by Intelligent Project" with only the name linked, opening in a new tab.
   - **As editor:** Seitentexte shows the Preise tab (Teilnahmebedingungen image) and the Kurse tab (Kurszeiten image only). A new image, once published, shows on Kurse.
+
+## Bilder hidden from the editor, "Yoga unterwegs" in the admin (decided 2026-12-09), ~2–3 h
+
+**Status:** built 2026-12-09 on `feat/client-last-changes`, not committed. Local dev has the photos (via `content:round-1`). Staging steps are in `docs/DEPLOY.md` ("Client's last changes").
+
+**Changed from the plan while building:**
+- **The field is written out in the tab**, not through `imageList`: its rows start expanded, so she sees the four thumbnails at once.
+- **`minRows`/`maxRows` 4 still allow an empty list.** Payload skips `minRows` on an empty optional array. So Seitentexte can be published on staging before the photos are uploaded; the gallery stays hidden until then.
+- **The balance photo has a focal point at 70 % height.** A centred 4:5 crop cut off the standing foot. The other three crop well from the centre.
+- **A new mapper helper, `toImages`,** drops rows whose image is missing or not populated. `TravelGallery` now only takes images, and an empty list hides it.
+
+**Why:** the client changed images in the "Bilder" library to update "Yoga unterwegs" on Über uns. Those photos are fixed in code (`COPY_MEDIA`), so nothing changed on the page and she was confused. The library on its own makes no sense for her.
+
+1. **"Bilder" hidden from the editor** (~30 min)
+   - **Config:** `Media` gets `admin.hidden: hiddenFromEditor`, like Bewertungen and Downloads. For her this removes the menu entry, the dashboard card and the `/admin/collections/media` pages. Admins keep everything.
+   - **Image fields keep working.** Payload's pickers inside an image field (choose an existing image, upload a new one, edit the alt text) override the hidden flag (`overrideEntityVisibility`, on by default in `ListDrawer` and `DocumentDrawer`). So access stays as it is: she may still create and update media, never delete.
+   - **Her image fields stay as before:** every course photo, the Ausbildungsplan and Flyer images, Kurszeiten (Bild), Teilnahmebedingungen (Bild), and the new Yoga unterwegs photos.
+2. **"Yoga unterwegs" photos in Seitentexte → Über uns** (~2 h)
+   - **Field:** `about.travelImages`, labelled "Yoga unterwegs (Bilder)" / "Yoga unterwegs (images)".
+     - An array of exactly 4 rows (`minRows`/`maxRows` 4). Each row is one required image, tier `card`, like today's photos.
+     - Hint: four photos side by side under "Mein Weg zum Yoga", in the list's order. Swap a photo by replacing it in its row. The image's alt text describes the photo.
+     - It sits at the top level of the tab and joins `EDITOR_FIELDS`. So she sees three Seitentexte tabs (Kurse, Über uns, Preise), each with only its image field.
+   - **Migration** `about_travel_images`: the array tables for `page_texts` and `_page_texts_v`. If a generated name passes 63 characters, the field gets a short `dbName`, as the other image lists do.
+   - **Mapper, types and page:**
+     - `about.travelImages: ImageData[]` goes through `toImage(…, 'card')`, and the Über uns copy's `gallery.images` comes from it.
+     - The `gallery*` entries leave `COPY_MEDIA`. Delete protection then comes from the field itself, because `mediaUsage` reads every upload field.
+     - `TravelGallery` is unchanged: 4:5 portrait crops, and the heading "Yoga unterwegs" stays.
+     - An empty list hides the gallery, as with the other image lists.
+   - **Her new photos** (`feedback-dont-commit/uberuns-photos/`), left to right, as the user decided:
+
+     | # | File | Shows | Seed file |
+     |---|---|---|---|
+     | 1 | `Facetune_…jpg` | sitting on the mat in the grass, arm behind her head | `about-grass-arm-behind-head.jpg` |
+     | 2 | `Foto 08.03.21…jpg` | balance pose in the studio, in front of the big windows | `about-studio-balance-window.jpg` |
+     | 3 | `2.jpg` | her back, in tall grass | `about-grass-over-shoulder.jpg` |
+     | 4 | `IMG_7600.jpg` | stretch with a raised leg, in the studio | `about-studio-raised-leg.jpg` |
+
+     - **Processing:** each photo is resized to 1600 px on the long side, saved as JPEG at about quality 85, and stripped of EXIF (camera and location data). It is turned upright from its EXIF orientation first.
+     - **Alt texts:** in German, describing each photo. They go in `seed/manifest.json`.
+   - **Seed:** the old four (`about-beach-handstand.jpg`, `about-cliff-standing-balance.jpg`, `about-beach-side-plank.jpg`, `about-beach-arm-balance.jpg`) leave `seed/images/` and the manifest. The new four are added, and `pageTextsData` fills `about.travelImages`. `content:round-1` picks them up like the Kurszeiten image.
+   - **Staging:** the old four stay in the library, unused and no longer protected. An admin can delete them later.
+
+- **Tests:**
+  - **Unit:**
+    - Media is hidden for the editor, not for an admin.
+    - `editorPaths` adds `about.travelImages`.
+    - Her tabs are Kurse, Über uns and Preise, each with only its image.
+    - The `travelImages` mapper and overlay.
+    - The Über uns copy no longer lists code photos.
+    - Seed data and the round-1 patch set the four new photos in order.
+  - **E2E, editor:**
+    - No "Bilder" in her menu, and `/admin/collections/media/` is not found for her.
+    - The Über uns tab shows only "Yoga unterwegs (Bilder)".
+    - From "Kurszeiten (Bild)" the picker still opens and lists images.
+  - **E2E, Über uns:** four photos in the new order, with their alt texts, all loaded.
+- **Run:** migration, schema push on dev, then the content script against local dev. Its dry run should list 4 uploads and `about.travelImages`; then the real run, and a dry run with `Would change: 0`. Then `pnpm test`, `pnpm e2e` and `pnpm build`.
+- **Staging:** deploy; the migration runs on start. Then either round 1, if it hasn't run there, or by hand: Seitentexte → Über uns → Yoga unterwegs (Bilder), upload the four photos in order with their alt texts, then publish. Until then the gallery is hidden. `docs/DEPLOY.md` gets these steps.
+- **Docs:** "Access & permissions" changes in two places:
+  - **Medien:** only through image fields, no library page.
+  - **Seitentexte:** her fields are Kurszeiten, Yoga unterwegs and Teilnahmebedingungen.
+- **Manual checks:**
+  - **As editor:**
+    - no "Bilder" in the menu or on the dashboard
+    - a course photo can still be swapped (choose existing, or upload new with an alt text)
+    - Über uns shows only the four photo rows, and a swapped photo appears on Über uns after publish
+  - **As admin:** "Bilder" as before.
+  - **Über uns:** the four new photos in order, sensibly cropped at 4:5 on desktop and phone.
 
 ## Verification
 - `docker compose up -d db`, then `pnpm seed`, then `pnpm dev`.

@@ -52,7 +52,7 @@ export default async function AboutPage() {
       <Section tone="sand" paper labelledBy="story-heading">
         <AboutStory copy={copy.story} headingId="story-heading" />
         <TravelGallery
-          images={copy.gallery.images.map((key) => images[key])}
+          images={copy.gallery.images}
           headingId="gallery-heading"
         />
       </Section>

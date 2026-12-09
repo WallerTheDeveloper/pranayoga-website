@@ -95,6 +95,8 @@ const FULL: Omit<PageText, 'id'> = {
     storyFacts: [{ value: '20+', label: 'Jahre' }],
     philosophy: { text: 'Wo die Lebensenergie frei fließt,', accent: 'befreit sich die Seele.' },
     certificates: [{ image: certificate, caption: 'Hatha 200', alt: 'Urkunde Hatha 200' }],
+    // The second row's image is not populated (a bare id): it is left out.
+    travelImages: [{ image: certificate }, { image: 999 }],
   },
   training: {
     heroHeading: { text: '200-Stunden-Yogalehrerausbildung', accent: 'bei Prana Yoga' },
@@ -126,7 +128,12 @@ describe('cleaning the Seitentexte', () => {
       teacherPhilosophy: [],
       seals: [],
     })
-    expect(view.about).toMatchObject({ storyParagraphs: [], storyFacts: [], certificates: [] })
+    expect(view.about).toMatchObject({
+      storyParagraphs: [],
+      storyFacts: [],
+      certificates: [],
+      travelImages: [],
+    })
     expect(view.courses).toMatchObject({ timesImage: null })
     expect(view.training).toMatchObject({ accreditations: [], certificateImage: null })
     expect(view.pricing).toMatchObject({ termsImage: null, terms: null })
@@ -224,6 +231,8 @@ describe('merging over the code copy', () => {
     expect(about.philosophy).toEqual(aboutCopy.philosophy)
     expect(about.prana).toEqual(aboutCopy.prana)
     expect(about.certificates).toEqual({ ...aboutCopy.certificates, items: [] })
+    // No code photos any more: without Seitentexte photos the gallery is empty (and hidden).
+    expect(about.gallery).toEqual({ heading: aboutCopy.gallery.heading, images: [] })
 
     const training = PAGE_COPY_OVERLAYS.teacherTraining(empty).page
     const code = teacherTrainingCopy.page
@@ -294,6 +303,8 @@ describe('merging over the code copy', () => {
 
     const about = PAGE_COPY_OVERLAYS.about(full)
     expect(about.hero.lead).toBe('Über-uns-Lead.')
+    expect(about.gallery.heading).toBe('Yoga unterwegs')
+    expect(about.gallery.images.map((image) => image.alt)).toEqual(['Zertifikat Hatha'])
     expect(about.story).toMatchObject({
       heading: 'Mein Weg',
       paragraphs: ['Eins.', 'Zwei.'],

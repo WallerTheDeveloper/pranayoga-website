@@ -1,6 +1,10 @@
 import { expect, test, type Locator } from '@playwright/test'
 
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+
 import { publishedSeedCourses } from '../../seed/data/courses'
+import { SEED_TRAVEL_IMAGES } from '../../seed/data/pageTexts'
 import { seriousViolations } from './axe'
 import { ALL_PAGES, INFO_PAGES, PLACEHOLDER } from './pages'
 
@@ -300,6 +304,29 @@ test('Kurse: on a phone the schedule sits between the note text and the WhatsApp
   const buttonTop = await topOf(note.getByRole('link', { name: /WhatsApp/ }))
   expect(textTop).toBeLessThan(imageTop)
   expect(imageTop).toBeLessThan(buttonTop)
+})
+
+test('Über uns: Yoga unterwegs shows her four new photos in order (2026-12-09)', async ({
+  page,
+}) => {
+  const manifest = JSON.parse(
+    readFileSync(path.join(process.cwd(), 'seed', 'manifest.json'), 'utf8'),
+  ) as { images: { file: string; alt: string }[] }
+  const altOf = (file: string) => manifest.images.find((image) => image.file === file)?.alt
+  await page.goto('/ueber-uns/')
+  const gallery = page.getByRole('list', { name: 'Yoga unterwegs' })
+  await gallery.scrollIntoViewIfNeeded()
+  const photos = gallery.getByRole('img')
+  await expect(photos).toHaveCount(4)
+  expect(await photos.evaluateAll((imgs) => imgs.map((img) => img.getAttribute('alt')))).toEqual(
+    SEED_TRAVEL_IMAGES.map(altOf),
+  )
+  for (const photo of await photos.all()) {
+    await photo.scrollIntoViewIfNeeded()
+    await expect
+      .poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0)
+  }
 })
 
 test('footer: RYS-200 in the copyright line, and the Intelligent Project credit', async ({

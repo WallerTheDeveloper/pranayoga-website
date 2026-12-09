@@ -202,6 +202,9 @@ const coursePages: Tab = {
   ],
 }
 
+/** "Yoga unterwegs" on Über uns: one row of four portrait photos. */
+const TRAVEL_IMAGE_COUNT = 4
+
 const about: Tab = {
   name: 'about',
   label: label('Über uns', 'About'),
@@ -280,6 +283,27 @@ const about: Tab = {
         ],
       },
     ]),
+    {
+      name: 'travelImages',
+      type: 'array',
+      label: label('Yoga unterwegs (Bilder)', 'Yoga unterwegs (images)'),
+      labels: {
+        singular: label('Bild', 'Image'),
+        plural: label('Bilder', 'Images'),
+      },
+      // Exactly four, as the row on the page; an empty list hides the gallery.
+      minRows: TRAVEL_IMAGE_COUNT,
+      maxRows: TRAVEL_IMAGE_COUNT,
+      admin: {
+        description: label(
+          'Auf der Seite Über uns unter „Yoga unterwegs“: vier Fotos nebeneinander, in dieser Reihenfolge. Zum Tauschen im jeweiligen Eintrag ein anderes Bild wählen oder hochladen. Bitte im Alternativtext des Bildes beschreiben, was das Foto zeigt.',
+          'On the About page under “Yoga unterwegs”: four photos side by side, in this order. To swap one, choose or upload another image in its row. Please describe what the photo shows in the image’s alt text.',
+        ),
+      },
+      fields: [
+        imageField({ name: 'image', label: label('Bild', 'Image'), tier: 'card', required: true }),
+      ],
+    },
     section(label('Lebensphilosophie', 'Philosophy'), [
       accentText({
         name: 'philosophy',
@@ -441,12 +465,12 @@ const contact: Tab = {
 }
 
 /**
- * The editor's view (docs/PLAN.md "Access & permissions"): she swaps her Kurszeiten schedule and
- * her Teilnahmebedingungen flyer, and nothing else. Every other field is admin only, and every tab
- * without one of her fields is hidden from her, so she sees just the Kurse and Preise tabs, each
- * with its one image. Only top-level fields of a tab count.
+ * The editor's view (docs/PLAN.md "Access & permissions"): she swaps her Kurszeiten schedule, her
+ * "Yoga unterwegs" photos and her Teilnahmebedingungen flyer, and nothing else. Every other field
+ * is admin only, and every tab without one of her fields is hidden from her, so she sees just the
+ * Kurse, Über uns and Preise tabs, each with only its images. Only top-level fields of a tab count.
  */
-const EDITOR_FIELDS: ReadonlySet<string> = new Set(['timesImage', 'termsImage'])
+const EDITOR_FIELDS: ReadonlySet<string> = new Set(['timesImage', 'travelImages', 'termsImage'])
 
 function isEditorField(field: Field): boolean {
   return 'name' in field && EDITOR_FIELDS.has(field.name)

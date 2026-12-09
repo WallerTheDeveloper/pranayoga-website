@@ -326,6 +326,8 @@ export interface PageTextsView {
     storyFacts: TeacherTrainingFact[]
     philosophy: AccentHeading | null
     certificates: CertificateView[]
+    /** "Yoga unterwegs", in order. Rows without an image are left out. */
+    travelImages: ImageData[]
   }
   training: {
     heroHeading: AccentHeading | null

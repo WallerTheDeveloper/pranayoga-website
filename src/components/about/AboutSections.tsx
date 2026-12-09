@@ -53,22 +53,22 @@ export function AboutStory({ copy, headingId }: AboutStoryProps) {
 }
 
 interface TravelGalleryProps {
-  images: readonly (ImageData | null)[]
+  images: readonly ImageData[]
   headingId: string
 }
 
-/** "Yoga unterwegs": four portrait photos from her travels. Missing photos are left out. */
+/** "Yoga unterwegs": four portrait photos from Seitentexte → Über uns. Hidden without photos. */
 export function TravelGallery({ images, headingId }: TravelGalleryProps) {
-  const present = images.filter((image): image is ImageData => image !== null)
-  if (present.length === 0) return null
+  if (images.length === 0) return null
   return (
     <div className={styles.gallery}>
       <h3 id={headingId} className={styles.galleryHeading}>
         {aboutCopy.gallery.heading}
       </h3>
       <ul className={styles.galleryGrid} aria-labelledby={headingId}>
-        {present.map((image) => (
-          <li key={image.src}>
+        {/* By position: the same photo may sit in two rows. */}
+        {images.map((image, index) => (
+          <li key={`${index}-${image.src}`}>
             <TreatedImage
               image={image}
               sizes="(max-width: 700px) 45vw, (max-width: 1280px) 25vw, 300px"

@@ -634,11 +634,21 @@ describe('signup aside and contact details', () => {
 })
 
 describe('about sections', () => {
-  it('shows only the travel photos that exist', () => {
-    render(
-      <TravelGallery images={[imageData(), null, imageData({ src: '/b.jpg' })]} headingId="t" />,
+  it('shows the Yoga unterwegs photos in order under their heading, and nothing without photos', () => {
+    const photos = ['Eins', 'Zwei', 'Drei', 'Vier'].map((alt) =>
+      imageData({ src: `/api/media/file/${alt}.jpg`, alt }),
     )
-    expect(screen.getAllByRole('img')).toHaveLength(2)
+    const { container, rerender } = render(<TravelGallery images={photos} headingId="t" />)
+    expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent('Yoga unterwegs')
+    expect(screen.getByRole('list', { name: 'Yoga unterwegs' })).toBeInTheDocument()
+    expect(screen.getAllByRole('img').map((img) => img.getAttribute('alt'))).toEqual([
+      'Eins',
+      'Zwei',
+      'Drei',
+      'Vier',
+    ])
+    rerender(<TravelGallery images={[]} headingId="t" />)
+    expect(container).toBeEmptyDOMElement()
   })
 
   it('names the studio by its address, or by the brand without one', () => {

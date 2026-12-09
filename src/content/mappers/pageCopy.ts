@@ -93,6 +93,7 @@ export const PAGE_COPY_OVERLAYS = {
       // One field for both Prana bands.
       prana: { ...aboutCopy.prana, text: text(home.pranaText, aboutCopy.prana.text) },
       certificates: { ...aboutCopy.certificates, items: about.certificates },
+      gallery: { ...aboutCopy.gallery, images: about.travelImages },
     }
   },
 
