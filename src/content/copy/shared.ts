@@ -65,7 +65,14 @@ export const sharedCopy = {
     privacyPolicy: 'Datenschutzerklärung',
     /** Year is filled in at render time. */
     copyright: (year: number) =>
-      `© ${year} Prana Yoga Studio Essen · Yoga Alliance E-RYT 200 · E-RYT 500 · YACEP`,
+      `© ${year} Prana Yoga Studio Essen · Yoga Alliance RYS-200 · E-RYT 200 · E-RYT 500 · YACEP`,
+    /** The site's maker, in English as sent; only the name is a link. */
+    credit: {
+      prefix: 'Made by',
+      name: 'Intelligent Project',
+      href: 'https://intelligent-project.com/',
+      ariaLabel: 'Intelligent Project (öffnet intelligent-project.com)',
+    },
   },
   breadcrumbs: {
     label: 'Sie sind hier',

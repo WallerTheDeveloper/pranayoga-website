@@ -4,7 +4,9 @@ import { PSYCHOLOGICAL_YOGA_SLUG } from './courses'
 
 /**
  * Price groups from Preise.dc.html with the client's round-1 prices. A line without a price shows
- * "Preis auf Anfrage"; inclusions in [brackets] are hidden on the site.
+ * "Preis auf Anfrage"; inclusions in [brackets] are hidden on the site. The order is the site's
+ * (2026-12-09): the one-card groups Probestunde, 10er-Karte and Psychologisches Yoga share the
+ * first row, above Regelmäßig üben.
  */
 
 /** A block as in Payload, but linked to its course by slug: ids exist only after the course step. */
@@ -55,6 +57,38 @@ export const seedPriceGroups: SeedPriceGroup[] = [
     ],
   },
   {
+    kicker: 'Flexibel',
+    title: '10er-Karte',
+    description: 'Für alle, die flexibel bleiben möchten.',
+    blocks: [
+      block({
+        name: '10er-Karte',
+        price: 200,
+        unit: 'für 10 Stunden',
+        inclusions: inclusions(ANY_COURSE, '12 Wochen gültig'),
+        action: 'signup',
+        showInSignupForm: true,
+      }),
+    ],
+  },
+  {
+    kicker: 'Neuer Gruppenkurs',
+    title: 'Psychologisches Yoga',
+    formerTitle: 'Jugend-Yoga',
+    description: 'Exklusives Kurskonzept',
+    blocks: [
+      block({
+        name: 'Psychologisches Yoga',
+        price: 35,
+        unit: 'pro Termin',
+        inclusions: inclusions('Dauer pro Termin – ca. 90 bis 100 Minuten', 'Einmal pro Woche'),
+        action: 'signup',
+        showInSignupForm: true,
+        courseSlug: PSYCHOLOGICAL_YOGA_SLUG,
+      }),
+    ],
+  },
+  {
     kicker: 'Mitgliedschaft',
     title: 'Regelmäßig üben',
     description: 'Monatlicher Beitrag, jeder Kurs nach Wunsch.',
@@ -85,38 +119,6 @@ export const seedPriceGroups: SeedPriceGroup[] = [
         inclusions: inclusions(ANY_COURSE, 'Intensivtraining', 'Mindestlaufzeit [Monate]'),
         action: 'signup',
         showInSignupForm: true,
-      }),
-    ],
-  },
-  {
-    kicker: 'Flexibel',
-    title: '10er-Karte',
-    description: 'Für alle, die flexibel bleiben möchten.',
-    blocks: [
-      block({
-        name: '10er-Karte',
-        price: 200,
-        unit: 'für 10 Stunden',
-        inclusions: inclusions(ANY_COURSE, '12 Wochen gültig'),
-        action: 'signup',
-        showInSignupForm: true,
-      }),
-    ],
-  },
-  {
-    kicker: 'Neuer Gruppenkurs',
-    title: 'Psychologisches Yoga',
-    formerTitle: 'Jugend-Yoga',
-    description: 'Exklusives Kurskonzept',
-    blocks: [
-      block({
-        name: 'Psychologisches Yoga',
-        price: 35,
-        unit: 'pro Termin',
-        inclusions: inclusions('Dauer pro Termin – ca. 90 bis 100 Minuten', 'Einmal pro Woche'),
-        action: 'signup',
-        showInSignupForm: true,
-        courseSlug: PSYCHOLOGICAL_YOGA_SLUG,
       }),
     ],
   },

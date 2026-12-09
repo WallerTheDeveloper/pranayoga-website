@@ -1165,6 +1165,10 @@ export interface PageText {
      * When empty, the default text is shown.
      */
     timesText?: string | null;
+    /**
+     * In the "Kurszeiten und freie Plätze" note on the Kurse page, e.g. the weekly schedule. Please list the times in the image's alt text, for people who cannot see the image. Empty = no image.
+     */
+    timesImage?: (number | null) | Media;
   };
   coursePages?: {
     /**
@@ -1615,6 +1619,7 @@ export interface PageTextsSelect<T extends boolean = true> {
         heroLead?: T;
         timesHeading?: T;
         timesText?: T;
+        timesImage?: T;
       };
   coursePages?:
     | T

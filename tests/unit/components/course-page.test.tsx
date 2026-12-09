@@ -341,6 +341,42 @@ describe('course page cards and notes', () => {
     rerender(<CourseTimesNote heading="Kurszeiten" text={text} whatsAppUrl={null} />)
     expect(screen.queryByRole('link')).toBeNull()
     expect(screen.getByText(text)).toBeInTheDocument()
+    // No schedule image: nothing to enlarge.
+    expect(screen.queryByRole('button')).toBeNull()
+  })
+
+  it('times note: the schedule image opens larger, named by the heading, text unchanged', () => {
+    const text = courseCopy.hero.hint
+    const schedule = imageData({
+      src: '/api/media/file/courses-schedule.jpg',
+      alt: 'Kursübersicht: Mo 17:20 Hatha Yoga',
+      width: 1080,
+      height: 1080,
+    })
+    const { container } = render(
+      <CourseTimesNote
+        heading="Kurszeiten und freie Plätze"
+        text={text}
+        whatsAppUrl={CHAT_URL}
+        image={schedule}
+      />,
+    )
+    expect(screen.getByText('Kurszeiten und freie Plätze')).toBeInTheDocument()
+    expect(screen.getByText(text)).toBeInTheDocument()
+    expect(screen.getByRole('link')).toHaveAttribute('href', CHAT_URL)
+    const opener = screen.getByRole('button', { name: 'Vergrößern: Kurszeiten und freie Plätze' })
+    expect(opener).toHaveAttribute('aria-haspopup', 'dialog')
+    expect(container.querySelector('img')).toHaveAttribute(
+      'src',
+      expect.stringContaining('courses-schedule'),
+    )
+    // The heading already names it: no caption repeats it under the image.
+    expect(container.querySelector('figcaption')).toBeNull()
+    // The lightbox, closed until the click, carries the same name.
+    expect(container.querySelector('dialog')).toHaveAttribute(
+      'aria-label',
+      'Kurszeiten und freie Plätze',
+    )
   })
 
   it('more info: heading and paragraphs', () => {

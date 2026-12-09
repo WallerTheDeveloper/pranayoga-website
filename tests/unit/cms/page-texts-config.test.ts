@@ -124,6 +124,7 @@ describe('Seitentexte defaults', () => {
       'about.certificates',
       'training.accreditations',
       'training.certificateImage',
+      'courses.timesImage',
       'pricing.terms',
     ]) {
       const field = byPath.get(path)
@@ -165,19 +166,19 @@ describe('Seitentexte access', () => {
     expect(hooks).toContain(globalRestoreForAdminsOnly)
   })
 
-  it('lets the editor change only the Teilnahmebedingungen image', () => {
-    expect(editorPaths(PageTexts.fields)).toEqual(['pricing.termsImage'])
+  it('lets the editor change only the Kurszeiten and Teilnahmebedingungen images', () => {
+    expect(editorPaths(PageTexts.fields)).toEqual(['courses.timesImage', 'pricing.termsImage'])
     // Admins may change everything.
     expect(editorPaths(PageTexts.fields, admin)).toEqual(ALL.map((leaf) => leaf.path))
   })
 
-  it('shows her only the Preise tab, and in it only the image', () => {
+  it('shows her only the Kurse and Preise tabs, and in each only its image', () => {
     const tabs = (PageTexts.fields[0] as TabsField).tabs
     const shown = (user: unknown) =>
       tabs
         .filter((tab) => passes(tab.admin?.condition, user))
         .map((tab) => ('name' in tab ? tab.name : ''))
-    expect(shown(editor)).toEqual(['pricing'])
+    expect(shown(editor)).toEqual(['courses', 'pricing'])
     expect(shown(admin)).toEqual([
       'home',
       'courses',
@@ -187,11 +188,13 @@ describe('Seitentexte access', () => {
       'pricing',
       'contact',
     ])
-    const pricing = tabs.find((tab) => 'name' in tab && tab.name === 'pricing')!
-    const fieldsShown = pricing.fields
-      .filter((field) => passes(field.admin?.condition, editor))
-      .map((field) => ('name' in field ? field.name : field.type))
-    expect(fieldsShown).toEqual(['termsImage'])
+    const fieldsShown = (name: string) =>
+      tabs
+        .find((tab) => 'name' in tab && tab.name === name)!
+        .fields.filter((field) => passes(field.admin?.condition, editor))
+        .map((field) => ('name' in field ? field.name : field.type))
+    expect(fieldsShown('courses')).toEqual(['timesImage'])
+    expect(fieldsShown('pricing')).toEqual(['termsImage'])
   })
 
   it('lets visitors read only the published version', () => {

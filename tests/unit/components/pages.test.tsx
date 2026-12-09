@@ -11,6 +11,8 @@ import { LegalText } from '@/components/legal/LegalText'
 import { ProviderCard } from '@/components/legal/ProviderCard'
 import { COPIED_RESET_MS, IbanCopyButton } from '@/components/pricing/IbanCopyButton'
 import { PriceGroupBlock } from '@/components/pricing/PriceGroupBlock'
+import { PriceRow } from '@/components/pricing/PriceRow'
+import { priceRows } from '@/components/pricing/priceRows'
 import { PricingTerms } from '@/components/pricing/PricingTerms'
 import { SignupWays } from '@/components/pricing/SignupWays'
 import { SignupAside } from '@/components/signup/SignupAside'
@@ -98,6 +100,16 @@ describe('CertificateGallery', () => {
     render(<CertificateGallery certificates={certificates.slice(0, 1)} />)
     fireEvent.click(screen.getByRole('button', { name: /^Vergrößern: / }))
     expect(within(lightbox()).queryByRole('button', { name: 'Weiter' })).not.toBeInTheDocument()
+  })
+
+  it('can leave out the caption under the thumbnail, keeping it as the name and in the lightbox', () => {
+    const { container } = render(
+      <CertificateGallery certificates={certificates.slice(0, 1)} showCaption={false} />,
+    )
+    expect(container.querySelector('figcaption')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Vergrößern: Ausbildung 1' }))
+    expect(within(lightbox()).getByText('Ausbildung 1')).toBeInTheDocument()
+    expect(within(lightbox()).getByRole('img', { name: 'Zertifikat 1' })).toBeInTheDocument()
   })
 })
 
@@ -423,6 +435,69 @@ describe('pricing', () => {
     )
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
     expect(container.querySelectorAll('article')).toHaveLength(2)
+  })
+
+  /** A group with `cards` price blocks, titled after its id. */
+  function groupOf(id: number, cards: number) {
+    return toPriceGroup(
+      priceGroupDoc({
+        id,
+        title: `Gruppe ${id}`,
+        blocks: Array.from({ length: cards }, (_, index) =>
+          priceBlock({ id: `${id}-${index}`, name: `Block ${id}.${index}` }),
+        ),
+      }),
+    )!
+  }
+
+  const titlesOf = (rows: ReturnType<typeof priceRows>) =>
+    rows.map((row) => row.map((entry) => entry.title))
+
+  it('priceRows puts consecutive one-card groups in one row', () => {
+    const groups = [groupOf(1, 1), groupOf(2, 1), groupOf(3, 1), groupOf(4, 3), groupOf(5, 2)]
+    expect(titlesOf(priceRows(groups))).toEqual([
+      ['Gruppe 1', 'Gruppe 2', 'Gruppe 3'],
+      ['Gruppe 4'],
+      ['Gruppe 5'],
+    ])
+  })
+
+  it('priceRows keeps a lone one-card group and every bigger group on a row of its own', () => {
+    const groups = [groupOf(1, 1), groupOf(2, 3), groupOf(3, 1), groupOf(4, 1), groupOf(5, 2)]
+    expect(titlesOf(priceRows(groups))).toEqual([
+      ['Gruppe 1'],
+      ['Gruppe 2'],
+      ['Gruppe 3', 'Gruppe 4'],
+      ['Gruppe 5'],
+    ])
+    expect(priceRows([])).toEqual([])
+  })
+
+  it('PriceRow shows a shared row as one card per group, each under its own heading', () => {
+    const row = [groupOf(1, 1), groupOf(2, 1), groupOf(3, 1)]
+    const { container } = render(<PriceRow row={row} links={links} />)
+    const regions = screen.getAllByRole('region')
+    expect(regions.map((region) => region.getAttribute('aria-labelledby'))).toEqual([
+      'price-group-1',
+      'price-group-2',
+      'price-group-3',
+    ])
+    for (const region of regions) {
+      expect(within(region).getByRole('heading', { level: 2 })).toBeInTheDocument()
+      expect(within(region).getAllByRole('article')).toHaveLength(1)
+    }
+    // One wrapper holds the three groups side by side.
+    const wrapper = container.firstElementChild
+    expect(wrapper?.tagName).toBe('DIV')
+    expect(wrapper?.children).toHaveLength(3)
+  })
+
+  it('PriceRow shows a group of its own as the plain group block', () => {
+    const { container } = render(<PriceRow row={[groupOf(4, 3)]} links={links} />)
+    expect(container.children).toHaveLength(1)
+    expect(container.firstElementChild?.tagName).toBe('SECTION')
+    expect(container.firstElementChild).toHaveAttribute('aria-labelledby', 'price-group-4')
+    expect(screen.getAllByRole('article')).toHaveLength(3)
   })
 
   const bank: BusinessSettingsView['bank'] = {

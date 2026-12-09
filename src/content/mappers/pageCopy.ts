@@ -59,6 +59,7 @@ export const PAGE_COPY_OVERLAYS = {
     times: {
       heading: text(courses.timesHeading, coursesCopy.times.heading),
       text: text(courses.timesText, coursesCopy.times.text),
+      image: courses.timesImage,
     },
   }),
 

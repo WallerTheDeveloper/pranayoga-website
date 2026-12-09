@@ -320,6 +320,31 @@ describe('ContactBar and SiteFooter', () => {
     expect(screen.queryByText('Cookie-Einstellungen')).toBeNull()
   })
 
+  it('SiteFooter names the RYS-200 school registration in the copyright line', () => {
+    render(<SiteFooter settings={settingsView()} courses={COURSES} year={2026} showSignupLink />)
+    expect(
+      screen.getByText(
+        '© 2026 Prana Yoga Studio Essen · Yoga Alliance RYS-200 · E-RYT 200 · E-RYT 500 · YACEP',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('SiteFooter credits Intelligent Project, linking only the name', () => {
+    render(<SiteFooter settings={settingsView()} courses={COURSES} year={2026} showSignupLink />)
+    // Like every link that leaves the site, its name says where it opens.
+    const link = screen.getByRole('link', {
+      name: 'Intelligent Project (öffnet intelligent-project.com)',
+    })
+    expect(link).toHaveAttribute('href', 'https://intelligent-project.com/')
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noopener')
+    const credit = link.parentElement
+    expect(credit).toHaveTextContent(/^Made by Intelligent Project$/)
+    expect(screen.getByText('Made by')).toHaveAttribute('lang', 'en')
+    const legal = screen.getByRole('link', { name: 'Datenschutzerklärung' }).parentElement
+    expect(legal).toContainElement(credit)
+  })
+
   it('SiteFooter without courses, address or socials', () => {
     render(
       <SiteFooter

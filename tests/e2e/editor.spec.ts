@@ -5,8 +5,9 @@ import { E2E_EDITOR } from './constants'
 
 /**
  * The client's cut-down admin (docs/PLAN.md "Access & permissions", Phase 5): she sees Kurse,
- * Preisgruppen, Bilder, Yogaausbildung and Seitentexte only (there just the Teilnahmebedingungen
- * image), never a read-only field, and in price groups only the amounts. The editor account is created here through the admin API and deleted afterwards.
+ * Preisgruppen, Bilder, Yogaausbildung and Seitentexte only (there just the Kurszeiten and
+ * Teilnahmebedingungen images), never a read-only field, and in price groups only the amounts.
+ * The editor account is created here through the admin API and deleted afterwards.
  */
 
 test.describe.configure({ mode: 'serial' })
@@ -111,10 +112,18 @@ test('no read-only field appears in her forms', async ({ page }) => {
   await expect(page.locator('#field-teaser__heading')).toHaveCount(0)
   await expectNoReadOnlyField(page)
 
-  // Seitentexte: only the Preise tab, and in it only the Teilnahmebedingungen image.
+  // Seitentexte: only the Kurse and Preise tabs, each with only its image (Kurszeiten schedule,
+  // Teilnahmebedingungen flyer).
   await page.goto('/admin/globals/page-texts/')
+  const tabs = page.locator('.tabs-field__tab-button:visible')
+  await expect(tabs).toHaveText(['Kurse', 'Preise'])
+  await tabs.filter({ hasText: 'Kurse' }).click()
+  await expect(page.locator('#field-courses__timesImage')).toBeVisible()
+  await expect(page.locator('#field-courses__heroLead')).toHaveCount(0)
+  await expect(page.locator('#field-courses__timesHeading')).toHaveCount(0)
+  await expectNoReadOnlyField(page)
+  await tabs.filter({ hasText: 'Preise' }).click()
   await expect(page.locator('#field-pricing__termsImage')).toBeVisible()
-  await expect(page.locator('.tabs-field__tab-button:visible')).toHaveText(['Preise'])
   await expect(page.locator('#field-pricing__heroLead')).toHaveCount(0)
   await expect(page.locator('#field-home__heroLead')).toHaveCount(0)
   await expectNoReadOnlyField(page)

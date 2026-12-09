@@ -309,6 +309,8 @@ export interface PageTextsView {
     heroLead: string | null
     timesHeading: string | null
     timesText: string | null
+    /** Her weekly schedule in the "Kurszeiten und freie Plätze" note; nothing shows without it. */
+    timesImage: ImageData | null
   }
   coursePages: {
     bookingHint: string | null

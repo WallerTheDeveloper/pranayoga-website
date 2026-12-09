@@ -10,9 +10,9 @@ import { PAGE_TEXT_TABS } from './tabs'
 
 /**
  * Seitentexte: the page texts most likely to change, one tab per page (docs/PLAN.md "Phase 6").
- * The editor sees and changes only the Teilnahmebedingungen image (tabs.ts); everything else is
- * admin only. getPageCopy() lays the published texts over the code copy field by field, so an
- * empty field shows the code copy. Page photos stay in code (COPY_MEDIA).
+ * The editor sees and changes only the Kurszeiten and Teilnahmebedingungen images (tabs.ts);
+ * everything else is admin only. getPageCopy() lays the published texts over the code copy field
+ * by field, so an empty field shows the code copy. Page photos stay in code (COPY_MEDIA).
  */
 export const PageTexts: GlobalConfig = {
   slug: 'page-texts',

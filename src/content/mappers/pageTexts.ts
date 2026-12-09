@@ -100,6 +100,7 @@ export function toPageTexts(doc: PageTextDoc | null | undefined): PageTextsView 
       heroLead: cleanText(courses?.heroLead),
       timesHeading: cleanText(courses?.timesHeading),
       timesText: cleanText(courses?.timesText),
+      timesImage: toImage(courses?.timesImage, 'feature'),
     },
     coursePages: {
       bookingHint: cleanText(coursePages?.bookingHint),

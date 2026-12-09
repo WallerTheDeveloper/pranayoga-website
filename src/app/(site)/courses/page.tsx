@@ -64,6 +64,7 @@ export default async function CoursesPage() {
           heading={copy.times.heading}
           text={copy.times.text}
           whatsAppUrl={whatsAppUrl}
+          image={copy.times.image}
         />
       </Section>
 

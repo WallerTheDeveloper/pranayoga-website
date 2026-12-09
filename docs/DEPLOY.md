@@ -472,6 +472,26 @@ go into `.env.content` in the project folder (git-ignores it); delete that file 
 
 **Undo:** restore the backup from step 2 with `restore.sh`.
 
+## Client's last changes (2026-12-09)
+
+The code deploys as usual. Migration `courses_times_image` (new Seitentexte field "Kurszeiten
+(Bild)") runs on start. Two data changes remain: the price-group order and the schedule image.
+Take a backup first (Everyday).
+
+- **Round 1 not run on staging yet:** run it as above. It brings both changes along with the
+  rest. Its dry run shows `+ media: upload courses-schedule.jpg`, `order` changes on 10er-Karte,
+  Psychologisches Yoga and Regelmäßig üben, and `courses.timesImage`.
+- **Round 1 already run, and the client edits there:** don't rerun it, because it would overwrite
+  her changes. Do both by hand in the admin (about 3 minutes):
+  1. Preisgruppen → each group's sidebar → Reihenfolge, then publish: Probestunde 1,
+     10er-Karte 2, Psychologisches Yoga 3, Regelmäßig üben 4, Ganz für Sie allein 5.
+  2. Seitentexte → Kurse → Kurszeiten (Bild): upload `seed/images/courses-schedule.jpg` with the
+     alt text from `seed/manifest.json`, then publish.
+
+Then check Preise (three cards in one row, then Regelmäßig üben, the teaser, Privatstunden) and
+Kurse (the schedule in the Kurszeiten note; a click opens it larger), on desktop and phone. As
+editor, Seitentexte shows the Kurse and Preise tabs with one image each.
+
 ## Troubleshooting
 
 | Symptom | Likely cause |

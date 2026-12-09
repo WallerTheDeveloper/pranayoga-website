@@ -75,7 +75,12 @@ const FULL: Omit<PageText, 'id'> = {
     teacherQuote: 'Ein neues Zitat.',
     seals: [{ image: seal, title: 'RYS 200', issuer: 'Yoga Alliance' }],
   },
-  courses: { heroLead: 'Kurse-Lead.', timesHeading: 'Zeiten', timesText: 'Bei EasyWeek.' },
+  courses: {
+    heroLead: 'Kurse-Lead.',
+    timesHeading: 'Zeiten',
+    timesText: 'Bei EasyWeek.',
+    timesImage: certificate,
+  },
   coursePages: {
     bookingHint: 'Buchen bei EasyWeek.',
     trialHint: 'Probestunde bei EasyWeek.',
@@ -122,6 +127,7 @@ describe('cleaning the Seitentexte', () => {
       seals: [],
     })
     expect(view.about).toMatchObject({ storyParagraphs: [], storyFacts: [], certificates: [] })
+    expect(view.courses).toMatchObject({ timesImage: null })
     expect(view.training).toMatchObject({ accreditations: [], certificateImage: null })
     expect(view.pricing).toMatchObject({ termsImage: null, terms: null })
     expect(toPageTexts({})).toEqual(view)
@@ -200,7 +206,10 @@ describe('merging over the code copy', () => {
 
   it('keeps every code text when nothing is set', () => {
     expect(PAGE_COPY_OVERLAYS.home(empty)).toEqual(homeCopy)
-    expect(PAGE_COPY_OVERLAYS.courses(empty)).toEqual(coursesCopy)
+    expect(PAGE_COPY_OVERLAYS.courses(empty)).toEqual({
+      ...coursesCopy,
+      times: { ...coursesCopy.times, image: null },
+    })
     expect(PAGE_COPY_OVERLAYS.course(empty)).toEqual(courseCopy)
     expect(PAGE_COPY_OVERLAYS.contact(empty)).toEqual(contactCopy)
     expect(PAGE_COPY_OVERLAYS.teacher(empty)).toEqual({ ...teacherCopy, seals: [] })
@@ -268,9 +277,14 @@ describe('merging over the code copy', () => {
     })
     expect(teacher.seals.map((item) => item.title)).toEqual(['RYS 200'])
 
-    expect(PAGE_COPY_OVERLAYS.courses(full)).toMatchObject({
+    const courses = PAGE_COPY_OVERLAYS.courses(full)
+    expect(courses).toMatchObject({
       hero: { lead: 'Kurse-Lead.' },
       times: { heading: 'Zeiten', text: 'Bei EasyWeek.' },
+    })
+    expect(courses.times.image).toMatchObject({
+      alt: 'Zertifikat Hatha',
+      width: expect.any(Number),
     })
     expect(PAGE_COPY_OVERLAYS.course(full)).toMatchObject({
       hero: { hint: 'Buchen bei EasyWeek.' },

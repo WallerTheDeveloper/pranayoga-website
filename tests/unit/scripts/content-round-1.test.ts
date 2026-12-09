@@ -258,6 +258,10 @@ describe('global patches', () => {
     expect((patch.pricing as { termsImage: unknown }).termsImage).toBe(
       ctx.mediaIds.get('pricing-terms.jpg'),
     )
+    // Her schedule on Kurse (2026-12-09).
+    const schedule = ctx.mediaIds.get('courses-schedule.jpg')
+    expect(schedule).toEqual(expect.any(Number))
+    expect((patch.courses as { timesImage: unknown }).timesImage).toBe(schedule)
     const home = patch.home as Record<string, unknown>
     expect(home).not.toHaveProperty('teacherExperience')
     expect((home.teacherPhilosophy as { text: string }[]).map((row) => row.text)).toEqual(

@@ -97,4 +97,14 @@ describe('her texts from the 2026-12-02 test', () => {
     expect(texts).toContain('12 Wochen gültig')
     expect(texts).not.toContain('14 Wochen')
   })
+
+  it('the one-card groups come first, so Preise shows them in one row above Regelmäßig üben', () => {
+    expect(seedPriceGroups.map((group) => [group.title, group.blocks.length])).toEqual([
+      ['Probestunde', 1],
+      ['10er-Karte', 1],
+      ['Psychologisches Yoga', 1],
+      ['Regelmäßig üben', 3],
+      ['Ganz für Sie allein', 2],
+    ])
+  })
 })

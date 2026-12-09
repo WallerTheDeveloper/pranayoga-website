@@ -160,6 +160,16 @@ const courses: Tab = {
         defaultValue: D.courses.timesText,
       }),
     ]),
+    // Top level, not in the section above: `forRoles` opens top-level fields to the editor only.
+    imageField({
+      name: 'timesImage',
+      label: label('Kurszeiten (Bild)', 'Course times (image)'),
+      tier: 'feature',
+      description: label(
+        'Im Hinweis „Kurszeiten und freie Plätze“ auf der Seite Kurse, z. B. die Kursübersicht. Bitte im Alternativtext des Bildes die Kurszeiten nennen, für Menschen, die das Bild nicht sehen. Leer = kein Bild.',
+        'In the "Kurszeiten und freie Plätze" note on the Kurse page, e.g. the weekly schedule. Please list the times in the image\'s alt text, for people who cannot see the image. Empty = no image.',
+      ),
+    }),
   ],
 }
 
@@ -431,11 +441,12 @@ const contact: Tab = {
 }
 
 /**
- * The editor's view (docs/PLAN.md "Access & permissions"): she swaps her Teilnahmebedingungen flyer
- * and nothing else. Every other field is admin only, and every tab without one of her fields is
- * hidden from her, so she sees just the Preise tab with that one image.
+ * The editor's view (docs/PLAN.md "Access & permissions"): she swaps her Kurszeiten schedule and
+ * her Teilnahmebedingungen flyer, and nothing else. Every other field is admin only, and every tab
+ * without one of her fields is hidden from her, so she sees just the Kurse and Preise tabs, each
+ * with its one image. Only top-level fields of a tab count.
  */
-const EDITOR_FIELDS: ReadonlySet<string> = new Set(['termsImage'])
+const EDITOR_FIELDS: ReadonlySet<string> = new Set(['timesImage', 'termsImage'])
 
 function isEditorField(field: Field): boolean {
   return 'name' in field && EDITOR_FIELDS.has(field.name)

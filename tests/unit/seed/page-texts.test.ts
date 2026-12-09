@@ -6,6 +6,7 @@ import {
 } from '../../../seed/data/pageTexts'
 import type { MediaRefs } from '../../../seed/steps/context'
 import { pageTextsData } from '../../../seed/steps/pageTexts'
+import { coursesCopy } from '@/content/copy/courses'
 import { teacherCopy } from '@/content/copy/teacher'
 
 interface Node {
@@ -53,6 +54,7 @@ describe('seed Seitentexte images', () => {
     }
     expect(files).toContain('certificate-sample-teacher-training.jpg')
     expect(files).toContain('pricing-terms.jpg')
+    expect(files).toContain('courses-schedule.jpg')
   })
 })
 
@@ -66,6 +68,13 @@ describe('seed Seitentexte data', () => {
     const texts = JSON.stringify(data.pricing?.terms)
     expect(texts).toContain('Die 10er-Karte ist 12 Wochen gültig.')
     expect(texts).not.toContain('14 Wochen')
+  })
+
+  it('sets her weekly schedule in the Kurszeiten note and keeps its texts (2026-12-09)', () => {
+    const data = pageTextsData(anyMedia)
+    expect(data.courses?.timesImage).toBe(1)
+    expect(data.courses?.timesHeading).toBe(coursesCopy.times.heading)
+    expect(data.courses?.timesText).toBe(coursesCopy.times.text)
   })
 
   it('fills Über mich and Meine Philosophie from the code copy', () => {
