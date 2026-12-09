@@ -109,6 +109,18 @@ export function SiteFooter({ settings, courses, year, showSignupLink }: SiteFoot
             <Link className={styles.link} href={routes.privacyPolicy()}>
               {copy.privacyPolicy}
             </Link>
+            <span>
+              <span lang="en">{copy.credit.prefix}</span>{' '}
+              <a
+                className={styles.link}
+                href={copy.credit.href}
+                target="_blank"
+                rel="noopener"
+                aria-label={copy.credit.ariaLabel}
+              >
+                {copy.credit.name}
+              </a>
+            </span>
           </span>
         </div>
       </div>

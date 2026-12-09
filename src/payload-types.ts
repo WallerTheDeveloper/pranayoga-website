@@ -456,7 +456,7 @@ export interface User {
   id: number;
   name?: string | null;
   /**
-   * Editor: courses, prices, images and teacher training. Admin: everything.
+   * Editor: courses, prices, teacher training and some page images; images only through the image fields. Admin: everything.
    */
   role?: ('admin' | 'editor') | null;
   updatedAt: string;
@@ -1165,6 +1165,10 @@ export interface PageText {
      * When empty, the default text is shown.
      */
     timesText?: string | null;
+    /**
+     * In the "Kurszeiten und freie Plätze" note on the Kurse page, e.g. the weekly schedule. Please list the times in the image's alt text, for people who cannot see the image. Empty = no image.
+     */
+    timesImage?: (number | null) | Media;
   };
   coursePages?: {
     /**
@@ -1213,6 +1217,18 @@ export interface PageText {
       | {
           value: string;
           label: string;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * On the About page under “Yoga unterwegs”: four photos side by side, in this order. To swap one, choose or upload another image in its row. Please describe what the photo shows in the image’s alt text.
+     */
+    travelImages?:
+      | {
+          /**
+           * Card image: shorter side at least 440 pixels.
+           */
+          image: number | Media;
           id?: string | null;
         }[]
       | null;
@@ -1615,6 +1631,7 @@ export interface PageTextsSelect<T extends boolean = true> {
         heroLead?: T;
         timesHeading?: T;
         timesText?: T;
+        timesImage?: T;
       };
   coursePages?:
     | T
@@ -1641,6 +1658,12 @@ export interface PageTextsSelect<T extends boolean = true> {
           | {
               value?: T;
               label?: T;
+              id?: T;
+            };
+        travelImages?:
+          | T
+          | {
+              image?: T;
               id?: T;
             };
         philosophy?:

@@ -3,9 +3,11 @@ import type { PageText } from '../../src/payload-types'
 /**
  * Seitentexte images and rich text: the design's seals (Startseite.dc.html) and certificates
  * (Ueber-uns.dc.html) plus the client's round-1 additions (RYS 200 seal, four certificates, the
- * accreditation gallery, the sample certificate and the Teilnahmebedingungen). The plain texts
- * are the global's defaults (src/globals/pageTexts/defaults.ts), which are the code copy. Files
- * are in seed/images and listed in the manifest.
+ * accreditation gallery, the sample certificate and the Teilnahmebedingungen), the weekly
+ * schedule on Kurse and her "Yoga unterwegs" photos on Über uns (both 2026-12-09). The plain
+ * texts are the global's defaults
+ * (src/globals/pageTexts/defaults.ts), which are the code copy. Files are in seed/images and
+ * listed in the manifest.
  */
 
 export interface SeedSeal {
@@ -92,6 +94,17 @@ export const SEED_SAMPLE_CERTIFICATE = 'certificate-sample-teacher-training.jpg'
 
 /** Her Teilnahmebedingungen flyer at the bottom of Preise; `seedPricingTerms()` is its text. */
 export const SEED_PRICING_TERMS_IMAGE = 'pricing-terms.jpg'
+
+/** Her weekly schedule ("Kursübersicht") in the "Kurszeiten und freie Plätze" note on Kurse. */
+export const SEED_COURSE_SCHEDULE_IMAGE = 'courses-schedule.jpg'
+
+/** "Yoga unterwegs" on Über uns, left to right: her photos of 2026-12-09, outdoor and studio in turn. */
+export const SEED_TRAVEL_IMAGES: readonly string[] = [
+  'about-grass-arm-behind-head.jpg',
+  'about-studio-balance-window.jpg',
+  'about-grass-over-shoulder.jpg',
+  'about-studio-raised-leg.jpg',
+]
 
 type RichText = NonNullable<NonNullable<PageText['pricing']>['terms']>
 type RichTextNode = RichText['root']['children'][number]
@@ -185,5 +198,7 @@ export function pageTextImages(): string[] {
     ...SEED_ACCREDITATIONS.map((cert) => cert.file),
     SEED_SAMPLE_CERTIFICATE,
     SEED_PRICING_TERMS_IMAGE,
+    SEED_COURSE_SCHEDULE_IMAGE,
+    ...SEED_TRAVEL_IMAGES,
   ]
 }

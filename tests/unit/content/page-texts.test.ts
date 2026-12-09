@@ -75,7 +75,12 @@ const FULL: Omit<PageText, 'id'> = {
     teacherQuote: 'Ein neues Zitat.',
     seals: [{ image: seal, title: 'RYS 200', issuer: 'Yoga Alliance' }],
   },
-  courses: { heroLead: 'Kurse-Lead.', timesHeading: 'Zeiten', timesText: 'Bei EasyWeek.' },
+  courses: {
+    heroLead: 'Kurse-Lead.',
+    timesHeading: 'Zeiten',
+    timesText: 'Bei EasyWeek.',
+    timesImage: certificate,
+  },
   coursePages: {
     bookingHint: 'Buchen bei EasyWeek.',
     trialHint: 'Probestunde bei EasyWeek.',
@@ -90,6 +95,8 @@ const FULL: Omit<PageText, 'id'> = {
     storyFacts: [{ value: '20+', label: 'Jahre' }],
     philosophy: { text: 'Wo die Lebensenergie frei fließt,', accent: 'befreit sich die Seele.' },
     certificates: [{ image: certificate, caption: 'Hatha 200', alt: 'Urkunde Hatha 200' }],
+    // The second row's image is not populated (a bare id): it is left out.
+    travelImages: [{ image: certificate }, { image: 999 }],
   },
   training: {
     heroHeading: { text: '200-Stunden-Yogalehrerausbildung', accent: 'bei Prana Yoga' },
@@ -121,7 +128,13 @@ describe('cleaning the Seitentexte', () => {
       teacherPhilosophy: [],
       seals: [],
     })
-    expect(view.about).toMatchObject({ storyParagraphs: [], storyFacts: [], certificates: [] })
+    expect(view.about).toMatchObject({
+      storyParagraphs: [],
+      storyFacts: [],
+      certificates: [],
+      travelImages: [],
+    })
+    expect(view.courses).toMatchObject({ timesImage: null })
     expect(view.training).toMatchObject({ accreditations: [], certificateImage: null })
     expect(view.pricing).toMatchObject({ termsImage: null, terms: null })
     expect(toPageTexts({})).toEqual(view)
@@ -200,7 +213,10 @@ describe('merging over the code copy', () => {
 
   it('keeps every code text when nothing is set', () => {
     expect(PAGE_COPY_OVERLAYS.home(empty)).toEqual(homeCopy)
-    expect(PAGE_COPY_OVERLAYS.courses(empty)).toEqual(coursesCopy)
+    expect(PAGE_COPY_OVERLAYS.courses(empty)).toEqual({
+      ...coursesCopy,
+      times: { ...coursesCopy.times, image: null },
+    })
     expect(PAGE_COPY_OVERLAYS.course(empty)).toEqual(courseCopy)
     expect(PAGE_COPY_OVERLAYS.contact(empty)).toEqual(contactCopy)
     expect(PAGE_COPY_OVERLAYS.teacher(empty)).toEqual({ ...teacherCopy, seals: [] })
@@ -215,6 +231,8 @@ describe('merging over the code copy', () => {
     expect(about.philosophy).toEqual(aboutCopy.philosophy)
     expect(about.prana).toEqual(aboutCopy.prana)
     expect(about.certificates).toEqual({ ...aboutCopy.certificates, items: [] })
+    // No code photos any more: without Seitentexte photos the gallery is empty (and hidden).
+    expect(about.gallery).toEqual({ heading: aboutCopy.gallery.heading, images: [] })
 
     const training = PAGE_COPY_OVERLAYS.teacherTraining(empty).page
     const code = teacherTrainingCopy.page
@@ -268,9 +286,14 @@ describe('merging over the code copy', () => {
     })
     expect(teacher.seals.map((item) => item.title)).toEqual(['RYS 200'])
 
-    expect(PAGE_COPY_OVERLAYS.courses(full)).toMatchObject({
+    const courses = PAGE_COPY_OVERLAYS.courses(full)
+    expect(courses).toMatchObject({
       hero: { lead: 'Kurse-Lead.' },
       times: { heading: 'Zeiten', text: 'Bei EasyWeek.' },
+    })
+    expect(courses.times.image).toMatchObject({
+      alt: 'Zertifikat Hatha',
+      width: expect.any(Number),
     })
     expect(PAGE_COPY_OVERLAYS.course(full)).toMatchObject({
       hero: { hint: 'Buchen bei EasyWeek.' },
@@ -280,6 +303,8 @@ describe('merging over the code copy', () => {
 
     const about = PAGE_COPY_OVERLAYS.about(full)
     expect(about.hero.lead).toBe('Über-uns-Lead.')
+    expect(about.gallery.heading).toBe('Yoga unterwegs')
+    expect(about.gallery.images.map((image) => image.alt)).toEqual(['Zertifikat Hatha'])
     expect(about.story).toMatchObject({
       heading: 'Mein Weg',
       paragraphs: ['Eins.', 'Zwei.'],

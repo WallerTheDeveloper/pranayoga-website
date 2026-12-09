@@ -44,3 +44,66 @@
   line-height: var(--leading-body);
   color: var(--color-ink-muted);
 }
+
+/*
+ * With her schedule image: heading, text and button on the left, the image on the right. On
+ * tablets and phones the schedule comes between the text and the button.
+ */
+.withImage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    'copy image'
+    'action image';
+  align-items: start;
+}
+
+.withImage .copy {
+  grid-area: copy;
+}
+
+.withImage .action {
+  grid-area: action;
+}
+
+.image {
+  grid-area: image;
+  width: 100%;
+}
+
+/* Up to tablets the column beside the image is too narrow for the button: one column instead. */
+@container page (max-width: 960px) {
+  .withImage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas:
+      'copy'
+      'image'
+      'action';
+  }
+
+  .image {
+    max-width: 480px;
+  }
+}
+
+@container page (max-width: 760px) {
+  .root {
+    padding: 28px 20px;
+  }
+
+  /* The pill never runs past the note: tighter here, and its label wraps on the narrowest phones. */
+  .action .button {
+    max-width: 100%;
+    padding: 0 20px 0 16px;
+    gap: 10px;
+    white-space: normal;
+    text-align: left;
+  }
+
+  /* Only the label gives way; the icons keep their size. */
+  .action .button svg {
+    flex: none;
+  }
+}

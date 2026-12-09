@@ -23,6 +23,7 @@ import {
   type LockedKeys,
   type PriceGroupSnapshot,
 } from '@/collections/priceOnlyRule'
+import { Media } from '@/collections/Media'
 import { adminOnly } from '@/fields/adminOnly'
 
 const admin = { id: 1, role: 'admin', collection: 'users' }
@@ -76,6 +77,18 @@ describe('roles', () => {
     expect(hiddenFromEditor({ user: admin })).toBe(false)
     expect(hiddenFromEditor({ user: editor })).toBe(true)
     expect(hiddenFromEditor({ user: null })).toBe(true)
+  })
+})
+
+describe('Bilder (media) for the editor (2026-12-09)', () => {
+  it('is hidden from her admin, but stays open to her image fields', () => {
+    const hidden = Media.admin?.hidden as (args: { user: unknown }) => boolean
+    expect(hidden({ user: editor })).toBe(true)
+    expect(hidden({ user: admin })).toBe(false)
+    // The pickers inside her image fields still upload and edit through this access.
+    expect(Media.access?.create).toBe(isLoggedIn)
+    expect(Media.access?.update).toBe(isLoggedIn)
+    expect(Media.access?.delete).toBe(isAdmin)
   })
 })
 

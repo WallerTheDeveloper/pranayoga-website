@@ -81,6 +81,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
+  align-items: baseline;
   gap: 12px 24px;
   padding-top: 24px;
   border-top: 1px solid var(--line);
@@ -88,9 +89,11 @@
   color: var(--color-ink-muted);
 }
 
+/* Baselines line up the padded links with the plain "Made by" text. */
 .legal {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   gap: 20px;
 }
 

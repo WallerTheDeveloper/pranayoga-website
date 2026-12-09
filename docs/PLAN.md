@@ -128,11 +128,11 @@ Through Phase 4 every admin user could do everything. From Phase 5 there are two
   - **Kurse:** create, edit, publish and unpublish. No delete.
   - **Preise:** change amounts only (`blocks[].price`). A price group shows her only its lines, labelled by name and unit, each with just the amount field. No adding, removing or reordering lines; no creating or deleting groups. We add new price lines.
   - **Yogaausbildung:** `price`, `deposit`, `membershipDiscount`, the curriculum image and the flyer image. Everything else is hidden from her, including the start and end months.
-  - **Seitentexte:** only the Teilnahmebedingungen image (`pricing.termsImage`), so she can swap her flyer herself (user, 2026-12-02). She sees only the Preise tab with that one field. Every other tab is hidden and every other field is admin only. Old versions are restored by admins only, as on Yogaausbildung.
-  - **Medien:** upload and edit. No delete.
+  - **Seitentexte:** only her images: Kurszeiten (`courses.timesImage`, 2026-12-09), Yoga unterwegs (`about.travelImages`, 2026-12-09) and Teilnahmebedingungen (`pricing.termsImage`, 2026-12-02), so she can swap them herself. She sees only the Kurse, Über uns and Preise tabs, each with only its images. Every other tab is hidden and every other field is admin only. Old versions are restored by admins only, as on Yogaausbildung.
+  - **Medien:** only through her image fields: choose an image, upload a new one, edit its alt text. No delete. The "Bilder" library itself is hidden from her (2026-12-09): she had changed images there and expected the page to follow.
   - **Her own account:** name and password, not her role.
   - She publishes directly.
-- **Hidden from the editor:** Bewertungen, Downloads, Studio-Daten, Impressum, Datenschutz, Technik (users list, technical settings, redirects), and every Seitentexte field except the Teilnahmebedingungen image.
+- **Hidden from the editor:** Bilder (the library; her image fields still open it), Bewertungen, Downloads, Studio-Daten, Impressum, Datenschutz, Technik (users list, technical settings, redirects), and every Seitentexte field except her three images.
 
 ## Caching (decided)
 Visitors always get pages from the server cache. A publish in the admin clears exactly the affected entries right away; the next request renders the fresh content and caches it again.
@@ -1011,6 +1011,156 @@ The QR code for the accreditation gallery is cropped from her PDF.
   - Zertifizierung starts with "Unsere Ausbildungen sind zertifiziert."
   - Preise shows "12 Wochen" on the 10er-Karte and still ends with her flyer.
   - As editor: Seitentexte shows only the Preise tab with "Teilnahmebedingungen (Bild)". A new image, once published, shows on Preise.
+
+## Client's last changes (decided 2026-12-09), ~3–4 h
+
+**Status:** built on 2026-12-09 on branch `feat/client-last-changes` (from `master`) and run against local dev: 5 changes, and a second run changes nothing. Not committed. All four are easy. The image is `feedback-dont-commit/schedule.jpg`.
+- **Changed from the plan while building:**
+  - **Migration:** `20261209_140219_courses_times_image`.
+  - **Row CSS:** the shared row puts the rest of the group gap under each line of groups, and a negative margin removes it after the last line. So wrapped groups (2 + 1 on tablets) and stacked groups (phones) sit exactly as far apart as separate groups.
+  - **Lightbox:** the schedule opens in the existing `CertificateGallery` lightbox. Its new `showCaption={false}` drops the caption under the thumbnail. The note's heading names the button ("Vergrößern: Kurszeiten und freie Plätze") and the lightbox, so no new text appears.
+  - **Note layout:** two columns only above 960 px. Below that, the column beside the image is too narrow for the WhatsApp button (its icon collapsed at 900 px), so the note stacks: text, then image (max 480 px), then button.
+  - **WhatsApp button on phones:** at 390 px the button already ran about 30 px past the note before this change. On phones the note's side padding is now 20 px, and the button's label may wrap inside the pill while its icons keep their size.
+  - **Footer:** the bottom row aligns on the text baseline. The plain "Made by" text sat 4 px above the padded links; the copyright line did too, before this change.
+  - **Credit link:** its accessible name is "Intelligent Project (öffnet intelligent-project.com)", like every other link that leaves the site. Only "Made by" carries `lang="en"`.
+  - **Alt text hint:** the "Kurszeiten (Bild)" description asks her to list the times in the image's alt text. The small thumbnail has an empty alt, as in every lightbox gallery, so the schedule reaches screen readers through the enlarged image.
+
+1. **Preise: three single cards in one row, above Regelmäßig üben** (~1 h)
+   - **New order:**
+     1. Probestunde, 10er-Karte and Psychologisches Yoga share one row of three.
+     2. Regelmäßig üben follows.
+     3. The Yogaausbildung teaser follows.
+     4. Privatstunden comes last, on its own below the teaser.
+   - **Data:** reorder the groups in `seed/data/prices.ts`:
+     - Probestunde 1
+     - 10er-Karte 2
+     - Psychologisches Yoga 3
+     - Regelmäßig üben 4
+     - Privatstunden 5
+     
+     `content:round-1` takes its order from the seed, so it carries the change. Group order is admin only; the editor can't change it.
+   - **Layout rule (code):** consecutive groups with exactly one card share one row; any other group gets its own row.
+     - A pure helper that splits the groups into rows, with unit tests.
+     - Each group in a shared row keeps its kicker, title and description above its card.
+     - The columns use `subgrid`, so the three cards start and end on the same lines even when a description wraps.
+     - Phones stack the three columns in the same order.
+     - If the admin later adds a second card to one of these groups, that group simply drops out of the shared row.
+   - **Teaser:** it now sits after the first two rows (`ROWS_BEFORE_TEASER = 2`), not after the first two groups.
+   - **Elsewhere:** nothing else depends on the group order. The trial is found by its flag, course prices by their link, and the signup form is off.
+2. **Footer: RYS-200** (minutes)
+   - `sharedCopy.footer.copyright` becomes "© {year} Prana Yoga Studio Essen · Yoga Alliance RYS-200 · E-RYT 200 · E-RYT 500 · YACEP".
+   - The client's spelling "RYS-200" is used here only; the rest of the site keeps "RYS 200".
+3. **Kurse: schedule image in "Kurszeiten und freie Plätze"** (~2 h). No text changes.
+   - **Field:** a new Seitentexte field `courses.timesImage`, labelled "Kurszeiten (Bild)" / "Course times (image)", tier `feature` (her 1080 × 1080 file passes the 600 px minimum).
+     - Hint: "Im Hinweis „Kurszeiten und freie Plätze“ auf der Seite Kurse. Leer = kein Bild."
+     - It joins `EDITOR_FIELDS`. The editor then sees two Seitentexte tabs: Preise (Teilnahmebedingungen image) and Kurse (this image only).
+   - **Migration** `courses_times_image`: `courses_times_image_id` on `page_texts` and `version_courses_times_image_id` on `_page_texts_v`, each with a foreign key to media (on delete set null) and an index, the same as `pricing_terms_image_id`. Afterwards, push the schema to the dev DB before `pnpm build`.
+   - **Mapper and types:** `courses.timesImage: ImageData | null` through `toImage(…, 'feature')`.
+   - **`CourseTimesNote`:** takes an optional `image`. Without one, it looks exactly as it does today.
+     - **Desktop:** heading, text and WhatsApp button on the left; the image on the right (about 360 px, card radius).
+     - **Phones:** heading, then text, then image, then button: the schedule sits between "where to find the times" and the booking action.
+     - A click opens it larger (`ContainedImage` zoom), because the schedule is small text.
+   - **Alt text:** from the media item. The field is required on upload, so she writes one when she swaps the image. The seed's alt text lists the schedule:
+     > "Kursübersicht: Mo 17:20 Hatha Yoga, 19:00 Rücken Yoga · Di 17:00 Hatha Yoga · Mi 17:00 Yoga mit dem Rad · Do 18:00 Hatha Yoga · Sa 10:00 Prana Yoga 100"
+   - **Seed:** her file goes to `seed/images/courses-schedule.jpg` (committed, like `pricing-terms.jpg`), and `seed/steps/pageTexts.ts` sets the field. `content:round-1` uploads it and sets it, like the Teilnahmebedingungen image.
+   - The image appears only on `/kurse/`, not on the course pages.
+4. **Footer: "Made by Intelligent Project"** (minutes)
+   - It goes in the bottom row, right-hand group, after Impressum and Datenschutzerklärung.
+   - Only "Intelligent Project" is a link, to `https://intelligent-project.com/`, opening in a new tab with `rel="noopener"`.
+   - The wording is English, as sent, with `lang="en"` on the span so screen readers pronounce it right.
+   - The text and URL live in `sharedCopy.footer`.
+
+- **Tests:**
+  - **Unit:** the row helper; the copyright line; the footer credit and link; the `timesImage` mapper; `CourseTimesNote` with and without an image; editor access (Kurse tab shows only `timesImage`).
+  - **Seed tests:** the new image and the new group order.
+  - **E2E:**
+    - Preise: the three cards share a row (same top on desktop) and come before Regelmäßig üben; the teaser follows Regelmäßig üben.
+    - Kurse: the note shows the schedule image.
+    - The footer shows RYS-200 and the credit link.
+- **Run:**
+  1. Migration.
+  2. Schema push on dev.
+  3. `pnpm content:round-1 --dry-run` against local dev. It should list 3 order changes (10er-Karte, Psychologisches Yoga, Regelmäßig üben), the image upload and the `timesImage` change.
+  4. The real run, then a dry run once more, which should end with `Would change: 0`.
+  5. `pnpm test`, `pnpm e2e`, `pnpm lint`, `pnpm build`.
+- **Staging:** the code deploys as usual, and the migration runs on start. Two data changes remain: the group order and the image.
+  - If round 1 has **not** run on staging yet, it brings both.
+  - If it **has** run and the client already edits there, a rerun would overwrite her changes. Instead, do both by hand in the admin (about 3 minutes):
+    - Preisgruppen → Reihenfolge: Probestunde 1, 10er-Karte 2, Psychologisches Yoga 3, Regelmäßig üben 4, Privatstunden 5.
+    - Seitentexte → Kurse → Kurszeiten (Bild): upload `courses-schedule.jpg` with the alt text above.
+- **Manual checks:**
+  - **Preise, desktop:** the row of three (Probestunde, 10er-Karte, Psychologisches Yoga) is aligned, then Regelmäßig üben, then the teaser, then Privatstunden.
+  - **Preise, phone:** the same order, stacked.
+  - **Kurse:** the note shows the schedule. Clicking it opens it larger. On a phone the image sits between the text and the button. Removing the image brings back today's note.
+  - **Footer:** "… Yoga Alliance RYS-200 · E-RYT 200 …"; "Made by Intelligent Project" with only the name linked, opening in a new tab.
+  - **As editor:** Seitentexte shows the Preise tab (Teilnahmebedingungen image) and the Kurse tab (Kurszeiten image only). A new image, once published, shows on Kurse.
+
+## Bilder hidden from the editor, "Yoga unterwegs" in the admin (decided 2026-12-09), ~2–3 h
+
+**Status:** built 2026-12-09 on `feat/client-last-changes`, not committed. Local dev has the photos (via `content:round-1`). Staging steps are in `docs/DEPLOY.md` ("Client's last changes").
+
+**Changed from the plan while building:**
+- **The field is written out in the tab**, not through `imageList`: its rows start expanded, so she sees the four thumbnails at once.
+- **`minRows`/`maxRows` 4 still allow an empty list.** Payload skips `minRows` on an empty optional array. So Seitentexte can be published on staging before the photos are uploaded; the gallery stays hidden until then.
+- **The balance photo has a focal point at 70 % height.** A centred 4:5 crop cut off the standing foot. The other three crop well from the centre.
+- **A new mapper helper, `toImages`,** drops rows whose image is missing or not populated. `TravelGallery` now only takes images, and an empty list hides it.
+
+**Why:** the client changed images in the "Bilder" library to update "Yoga unterwegs" on Über uns. Those photos are fixed in code (`COPY_MEDIA`), so nothing changed on the page and she was confused. The library on its own makes no sense for her.
+
+1. **"Bilder" hidden from the editor** (~30 min)
+   - **Config:** `Media` gets `admin.hidden: hiddenFromEditor`, like Bewertungen and Downloads. For her this removes the menu entry, the dashboard card and the `/admin/collections/media` pages. Admins keep everything.
+   - **Image fields keep working.** Payload's pickers inside an image field (choose an existing image, upload a new one, edit the alt text) override the hidden flag (`overrideEntityVisibility`, on by default in `ListDrawer` and `DocumentDrawer`). So access stays as it is: she may still create and update media, never delete.
+   - **Her image fields stay as before:** every course photo, the Ausbildungsplan and Flyer images, Kurszeiten (Bild), Teilnahmebedingungen (Bild), and the new Yoga unterwegs photos.
+2. **"Yoga unterwegs" photos in Seitentexte → Über uns** (~2 h)
+   - **Field:** `about.travelImages`, labelled "Yoga unterwegs (Bilder)" / "Yoga unterwegs (images)".
+     - An array of exactly 4 rows (`minRows`/`maxRows` 4). Each row is one required image, tier `card`, like today's photos.
+     - Hint: four photos side by side under "Mein Weg zum Yoga", in the list's order. Swap a photo by replacing it in its row. The image's alt text describes the photo.
+     - It sits at the top level of the tab and joins `EDITOR_FIELDS`. So she sees three Seitentexte tabs (Kurse, Über uns, Preise), each with only its image field.
+   - **Migration** `about_travel_images`: the array tables for `page_texts` and `_page_texts_v`. If a generated name passes 63 characters, the field gets a short `dbName`, as the other image lists do.
+   - **Mapper, types and page:**
+     - `about.travelImages: ImageData[]` goes through `toImage(…, 'card')`, and the Über uns copy's `gallery.images` comes from it.
+     - The `gallery*` entries leave `COPY_MEDIA`. Delete protection then comes from the field itself, because `mediaUsage` reads every upload field.
+     - `TravelGallery` is unchanged: 4:5 portrait crops, and the heading "Yoga unterwegs" stays.
+     - An empty list hides the gallery, as with the other image lists.
+   - **Her new photos** (`feedback-dont-commit/uberuns-photos/`), left to right, as the user decided:
+
+     | # | File | Shows | Seed file |
+     |---|---|---|---|
+     | 1 | `Facetune_…jpg` | sitting on the mat in the grass, arm behind her head | `about-grass-arm-behind-head.jpg` |
+     | 2 | `Foto 08.03.21…jpg` | balance pose in the studio, in front of the big windows | `about-studio-balance-window.jpg` |
+     | 3 | `2.jpg` | her back, in tall grass | `about-grass-over-shoulder.jpg` |
+     | 4 | `IMG_7600.jpg` | stretch with a raised leg, in the studio | `about-studio-raised-leg.jpg` |
+
+     - **Processing:** each photo is resized to 1600 px on the long side, saved as JPEG at about quality 85, and stripped of EXIF (camera and location data). It is turned upright from its EXIF orientation first.
+     - **Alt texts:** in German, describing each photo. They go in `seed/manifest.json`.
+   - **Seed:** the old four (`about-beach-handstand.jpg`, `about-cliff-standing-balance.jpg`, `about-beach-side-plank.jpg`, `about-beach-arm-balance.jpg`) leave `seed/images/` and the manifest. The new four are added, and `pageTextsData` fills `about.travelImages`. `content:round-1` picks them up like the Kurszeiten image.
+   - **Staging:** the old four stay in the library, unused and no longer protected. An admin can delete them later.
+
+- **Tests:**
+  - **Unit:**
+    - Media is hidden for the editor, not for an admin.
+    - `editorPaths` adds `about.travelImages`.
+    - Her tabs are Kurse, Über uns and Preise, each with only its image.
+    - The `travelImages` mapper and overlay.
+    - The Über uns copy no longer lists code photos.
+    - Seed data and the round-1 patch set the four new photos in order.
+  - **E2E, editor:**
+    - No "Bilder" in her menu, and `/admin/collections/media/` is not found for her.
+    - The Über uns tab shows only "Yoga unterwegs (Bilder)".
+    - From "Kurszeiten (Bild)" the picker still opens and lists images.
+  - **E2E, Über uns:** four photos in the new order, with their alt texts, all loaded.
+- **Run:** migration, schema push on dev, then the content script against local dev. Its dry run should list 4 uploads and `about.travelImages`; then the real run, and a dry run with `Would change: 0`. Then `pnpm test`, `pnpm e2e` and `pnpm build`.
+- **Staging:** deploy; the migration runs on start. Then either round 1, if it hasn't run there, or by hand: Seitentexte → Über uns → Yoga unterwegs (Bilder), upload the four photos in order with their alt texts, then publish. Until then the gallery is hidden. `docs/DEPLOY.md` gets these steps.
+- **Docs:** "Access & permissions" changes in two places:
+  - **Medien:** only through image fields, no library page.
+  - **Seitentexte:** her fields are Kurszeiten, Yoga unterwegs and Teilnahmebedingungen.
+- **Manual checks:**
+  - **As editor:**
+    - no "Bilder" in the menu or on the dashboard
+    - a course photo can still be swapped (choose existing, or upload new with an alt text)
+    - Über uns shows only the four photo rows, and a swapped photo appears on Über uns after publish
+  - **As admin:** "Bilder" as before.
+  - **Über uns:** the four new photos in order, sensibly cropped at 4:5 on desktop and phone.
 
 ## Verification
 - `docker compose up -d db`, then `pnpm seed`, then `pnpm dev`.

@@ -3,9 +3,10 @@ import type { Metadata } from 'next'
 import { PageHero } from '@/components/blocks/PageHero'
 import { TeacherTrainingTeaser } from '@/components/blocks/TeacherTrainingTeaser'
 import type { PriceCardLinks } from '@/components/pricing/PriceCard'
-import { PriceGroupBlock } from '@/components/pricing/PriceGroupBlock'
-import { PricingTerms } from '@/components/pricing/PricingTerms'
 import groupStyles from '@/components/pricing/PriceGroupBlock.module.css'
+import { PriceRow } from '@/components/pricing/PriceRow'
+import { priceRows, type PriceRowGroups } from '@/components/pricing/priceRows'
+import { PricingTerms } from '@/components/pricing/PricingTerms'
 import { signupWayCount, SignupWays } from '@/components/pricing/SignupWays'
 import { Section } from '@/components/ui/Section'
 import {
@@ -16,11 +17,13 @@ import {
   getPriceGroups,
   getTeacherTraining,
 } from '@/content'
-import type { PriceGroupView } from '@/content/types'
 import { routes } from '@/lib/routes'
 
-/** The first groups (trial, membership) sit above the teacher-training teaser, the rest below. */
-const GROUPS_BEFORE_TEASER = 2
+/**
+ * The first rows (the one-card groups side by side, then the membership) sit above the
+ * teacher-training teaser, the rest below. See `priceRows`.
+ */
+const ROWS_BEFORE_TEASER = 2
 
 export async function generateMetadata(): Promise<Metadata> {
   const copy = await getPageCopy('pricing')
@@ -31,11 +34,11 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-function GroupStack({ groups, links }: { groups: PriceGroupView[]; links: PriceCardLinks }) {
+function GroupStack({ rows, links }: { rows: PriceRowGroups[]; links: PriceCardLinks }) {
   return (
     <div className={groupStyles.stack}>
-      {groups.map((group) => (
-        <PriceGroupBlock key={group.id} group={group} links={links} />
+      {rows.map((row) => (
+        <PriceRow key={row.map((group) => group.id).join('-')} row={row} links={links} />
       ))}
     </div>
   )
@@ -61,8 +64,9 @@ export default async function PricingPage() {
   const contract = downloads['membership-contract']
   const hasSignupWays =
     signupWayCount({ bookingUrl: links.bookingUrl, contract, bank: settings.bank }) > 0
-  const first = groups.slice(0, GROUPS_BEFORE_TEASER)
-  const rest = groups.slice(GROUPS_BEFORE_TEASER)
+  const rows = priceRows(groups)
+  const first = rows.slice(0, ROWS_BEFORE_TEASER)
+  const rest = rows.slice(ROWS_BEFORE_TEASER)
 
   return (
     <>
@@ -77,7 +81,7 @@ export default async function PricingPage() {
 
       {first.length > 0 ? (
         <Section flushTop reveal={false}>
-          <GroupStack groups={first} links={links} />
+          <GroupStack rows={first} links={links} />
         </Section>
       ) : null}
 
@@ -89,7 +93,7 @@ export default async function PricingPage() {
 
       {rest.length > 0 ? (
         <Section tone="sand" paper reveal={false}>
-          <GroupStack groups={rest} links={links} />
+          <GroupStack rows={rest} links={links} />
         </Section>
       ) : null}
 

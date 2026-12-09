@@ -1,8 +1,10 @@
+import type { ImageTier } from '@/lib/validation/imageTier'
 import type { PageText } from '@/payload-types'
 
 import type { AccentHeading } from '../copy/home'
 import type {
   CertificateView,
+  ImageData,
   PageTextsView,
   RichTextData,
   SealView,
@@ -73,6 +75,19 @@ export function toCertificates(
   })
 }
 
+type ImageRow = { image?: unknown }
+
+/** An image list in order; a row whose image is missing or unusable is left out. */
+export function toImages(
+  rows: readonly ImageRow[] | null | undefined,
+  tier: ImageTier,
+): ImageData[] {
+  return asArray(rows).flatMap((row) => {
+    const image = toImage(row?.image, tier)
+    return image ? [image] : []
+  })
+}
+
 /** An unpublished global reads as `{}` for visitors. */
 type PageTextDoc = Partial<Omit<PageText, 'id'>>
 
@@ -100,6 +115,7 @@ export function toPageTexts(doc: PageTextDoc | null | undefined): PageTextsView 
       heroLead: cleanText(courses?.heroLead),
       timesHeading: cleanText(courses?.timesHeading),
       timesText: cleanText(courses?.timesText),
+      timesImage: toImage(courses?.timesImage, 'feature'),
     },
     coursePages: {
       bookingHint: cleanText(coursePages?.bookingHint),
@@ -115,6 +131,7 @@ export function toPageTexts(doc: PageTextDoc | null | undefined): PageTextsView 
       storyFacts: toFacts(about?.storyFacts),
       philosophy: toAccent(about?.philosophy),
       certificates: toCertificates(about?.certificates),
+      travelImages: toImages(about?.travelImages, 'card'),
     },
     training: {
       heroHeading: toAccent(training?.heroHeading),

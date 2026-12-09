@@ -1,7 +1,7 @@
 import path from 'node:path'
 
 import { seedCourses } from '../../../seed/data/courses'
-import { pageTextImages } from '../../../seed/data/pageTexts'
+import { pageTextImages, SEED_TRAVEL_IMAGES } from '../../../seed/data/pageTexts'
 import { seedPriceGroups } from '../../../seed/data/prices'
 import { SEED_CURRICULUM_IMAGE, SEED_FLYER_IMAGE } from '../../../seed/data/teacherTraining'
 import { courseData, priceGroupData, referencedCourseImages } from '../../../seed/steps/content'
@@ -258,6 +258,16 @@ describe('global patches', () => {
     expect((patch.pricing as { termsImage: unknown }).termsImage).toBe(
       ctx.mediaIds.get('pricing-terms.jpg'),
     )
+    // Her schedule on Kurse (2026-12-09).
+    const schedule = ctx.mediaIds.get('courses-schedule.jpg')
+    expect(schedule).toEqual(expect.any(Number))
+    expect((patch.courses as { timesImage: unknown }).timesImage).toBe(schedule)
+    // Her Yoga unterwegs photos on Über uns (2026-12-09), in order.
+    const travel = (patch.about as { travelImages: { image: unknown }[] }).travelImages
+    expect(travel.map((row) => row.image)).toEqual(
+      SEED_TRAVEL_IMAGES.map((file) => ctx.mediaIds.get(file)),
+    )
+    expect(travel.every((row) => typeof row.image === 'number')).toBe(true)
     const home = patch.home as Record<string, unknown>
     expect(home).not.toHaveProperty('teacherExperience')
     expect((home.teacherPhilosophy as { text: string }[]).map((row) => row.text)).toEqual(

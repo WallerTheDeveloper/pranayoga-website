@@ -1,6 +1,10 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator } from '@playwright/test'
+
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
 
 import { publishedSeedCourses } from '../../seed/data/courses'
+import { SEED_TRAVEL_IMAGES } from '../../seed/data/pageTexts'
 import { seriousViolations } from './axe'
 import { ALL_PAGES, INFO_PAGES, PLACEHOLDER } from './pages'
 
@@ -211,4 +215,134 @@ test('the Impressum names the provider with phone and email', async ({ page }) =
     'href',
     'tel:+491755830372',
   )
+})
+
+/** The top of a locator's box, rounded to whole pixels. */
+async function topOf(locator: Locator): Promise<number> {
+  const box = await locator.boundingBox()
+  expect(box).not.toBeNull()
+  return Math.round(box!.y)
+}
+
+const ROW_OF_THREE = ['Probestunde', '10er-Karte', 'Psychologisches Yoga']
+
+test('pricing: Probestunde, 10er-Karte and Psychologisches Yoga share one row above Regelmäßig üben', async ({
+  page,
+}) => {
+  await page.goto('/mitgliedschaft-preise/')
+  const group = (name: string) => page.getByRole('region', { name, exact: true })
+  const row = ROW_OF_THREE.map(group)
+
+  // Side by side, left to right, headings and cards each on one line.
+  const lefts = await Promise.all(row.map(async (region) => (await region.boundingBox())!.x))
+  expect(lefts).toEqual([...lefts].sort((a, b) => a - b))
+  expect(new Set(lefts).size).toBe(3)
+  const headingTops = await Promise.all(
+    row.map((region) => topOf(region.getByRole('heading', { level: 2 }))),
+  )
+  expect(new Set(headingTops).size).toBe(1)
+  const cardTops = await Promise.all(row.map((region) => topOf(region.getByRole('article'))))
+  expect(new Set(cardTops).size).toBe(1)
+
+  // Then Regelmäßig üben, the teacher-training teaser, and Privatstunden last.
+  const membership = group('Regelmäßig üben')
+  await expect(membership.getByRole('article')).toHaveCount(3)
+  const membershipTop = await topOf(membership)
+  expect(membershipTop).toBeGreaterThan(cardTops[0]!)
+  const teaserTop = await topOf(page.locator('#teacher-training-heading'))
+  expect(teaserTop).toBeGreaterThan(membershipTop)
+  expect(await topOf(group('Ganz für Sie allein'))).toBeGreaterThan(teaserTop)
+})
+
+test('pricing: on a phone the row of three stacks in order, above Regelmäßig üben @mobile', async ({
+  page,
+}) => {
+  await page.goto('/mitgliedschaft-preise/')
+  const group = (name: string) => page.getByRole('region', { name, exact: true })
+  const tops = await Promise.all(
+    [...ROW_OF_THREE, 'Regelmäßig üben'].map((name) => topOf(group(name))),
+  )
+  expect(tops).toEqual([...tops].sort((a, b) => a - b))
+  expect(new Set(tops).size).toBe(4)
+})
+
+test('Kurse: the Kurszeiten note shows her schedule, which opens larger', async ({ page }) => {
+  await page.goto('/kurse/')
+  const opener = page.getByRole('button', { name: 'Vergrößern: Kurszeiten und freie Plätze' })
+  await opener.scrollIntoViewIfNeeded()
+  await expect(opener).toBeVisible()
+  // The note's texts stay as they were.
+  await expect(page.getByText('Kurszeiten und freie Plätze', { exact: true })).toBeVisible()
+  // Retry until hydrated: before that the opener is a plain button.
+  const lightbox = page.getByRole('dialog', { name: 'Kurszeiten und freie Plätze' })
+  await expect(async () => {
+    await opener.click()
+    await expect(lightbox).toBeVisible({ timeout: 1_000 })
+  }).toPass()
+  const full = lightbox.getByRole('img', { name: /^Kursübersicht von Prana Yoga: Mo 17:20/ })
+  await expect(full).toBeVisible()
+  await expect
+    .poll(() => full.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0)
+  await page.keyboard.press('Escape')
+  await expect(lightbox).toBeHidden()
+})
+
+test('Kurse: on a phone the schedule sits between the note text and the WhatsApp button @mobile', async ({
+  page,
+}) => {
+  await page.goto('/kurse/')
+  const opener = page.getByRole('button', { name: 'Vergrößern: Kurszeiten und freie Plätze' })
+  await opener.scrollIntoViewIfNeeded()
+  const note = page
+    .locator('div')
+    .filter({ has: opener })
+    .filter({ hasText: 'Kurszeiten und freie Plätze' })
+    .last()
+  const textTop = await topOf(note.getByText('Kurszeiten und freie Plätze', { exact: true }))
+  const imageTop = await topOf(opener)
+  const buttonTop = await topOf(note.getByRole('link', { name: /WhatsApp/ }))
+  expect(textTop).toBeLessThan(imageTop)
+  expect(imageTop).toBeLessThan(buttonTop)
+})
+
+test('Über uns: Yoga unterwegs shows her four new photos in order (2026-12-09)', async ({
+  page,
+}) => {
+  const manifest = JSON.parse(
+    readFileSync(path.join(process.cwd(), 'seed', 'manifest.json'), 'utf8'),
+  ) as { images: { file: string; alt: string }[] }
+  const altOf = (file: string) => manifest.images.find((image) => image.file === file)?.alt
+  await page.goto('/ueber-uns/')
+  const gallery = page.getByRole('list', { name: 'Yoga unterwegs' })
+  await gallery.scrollIntoViewIfNeeded()
+  const photos = gallery.getByRole('img')
+  await expect(photos).toHaveCount(4)
+  expect(await photos.evaluateAll((imgs) => imgs.map((img) => img.getAttribute('alt')))).toEqual(
+    SEED_TRAVEL_IMAGES.map(altOf),
+  )
+  for (const photo of await photos.all()) {
+    await photo.scrollIntoViewIfNeeded()
+    await expect
+      .poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0)
+  }
+})
+
+test('footer: RYS-200 in the copyright line, and the Intelligent Project credit', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const footer = page.getByRole('contentinfo')
+  await expect(
+    footer.getByText(
+      /^© \d{4} Prana Yoga Studio Essen · Yoga Alliance RYS-200 · E-RYT 200 · E-RYT 500 · YACEP$/,
+    ),
+  ).toBeVisible()
+  const credit = footer.getByRole('link', {
+    name: 'Intelligent Project (öffnet intelligent-project.com)',
+  })
+  await expect(credit).toHaveAttribute('href', 'https://intelligent-project.com/')
+  await expect(credit).toHaveAttribute('target', '_blank')
+  await expect(footer.getByText('Made by Intelligent Project', { exact: true })).toBeVisible()
 })

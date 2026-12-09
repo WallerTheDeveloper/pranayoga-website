@@ -21,6 +21,11 @@ interface CertificateGalleryProps {
   shape?: 'fixed' | 'natural'
   /** The lightbox's accessible name; defaults to "Zertifikat in voller Größe". */
   dialogLabel?: string
+  /**
+   * Off: no caption under the thumbnail, where a heading next to it already says the same. The
+   * caption still names the thumbnail's button and shows in the lightbox.
+   */
+  showCaption?: boolean
   className?: string
 }
 
@@ -45,6 +50,7 @@ export function CertificateGallery({
   certificates,
   shape = 'fixed',
   dialogLabel = copy.label,
+  showCaption = true,
   className,
 }: CertificateGalleryProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -125,7 +131,9 @@ export function CertificateGallery({
                   <span>{copy.zoom}</span>
                 </span>
               </button>
-              <figcaption className={styles.caption}>{certificate.caption}</figcaption>
+              {showCaption ? (
+                <figcaption className={styles.caption}>{certificate.caption}</figcaption>
+              ) : null}
             </figure>
           </li>
         ))}

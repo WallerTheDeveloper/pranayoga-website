@@ -472,6 +472,45 @@ go into `.env.content` in the project folder (git-ignores it); delete that file 
 
 **Undo:** restore the backup from step 2 with `restore.sh`.
 
+## Client's last changes (2026-12-09)
+
+The code deploys as usual. Two migrations run on start:
+- `courses_times_image`: new Seitentexte field "Kurszeiten (Bild)".
+- `about_travel_images`: new Seitentexte field "Yoga unterwegs (Bilder)".
+
+Three data changes remain: the price-group order, the schedule image and the four "Yoga unterwegs"
+photos. Until the photos are set, Über uns shows no "Yoga unterwegs" gallery; the old beach photos
+are no longer used. Take a backup first (Everyday).
+
+- **Round 1 not run on staging yet:** run it as above. It brings all three along with the rest.
+  Its dry run shows:
+  - `+ media: upload` for `courses-schedule.jpg` and the four `about-…` photos
+  - `order` changes on 10er-Karte, Psychologisches Yoga and Regelmäßig üben
+  - `courses.timesImage` and `about.travelImages.0–3.image`
+- **Round 1 already run, and the client edits there:** don't rerun it, because it would overwrite
+  her changes. Do the three by hand in the admin (about 5 minutes):
+  1. Preisgruppen → each group's sidebar → Reihenfolge, then publish: Probestunde 1,
+     10er-Karte 2, Psychologisches Yoga 3, Regelmäßig üben 4, Ganz für Sie allein 5.
+  2. Seitentexte → Kurse → Kurszeiten (Bild): upload `seed/images/courses-schedule.jpg` with the
+     alt text from `seed/manifest.json`.
+  3. Seitentexte → Über uns → Yoga unterwegs (Bilder): add four rows and upload, in this order,
+     `about-grass-arm-behind-head.jpg`, `about-studio-balance-window.jpg`,
+     `about-grass-over-shoulder.jpg` and `about-studio-raised-leg.jpg` from `seed/images/`, each
+     with its alt text from `seed/manifest.json`. On the balance photo, set the focal point lower
+     (about 70 % down) so the standing foot stays in the frame. Then publish.
+
+The four old gallery photos (`about-beach-…`, `about-cliff-…`) stay in Bilder, unused and no
+longer protected; an admin can delete them.
+
+Then check, on desktop and phone:
+- **Preise:** three cards in one row, then Regelmäßig üben, the teaser, Privatstunden.
+- **Kurse:** the schedule in the Kurszeiten note; a click opens it larger.
+- **Über uns:** the four new photos under "Yoga unterwegs", in the order above.
+- **As editor:**
+  - "Bilder" is gone from the menu and the dashboard.
+  - Seitentexte shows the Kurse, Über uns and Preise tabs, each with only its images.
+  - Image fields still let her choose or upload an image.
+
 ## Troubleshooting
 
 | Symptom | Likely cause |

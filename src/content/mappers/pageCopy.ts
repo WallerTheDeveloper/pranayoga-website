@@ -59,6 +59,7 @@ export const PAGE_COPY_OVERLAYS = {
     times: {
       heading: text(courses.timesHeading, coursesCopy.times.heading),
       text: text(courses.timesText, coursesCopy.times.text),
+      image: courses.timesImage,
     },
   }),
 
@@ -92,6 +93,7 @@ export const PAGE_COPY_OVERLAYS = {
       // One field for both Prana bands.
       prana: { ...aboutCopy.prana, text: text(home.pranaText, aboutCopy.prana.text) },
       certificates: { ...aboutCopy.certificates, items: about.certificates },
+      gallery: { ...aboutCopy.gallery, images: about.travelImages },
     }
   },
 

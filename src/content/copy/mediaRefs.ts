@@ -3,7 +3,8 @@ import type { ImageTier } from '@/lib/validation/imageTier'
 /**
  * Page photos the typed copy modules reference by file name. The seed uploads them; the content
  * layer resolves them at render time. The media collection refuses to delete any of them. Seals,
- * certificates and accreditations are Seitentexte images instead (src/globals/pageTexts).
+ * certificates, accreditations and the "Yoga unterwegs" photos are Seitentexte images instead
+ * (src/globals/pageTexts).
  */
 export interface CopyMediaRef {
   readonly filename: string
@@ -42,26 +43,6 @@ export const COPY_MEDIA = {
     filename: 'liudmyla-studio-window.jpg',
     tier: 'feature',
     place: 'Über uns: Titelbild',
-  },
-  galleryBeachHandstand: {
-    filename: 'about-beach-handstand.jpg',
-    tier: 'card',
-    place: 'Über uns: Yoga unterwegs',
-  },
-  galleryCliffBalance: {
-    filename: 'about-cliff-standing-balance.jpg',
-    tier: 'card',
-    place: 'Über uns: Yoga unterwegs',
-  },
-  galleryBeachSidePlank: {
-    filename: 'about-beach-side-plank.jpg',
-    tier: 'card',
-    place: 'Über uns: Yoga unterwegs',
-  },
-  galleryBeachArmBalance: {
-    filename: 'about-beach-arm-balance.jpg',
-    tier: 'card',
-    place: 'Über uns: Yoga unterwegs',
   },
   aboutStudio: {
     filename: 'wheel-yoga-class-studio.jpg',
