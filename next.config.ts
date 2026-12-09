@@ -4,6 +4,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { buildRedirects, buildRewrites } from './src/lib/routes'
+import { securityHeaderRules } from './src/lib/securityHeaders'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -24,6 +25,11 @@ const nextConfig: NextConfig = {
     // Uploaded media is served by Payload; the version query (?v=updatedAt) busts stale caches.
     localPatterns: [{ pathname: '/api/media/file/**' }, { pathname: '/brand/**', search: '' }],
     formats: ['image/webp'],
+  },
+  // HTTPS, no type sniffing, no full-URL referrers, no framing by other sites (src/lib/securityHeaders.ts).
+  // withPayload appends its own rules after these.
+  async headers() {
+    return securityHeaderRules()
   },
   async rewrites() {
     return buildRewrites().map((rule) => ({ ...rule }))

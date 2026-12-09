@@ -1,2 +1,17 @@
 allowBuilds:
   esbuild: true
+
+# Security fixes in sub-packages whose parents don't ship them yet (pnpm audit, 2026-12-09). Drop an
+# entry once `pnpm why <package>` shows the parent pulling a fixed version itself.
+# - Payload: happy-dom 20 → 21 is a major step, but only @lexical/headless/dom uses it and Payload
+#   never loads that entry; esbuild is pinned only under the deprecated @esbuild-kit loader inside
+#   drizzle-kit.
+# - Dev tools: cross-spawn runs every script through cross-env; minimatch@10 sits in typescript-eslint.
+#   minimatch is exact: 11.0.11 is the newest release past pnpm's minimum release age (fixed from 11.0.8).
+overrides:
+  dompurify: ^3.5.1
+  happy-dom: ^21.0.4
+  ws: ^8.23.1
+  '@esbuild-kit/core-utils>esbuild': ^0.25.12
+  cross-spawn: ^7.1.2
+  'minimatch@^10': 11.0.11

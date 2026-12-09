@@ -41,7 +41,6 @@ next-env.d.ts
 npm-debug.log*
 .idea/
 
-.env.*
 .vscode
 
 /feedback
