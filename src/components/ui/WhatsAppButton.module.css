@@ -53,6 +53,11 @@
   text-align: left;
 }
 
+/* Never squeezed when the label takes the width (flex items shrink by default). */
+.icon {
+  flex: none;
+}
+
 .arrow {
   flex: none;
   transition: transform 0.35s var(--ease-out);

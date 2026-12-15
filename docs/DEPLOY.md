@@ -503,7 +503,7 @@ The four old gallery photos (`about-beach-…`, `about-cliff-…`) stay in Bilde
 longer protected; an admin can delete them.
 
 Then check, on desktop and phone:
-- **Preise:** three cards in one row, then Regelmäßig üben, the teaser, Privatstunden.
+- **Preise:** three cards in one row, then Regelmäßig üben, Privatstunden, the teaser.
 - **Kurse:** the schedule in the Kurszeiten note; a click opens it larger.
 - **Über uns:** the four new photos under "Yoga unterwegs", in the order above.
 - **As editor:**
