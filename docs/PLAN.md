@@ -1222,17 +1222,24 @@ From the Phase 1 review, before launch:
 ## OVH launch (decided 2026-12-15)
 The site moves from the staging droplet to the client's OVH VPS-1 and goes live at `https://pranayogastudio.de`. Runbook: `docs/DEPLOY-OVH.md`. The user runs every step; the client only stops editing for the move.
 
-- **Server:** the VPS runs only this site. Ubuntu 24.04, installed by the user from the client's OVH account with the user's SSH key. The layout is the same as on staging: user `pranayoga`, rootless Docker, and `~/app` with the compose file, the scripts and `.env`. The exact specs are still to come from the panel. The limits below fit 2 GB and up.
+- **Server:** the VPS runs only this site. VPS-1 (2 vCores, 4 GB of memory, 40 GB of disk, from the panel 2026-12-15) with Ubuntu 26.04, installed from the client's OVH account with the user's SSH key. The layout is the same as on staging: user `pranayoga`, rootless Docker, and `~/app` with the compose file, the scripts and `.env`. The limits below use 1.5 GB of the 4 GB, so they stay as they are.
+  - Ubuntu 26.04 instead of staging's 24.04 (it's what the VPS has; LTS until 2031). Docker supports it, and its rootless package ships the AppArmor profile. 26.04 ships Rust versions of the core tools (uutils coreutils 0.10) and `sudo`. In an `ubuntu:26.04` container, `backup.sh`'s commands (date stamps, keeping the newest 7, `sha256sum`, `du`) and `adduser --comment` worked (2026-12-15). The rehearsal's restore runs `backup.sh` on the VPS itself.
 - **Proxy: Caddy on the host, from Caddy's own apt repository** (changed from "Caddy in a second compose file"). Rootless Docker can't bind ports 80/443 without lowering `net.ipv4.ip_unprivileged_port_start`, and its port forwarder hides visitors' IP addresses. Caddy fetches and renews the certificates itself.
   - No access log, so no visitor IPs are stored and the Datenschutz page needs nothing new.
+  - **Corrected at launch (2026-12-15):** Caddy's own warnings still carried the request with `remote_ip`, `client_ip` and `X-Forwarded-For`. The first live hour logged one: "aborting with incomplete response", a visitor leaving mid-page. `Caddyfile.live` now has a global `log default` with a `filter` format that deletes those three fields. Tested in `caddy:2` by reproducing that warning: the fields are there without the filter and gone with it. Without a filter, a down upstream (handled by `handle_errors`) and plain HTTP on the TLS port log nothing.
+  - **Open at launch:** the Impressum and Datenschutz pages still show the placeholder "Dieser Text wird gerade überarbeitet" (an open client item since Phase 3). The old WordPress privacy URL `/datenschutzerklaerung/` answers 404 on the new site and needs a redirect to `/datenschutz/` (admin → Technik → redirects).
   - `/next/refresh` and `/next/health` answer 404 from outside. The container calls both on its own loopback. Blocking `/next/health/` replaces the rate limit planned for it in Phase 4.
 - **Address:** `https://pranayogastudio.de`, the same as the WordPress site today. `www` has no record today; it gets one and redirects to the bare domain.
-- **Test address before launch:** `ovh.pickmajob.cc`, in the user's Cloudflare zone ("DNS only"), with an `X-Robots-Tag: noindex` header from Caddy. A rehearsal restores a staging backup there before launch day.
+- **No test address; the real name from the start (changed 2026-12-15).** The user doesn't want `pickmajob` anywhere on the production VPS, so `ovh.pickmajob.cc` is dropped. The VPS has `SERVER_URL=https://pranayogastudio.de` from the first deploy, and launch day changes only Caddy and DNS. A rehearsal restores a staging backup before launch day.
+  - Before launch, public DNS still leads to WordPress, so Let's Encrypt can't reach the VPS. Caddy uses `tls internal` (`Caddyfile.prelaunch`) until launch, and the user's PC reaches the VPS through its hosts file, clicking past the certificate warning. The app's HSTS header doesn't block that, because browsers ignore HSTS from a connection with certificate errors. Phones can't be pointed there, so the phone layout is checked in the browser's device toolbar until launch.
+  - Rejected: the VPS's own OVH name (`vps-….vps.ovh.net`). `vps.ovh.net` isn't on the public suffix list (checked 2026-12-15), so every OVH customer shares Let's Encrypt's per-domain limit for `ovh.net`. A subdomain of `pranayogastudio.de` needs the nameserver switch first, and that switch is the launch.
+  - The CI smoke test connects to `DEPLOY_HOST` directly (`curl --resolve`), so it tests the VPS whatever DNS says. The `production` variable `PRELAUNCH=true` lets it accept Caddy's own certificate; launch day deletes it.
   - Between the first deploy and the rehearsal restore, the empty database would let anyone create the first admin. So the restore follows the first deploy at once; it replaces the database and `uploads/` entirely.
 - **DNS** (public lookup, 2026-12-15):
   - Nameservers: Cloudflare's `roan` and `tricia` (TTL 1 day). The bare domain's A/AAAA records are proxied by Cloudflare.
   - Nothing else: no `www`, no MX, no TXT, no DS (DNSSEC is off), none of the usual subdomains. So the switch can't break email or another service.
   - Launch prepares the OVH zone first (A `@` → VPS, A `www` → VPS, OVH's MX and SPF), then switches the nameservers in the OVH account to OVH's own. For up to a day some visitors still reach WordPress through Cloudflare, which keeps working until then.
+  - The OVH zone already exists (screenshot, 2026-12-15), with 24 records and NS `dns106`/`ns106.ovh.net`. The A records on `@` and `www` point to `138.201.119.250`, a Hetzner server (PTR `…clients.your-server.de`), probably the old WordPress origin. The AAAA records on `@` and `www` point to `2001:41d0:301:1::31` (OVH). There are OVH redirect/welcome TXT markers (`1|www…`, `3|welcome`), and a full OVH email set (MX, SPF, DKIM, autodiscover). Step 10 changes the two A records to the VPS, deletes the two AAAA records and the two markers, and keeps the other 18.
 - **Email:** `info@pranayogastudio.de` (the site's contact address) receives nothing today: the domain has no MX record. At launch it becomes an OVH redirect to the client's Gmail, if her Web Hosting includes email at no extra cost. Otherwise it's skipped (user, 2026-12-15). Her Gmail address isn't written in the repo.
 - **WordPress (corrected 2026-12-15): the live site isn't on her OVH Web Hosting.**
   - It's WordPress 6.7.5 with Elementor Pro and the Astra theme, served as site 43 of a WordPress multisite (`/wp-content/uploads/sites/43/`). The server sits behind Cloudflare, and nobody here can reach it; it probably belongs to the former developer.
@@ -1247,20 +1254,20 @@ The site moves from the staging droplet to the client's OVH VPS-1 and goes live 
 - **Staging:** shut down after launch (user, 2026-12-15). The stack stops the day after launch and is deleted about two weeks later, together with its DNS record, nginx block and GitHub environment.
 - **Deploys:** `master` deploys to OVH (GitHub environment `production`). Once the workflow changes, staging gets no more deploys.
 
-### Repo changes (done 2026-12-15, not committed yet)
+### Repo changes (done 2026-12-15, committed as `b56ab91` straight to `master`)
 1. No `env.example` in git (user, 2026-12-15). The user writes `.env` by hand on the server: `docs/DEPLOY-OVH.md`, step 5, lists the seven settings and generates the four keys with `openssl rand -hex 32`. `deploy.sh` and `compose.yml` point to that step instead of the missing `deploy/env.example`.
 2. `deploy/caddy/`:
    - `pranayoga.caddy`, shared: 16 MB body limit, 404 for `/next/refresh` and `/next/health`, proxy to `127.0.0.1:3100`, and a short "wird gerade aktualisiert" page on 502/503/504.
-   - `Caddyfile.test`: `ovh.pickmajob.cc` with the noindex header.
+   - `Caddyfile.prelaunch` (replaced `Caddyfile.test` with `ovh.pickmajob.cc`, 2026-12-15, not committed yet): `pranayogastudio.de` and `www` with `tls internal`.
    - `Caddyfile.live`: `pranayogastudio.de`, plus `www` redirecting to it.
 3. `deploy/compose.yml`: limits for a server of its own. App 1 GB (heap 640 MB). Database 512 MB with `shared_buffers=128MB`, `effective_cache_size=384MB`, `work_mem=4MB` and `maintenance_work_mem=64MB`. Comments say "server" instead of "droplet".
 4. `.github/workflows/deploy.yml`:
    - The deploy job uses environment `production`, `vars.SITE_URL` and concurrency group `deploy-production`. The workflow is named "CI and deploy".
-   - The smoke test has no shared login: the pages answer 200, and `/next/refresh/` and `/next/health/` answer 404 from outside.
+   - The smoke test has no shared login: the pages answer 200, and `/next/refresh/` and `/next/health/` answer 404 from outside. Since 2026-12-15 (not committed yet) it connects to `DEPLOY_HOST` with `--resolve` and accepts Caddy's own certificate while `PRELAUNCH` is `true`. A throwaway Caddy with `Caddyfile.prelaunch` and a stub app passed it, failed it without `PRELAUNCH` (certificate), and showed the 503 note, the `www` and `http` redirects and the internal certificate.
 5. Comments in `Dockerfile` and `src/lib/securityHeaders.ts`. A note at the top of `docs/DEPLOY.md` pointing to `docs/DEPLOY-OVH.md`. `docker/start.mjs` keeps its note about the 1 GB droplet, which explains why the container runs one process.
 - **Checks (2026-12-15):**
   - `caddy validate` passes for both Caddyfiles (Caddy 2.11.9, in the `caddy:2` image).
   - A throwaway Caddy in front of a stub app: with the app down, every page answers 503 with the note. `/next/refresh` and `/next/health` answer 404. `/next/preview/` passes, and a 17 MB upload gets 413.
   - `docker compose config` parses the new limits.
   - Prettier and ESLint are clean.
-  - Still to come: the CI run on the branch (everything except the deploy).
+  - The push to `master` ran the whole pipeline. Its Deploy job can't succeed until `production` has its secrets (`docs/DEPLOY-OVH.md`, step 8); the first real deploy is a manual "Run workflow" there.
