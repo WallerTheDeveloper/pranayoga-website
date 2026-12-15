@@ -1,5 +1,6 @@
-# Proxy rules for the site, shared by Caddyfile.test and Caddyfile.live, which import this file
-# inside their site block. Installed as /etc/caddy/pranayoga.caddy (docs/DEPLOY-OVH.md, step 7).
+# Proxy rules for the site, shared by Caddyfile.prelaunch and Caddyfile.live, which import this
+# file inside their site block. Installed as /etc/caddy/pranayoga.caddy (docs/DEPLOY-OVH.md,
+# step 7).
 #
 # There is no `log` directive on purpose: without it Caddy writes no access log, so no visitor
 # IP addresses are stored.

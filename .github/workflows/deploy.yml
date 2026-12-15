@@ -260,11 +260,18 @@ jobs:
       - name: Smoke test
         env:
           SITE_URL: ${{ vars.SITE_URL }}
+          PRELAUNCH: ${{ vars.PRELAUNCH }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
         run: |
           site="${SITE_URL%/}"
-          [ -n "$site" ] || { echo "::error::Set the SITE_URL variable in the production environment"; exit 1; }
-          # Bounded, so a hung connection can't hold the job until its timeout.
-          get() { curl --max-time 30 --retry 3 --retry-connrefused "$@"; }
+          host="${site#https://}"
+          [[ "$host" =~ ^[a-z0-9.-]+$ ]] || { echo "::error::Set SITE_URL in the production environment to https://<name>"; exit 1; }
+          # Straight to the server just deployed, whatever public DNS says (before the launch it
+          # still leads to the old site). Bounded, so a hung connection can't hold the job.
+          opts=(--max-time 30 --retry 3 --retry-connrefused --resolve "$host:443:$DEPLOY_HOST")
+          # Until the launch Caddy signs its own certificate (docs/DEPLOY-OVH.md, step 7).
+          if [ "$PRELAUNCH" = true ]; then opts+=(--insecure); fi
+          get() { curl "${opts[@]}" "$@"; }
           for path in / /kurse/ /kontakt/ /admin/login/; do
             get -fsS -o /dev/null -w "%{http_code} $path\n" "$site$path"
           done

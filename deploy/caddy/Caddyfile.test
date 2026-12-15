@@ -1,8 +1,0 @@
-# Caddy before the launch: the test address only (docs/DEPLOY-OVH.md, step 7). Installed as
-# /etc/caddy/Caddyfile; on launch day Caddyfile.live replaces it (step 14).
-
-ovh.pickmajob.cc {
-	# Never indexed, whatever the app's own setting says.
-	header X-Robots-Tag "noindex, nofollow"
-	import pranayoga.caddy
-}
