@@ -45,7 +45,7 @@ export function WhatsAppButton({
       rel="noopener noreferrer"
       target="_blank"
     >
-      <WhatsAppIcon size={ICON_SIZE[size]} color="#ffffff" />
+      <WhatsAppIcon size={ICON_SIZE[size]} color="#ffffff" className={styles.icon} />
       <span>{label}</span>
       {withArrow ? <ArrowIcon size={20} strokeWidth={2} className={styles.arrow} /> : null}
     </a>

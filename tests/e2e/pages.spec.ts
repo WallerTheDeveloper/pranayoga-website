@@ -244,14 +244,14 @@ test('pricing: Probestunde, 10er-Karte and Psychologisches Yoga share one row ab
   const cardTops = await Promise.all(row.map((region) => topOf(region.getByRole('article'))))
   expect(new Set(cardTops).size).toBe(1)
 
-  // Then Regelmäßig üben, the teacher-training teaser, and Privatstunden last.
+  // Then Regelmäßig üben, Privatstunden, and the teacher-training teaser after all prices.
   const membership = group('Regelmäßig üben')
   await expect(membership.getByRole('article')).toHaveCount(3)
   const membershipTop = await topOf(membership)
   expect(membershipTop).toBeGreaterThan(cardTops[0]!)
-  const teaserTop = await topOf(page.locator('#teacher-training-heading'))
-  expect(teaserTop).toBeGreaterThan(membershipTop)
-  expect(await topOf(group('Ganz für Sie allein'))).toBeGreaterThan(teaserTop)
+  const privateTop = await topOf(group('Ganz für Sie allein'))
+  expect(privateTop).toBeGreaterThan(membershipTop)
+  expect(await topOf(page.locator('#teacher-training-heading'))).toBeGreaterThan(privateTop)
 })
 
 test('pricing: on a phone the row of three stacks in order, above Regelmäßig üben @mobile', async ({
