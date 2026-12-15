@@ -1,0 +1,10 @@
+# Caddy from the launch on (docs/DEPLOY-OVH.md, step 14). Installed as /etc/caddy/Caddyfile.
+
+pranayogastudio.de {
+	import pranayoga.caddy
+}
+
+# www had no DNS record before the launch; now it exists and leads to the bare domain.
+www.pranayogastudio.de {
+	redir https://pranayogastudio.de{uri} permanent
+}

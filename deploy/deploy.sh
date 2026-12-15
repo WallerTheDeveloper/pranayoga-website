@@ -21,7 +21,7 @@ env_value() {
   grep -E "^$1=" .env | tail -n 1 | cut -d= -f2- || true
 }
 
-[[ -f .env ]] || die ".env is missing in $APP_DIR (see deploy/env.example)"
+[[ -f .env ]] || die ".env is missing in $APP_DIR (see docs/DEPLOY-OVH.md, step 5)"
 IMAGE_REPO="$(env_value IMAGE_REPO)"
 [[ "$IMAGE_REPO" =~ ^ghcr\.io/[a-z0-9][a-z0-9._-]*/[a-z0-9][a-z0-9._-]*$ ]] ||
   die "IMAGE_REPO in .env must look like ghcr.io/<owner>/<repository> (lowercase)"

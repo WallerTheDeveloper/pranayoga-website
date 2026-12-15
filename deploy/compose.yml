@@ -1,9 +1,9 @@
 # Server stack: the app image (built by CI) plus its own PostgreSQL.
-# Lives in /home/pranayoga/app/ on the server, next to .env (from deploy/env.example),
-# deploy.sh, backup.sh, restore.sh and the uploads/ and backups/ folders. See docs/DEPLOY.md.
+# Lives in /home/pranayoga/app/ on the server, next to .env (docs/DEPLOY-OVH.md, step 5),
+# deploy.sh, backup.sh, restore.sh and the uploads/ and backups/ folders. See docs/DEPLOY-OVH.md.
 #
-# Same file on the DigitalOcean staging droplet and the OVH VPS; only .env differs. The proxy in
-# front (nginx on the droplet, Caddy on OVH later) is not part of this file.
+# Runs on the OVH VPS (docs/DEPLOY-OVH.md), as it did on the staging droplet (docs/DEPLOY.md); only
+# .env differs. The proxy in front (Caddy on the VPS, nginx on the droplet) is not part of this file.
 name: pranayoga
 
 # Rotated, so logs can't fill the disk.
@@ -26,8 +26,9 @@ services:
       PAYLOAD_SECRET: ${PAYLOAD_SECRET:?set PAYLOAD_SECRET in .env}
       PREVIEW_SECRET: ${PREVIEW_SECRET:?set PREVIEW_SECRET in .env}
       CACHE_REFRESH_SECRET: ${CACHE_REFRESH_SECRET:?set CACHE_REFRESH_SECRET in .env}
-      # Keeps the heap small on a shared 1 GB server; images are processed outside the heap.
-      NODE_OPTIONS: --max-old-space-size=320
+      # Room for the admin and uploads on a server of its own; images are processed outside the
+      # heap (sharp), within the container's limit below.
+      NODE_OPTIONS: --max-old-space-size=640
     ports:
       # Loopback only: the proxy on this machine reaches the app, the internet doesn't. The
       # container opens this port only after its start-up cache refresh (docker/start.mjs).
@@ -40,7 +41,7 @@ services:
     networks: [web, backend]
     # The app runs as `node`; no setuid program in the image can give it more rights.
     security_opt: ['no-new-privileges:true']
-    mem_limit: 512m
+    mem_limit: 1g
     stop_grace_period: 20s
     logging: *logging
 
@@ -52,17 +53,17 @@ services:
       POSTGRES_DB: pranayoga
       # Only read when the volume is first created; changing it later doesn't change the password.
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
-    # Sized for a small site on a small server.
+    # Sized for a small site on a server of its own (2 GB of memory and up).
     command:
       - postgres
       - -c
-      - shared_buffers=32MB
+      - shared_buffers=128MB
       - -c
-      - effective_cache_size=96MB
+      - effective_cache_size=384MB
       - -c
-      - work_mem=2MB
+      - work_mem=4MB
       - -c
-      - maintenance_work_mem=32MB
+      - maintenance_work_mem=64MB
       - -c
       - max_connections=20
     volumes:
@@ -74,7 +75,7 @@ services:
       retries: 10
     # No published port: only the app reaches the database.
     networks: [backend]
-    mem_limit: 192m
+    mem_limit: 512m
     shm_size: 64m
     stop_grace_period: 30s
     logging: *logging

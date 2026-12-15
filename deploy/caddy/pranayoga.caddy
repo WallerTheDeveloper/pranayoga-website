@@ -1,0 +1,28 @@
+# Proxy rules for the site, shared by Caddyfile.test and Caddyfile.live, which import this file
+# inside their site block. Installed as /etc/caddy/pranayoga.caddy (docs/DEPLOY-OVH.md, step 7).
+#
+# There is no `log` directive on purpose: without it Caddy writes no access log, so no visitor
+# IP addresses are stored.
+
+# Payload accepts uploads up to 15 MB.
+request_body {
+	max_size 16MB
+}
+
+# The cache refresh and the health check are only for the container itself, which calls them on
+# its own loopback (docker/start.mjs, docker/healthcheck.mjs).
+@internal path /next/refresh /next/refresh/* /next/health /next/health/*
+respond @internal 404
+
+# APP_PORT in /home/pranayoga/app/.env.
+reverse_proxy 127.0.0.1:3100
+
+# While the app restarts (deploys, rollbacks, restores) its port is closed: a short note instead
+# of a bare 502.
+handle_errors 502 503 504 {
+	header Content-Type "text/plain; charset=utf-8"
+	header Cache-Control "no-store"
+	# Search engines retry later instead of dropping the page.
+	header Retry-After "60"
+	respond "Die Website wird gerade aktualisiert. Bitte in einer Minute neu laden." 503
+}

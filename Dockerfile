@@ -1,7 +1,7 @@
 # Production image. It only packages the standalone build that CI made with `pnpm build`
-# (.github/workflows/deploy.yml): the build needs a migrated database, and the 1 GB staging
-# droplet can't build. Runs on the DigitalOcean staging droplet now and on the OVH VPS later;
-# only env and secrets differ (docs/DEPLOY.md).
+# (.github/workflows/deploy.yml): the build needs a migrated database, and the servers don't build.
+# Runs on the OVH VPS (docs/DEPLOY-OVH.md), as it did on the DigitalOcean staging droplet
+# (docs/DEPLOY.md); only env and secrets differ.
 #
 # The build runs on ubuntu-24.04 (glibc), so sharp's prebuilt linux-x64 binaries in the
 # standalone output need a glibc base image too: Debian slim, not Alpine.

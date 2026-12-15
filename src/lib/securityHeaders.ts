@@ -1,6 +1,7 @@
 /**
  * Response headers that harden every page, the admin and the API (next.config.ts `headers()`).
- * They travel with the app, so they don't depend on the proxy in front (nginx now, Caddy later).
+ * They travel with the app, so they don't depend on the proxy in front (Caddy on the VPS, nginx on
+ * staging).
  *
  * - HSTS: browsers use HTTPS for a year. Ignored over plain HTTP (dev, E2E). No includeSubDomains:
  *   the staging host shares its zone with other sites.

@@ -1,9 +1,9 @@
 # CI on every push; on master it also builds the image, pushes it to GHCR and deploys it to the
-# staging droplet. Setup (secrets, server, SSH key) in docs/DEPLOY.md.
+# OVH VPS. Setup (secrets, server, SSH key) in docs/DEPLOY-OVH.md.
 #
 # Only GitHub's own actions are used: pnpm comes from Corepack (package.json "packageManager")
 # and the registry login is the plain docker CLI.
-name: CI and staging deploy
+name: CI and deploy
 
 on:
   push:
@@ -218,20 +218,20 @@ jobs:
           docker logout ghcr.io
 
   deploy:
-    name: Deploy to staging
+    name: Deploy
     needs: [verify, image]
     if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment:
-      name: staging
-      url: ${{ vars.STAGING_URL }}
+      name: production
+      url: ${{ vars.SITE_URL }}
     permissions:
       contents: read
-      # The droplet pulls with this job's token, so it stores no GitHub token of its own.
+      # The server pulls with this job's token, so it stores no GitHub token of its own.
       packages: read
     concurrency:
-      group: deploy-staging
+      group: deploy-production
       cancel-in-progress: false
     steps:
       - name: SSH key and pinned host key
@@ -244,7 +244,7 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
 
-      - name: Deploy (deploy.sh on the droplet)
+      - name: Deploy (deploy.sh on the server)
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
@@ -257,23 +257,22 @@ jobs:
             -o ServerAliveInterval=30 \
             "$DEPLOY_USER@$DEPLOY_HOST" deploy "$GITHUB_SHA" "$GITHUB_ACTOR"
 
-      - name: Smoke test through the shared login
+      - name: Smoke test
         env:
-          STAGING_URL: ${{ vars.STAGING_URL }}
-          STAGING_BASIC_AUTH: ${{ secrets.STAGING_BASIC_AUTH }}
+          SITE_URL: ${{ vars.SITE_URL }}
         run: |
-          # Credentials go through a config on stdin, not the command line. Backslashes and
-          # quotes are escaped for curl's quoted config strings.
-          login="$(printf '%s' "$STAGING_BASIC_AUTH" | sed 's/[\\"]/\\&/g')"
-          auth() { printf 'user = "%s"\n' "$login"; }
+          site="${SITE_URL%/}"
+          [ -n "$site" ] || { echo "::error::Set the SITE_URL variable in the production environment"; exit 1; }
+          # Bounded, so a hung connection can't hold the job until its timeout.
+          get() { curl --max-time 30 --retry 3 --retry-connrefused "$@"; }
           for path in / /kurse/ /kontakt/ /admin/login/; do
-            auth | curl -fsS -K - -o /dev/null -w "%{http_code} $path\n" "$STAGING_URL$path"
+            get -fsS -o /dev/null -w "%{http_code} $path\n" "$site$path"
           done
-          headers="$(auth | curl -fsS -K - -D - -o /dev/null "$STAGING_URL/")"
-          grep -qi '^x-robots-tag: noindex' <<<"$headers" ||
-            { echo "::error::X-Robots-Tag: noindex is missing"; exit 1; }
-          code="$(curl -s -o /dev/null -w '%{http_code}' "$STAGING_URL/")"
-          [ "$code" = 401 ] || { echo "::error::Without the shared login the site answered $code"; exit 1; }
+          # Only the container itself calls these, on its own loopback; Caddy answers 404 outside.
+          for path in /next/refresh/ /next/health/; do
+            code="$(get -s -o /dev/null -w '%{http_code}' "$site$path")"
+            [ "$code" = 404 ] || { echo "::error::$path answered $code from outside, expected 404"; exit 1; }
+          done
 
       - name: Remove the SSH key
         if: always()

@@ -1,5 +1,8 @@
 # Deploying: staging on the DigitalOcean droplet
 
+> **Launch:** the live site moves to the client's OVH VPS with docs/DEPLOY-OVH.md. This guide
+> covers staging, which shuts down after the launch.
+
 The site runs on the existing droplet until the client buys the OVH VPS (docs/PLAN.md, "Staging on
 DigitalOcean first"). The same image and compose file run on both servers; only `.env` and the
 proxy differ.
@@ -524,16 +527,7 @@ Then check, on desktop and phone:
 | `docker`: "Cannot connect to the Docker daemon" | Not in a real `pranayoga` session: use `machinectl shell pranayoga@`, and check `DOCKER_HOST` in `~/.bashrc`. |
 | Memory limits ignored | `memory` is missing from the cgroup controllers (step 2). |
 
-## Moving to OVH (later phase)
+## Moving to OVH
 
-The OVH phase adds Caddy in a second compose file. The move itself:
-
-1. Set up the VPS like steps 2–5, with Caddy instead of nginx.
-2. Make a last backup on staging, download it and copy it to the VPS. Then run `restore.sh` there.
-3. Point DNS at the VPS. The domain's nameservers lead to a Cloudflare account nobody here can
-   reach, so first take DNS back: in the client's OVH account (Domain names → DNS servers),
-   change the nameservers. Before that, copy every existing record into the new zone (the
-   website, and MX, SPF and DKIM for the client's email), and check whether DNSSEC is on.
-4. In the admin, set Technik → Site URL and turn `noindex` off.
-5. Stop the staging stack: `pranayoga$ cd ~/app && docker compose down`.
-6. Delete the `pranayoga` record in the `pickmajob.cc` zone, and the nginx block.
+See docs/DEPLOY-OVH.md. It replaces the earlier outline here: Caddy runs on the host instead of
+in a second compose file (docs/PLAN.md, "OVH launch").

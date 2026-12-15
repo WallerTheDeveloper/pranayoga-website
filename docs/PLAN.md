@@ -1218,3 +1218,49 @@ Until the client buys the OVH VPS, the site runs on a DigitalOcean server. It's 
 From the Phase 1 review, before launch:
 - Add a Payload email adapter. Without one, "forgot password" has nowhere to send the link. The same adapter sends the Anmeldeformular and Kontakt submissions, which are UI only until then (decided 2026-11-12).
 - `GET /api/media` lists every media doc, including images used only in drafts. The file route needs public read; filter only the list endpoint if that matters.
+
+## OVH launch (decided 2026-12-15)
+The site moves from the staging droplet to the client's OVH VPS-1 and goes live at `https://pranayogastudio.de`. Runbook: `docs/DEPLOY-OVH.md`. The user runs every step; the client only stops editing for the move.
+
+- **Server:** the VPS runs only this site. Ubuntu 24.04, installed by the user from the client's OVH account with the user's SSH key. The layout is the same as on staging: user `pranayoga`, rootless Docker, and `~/app` with the compose file, the scripts and `.env`. The exact specs are still to come from the panel. The limits below fit 2 GB and up.
+- **Proxy: Caddy on the host, from Caddy's own apt repository** (changed from "Caddy in a second compose file"). Rootless Docker can't bind ports 80/443 without lowering `net.ipv4.ip_unprivileged_port_start`, and its port forwarder hides visitors' IP addresses. Caddy fetches and renews the certificates itself.
+  - No access log, so no visitor IPs are stored and the Datenschutz page needs nothing new.
+  - `/next/refresh` and `/next/health` answer 404 from outside. The container calls both on its own loopback. Blocking `/next/health/` replaces the rate limit planned for it in Phase 4.
+- **Address:** `https://pranayogastudio.de`, the same as the WordPress site today. `www` has no record today; it gets one and redirects to the bare domain.
+- **Test address before launch:** `ovh.pickmajob.cc`, in the user's Cloudflare zone ("DNS only"), with an `X-Robots-Tag: noindex` header from Caddy. A rehearsal restores a staging backup there before launch day.
+  - Between the first deploy and the rehearsal restore, the empty database would let anyone create the first admin. So the restore follows the first deploy at once; it replaces the database and `uploads/` entirely.
+- **DNS** (public lookup, 2026-12-15):
+  - Nameservers: Cloudflare's `roan` and `tricia` (TTL 1 day). The bare domain's A/AAAA records are proxied by Cloudflare.
+  - Nothing else: no `www`, no MX, no TXT, no DS (DNSSEC is off), none of the usual subdomains. So the switch can't break email or another service.
+  - Launch prepares the OVH zone first (A `@` → VPS, A `www` → VPS, OVH's MX and SPF), then switches the nameservers in the OVH account to OVH's own. For up to a day some visitors still reach WordPress through Cloudflare, which keeps working until then.
+- **Email:** `info@pranayogastudio.de` (the site's contact address) receives nothing today: the domain has no MX record. At launch it becomes an OVH redirect to the client's Gmail, if her Web Hosting includes email at no extra cost. Otherwise it's skipped (user, 2026-12-15). Her Gmail address isn't written in the repo.
+- **WordPress (corrected 2026-12-15): the live site isn't on her OVH Web Hosting.**
+  - It's WordPress 6.7.5 with Elementor Pro and the Astra theme, served as site 43 of a WordPress multisite (`/wp-content/uploads/sites/43/`). The server sits behind Cloudflare, and nobody here can reach it; it probably belongs to the former developer.
+  - Her OVH Web Hosting holds only a nearly empty WordPress from August 2026: sample pages, default themes, no images. The user already has a copy of it (files plus database, 2026-10-29).
+  - Without access to the live server, its backup is a static copy of the public pages and images, made before the switch.
+  - After the switch the old server gets no visitors; whoever pays for it can cancel it.
+  - The Web Hosting plan stays because the email redirect belongs to it.
+- **Data:** staging is final (user, 2026-12-15). The client stops editing from the final backup until the site is live. The move is the final staging backup, restored with `restore.sh`.
+  - The VPS gets new secrets. Users have no API keys, so a new `PAYLOAD_SECRET` only logs everyone out.
+- **Backups:** nightly local backups (7 kept), as on staging. No off-server copy (dropped by the user, 2026-12-15); the user downloads one now and then.
+- **Email adapter:** not at launch (user, 2026-12-15). "Forgot password" stays off, and passwords are set by hand.
+- **Staging:** shut down after launch (user, 2026-12-15). The stack stops the day after launch and is deleted about two weeks later, together with its DNS record, nginx block and GitHub environment.
+- **Deploys:** `master` deploys to OVH (GitHub environment `production`). Once the workflow changes, staging gets no more deploys.
+
+### Repo changes (done 2026-12-15, not committed yet)
+1. No `env.example` in git (user, 2026-12-15). The user writes `.env` by hand on the server: `docs/DEPLOY-OVH.md`, step 5, lists the seven settings and generates the four keys with `openssl rand -hex 32`. `deploy.sh` and `compose.yml` point to that step instead of the missing `deploy/env.example`.
+2. `deploy/caddy/`:
+   - `pranayoga.caddy`, shared: 16 MB body limit, 404 for `/next/refresh` and `/next/health`, proxy to `127.0.0.1:3100`, and a short "wird gerade aktualisiert" page on 502/503/504.
+   - `Caddyfile.test`: `ovh.pickmajob.cc` with the noindex header.
+   - `Caddyfile.live`: `pranayogastudio.de`, plus `www` redirecting to it.
+3. `deploy/compose.yml`: limits for a server of its own. App 1 GB (heap 640 MB). Database 512 MB with `shared_buffers=128MB`, `effective_cache_size=384MB`, `work_mem=4MB` and `maintenance_work_mem=64MB`. Comments say "server" instead of "droplet".
+4. `.github/workflows/deploy.yml`:
+   - The deploy job uses environment `production`, `vars.SITE_URL` and concurrency group `deploy-production`. The workflow is named "CI and deploy".
+   - The smoke test has no shared login: the pages answer 200, and `/next/refresh/` and `/next/health/` answer 404 from outside.
+5. Comments in `Dockerfile` and `src/lib/securityHeaders.ts`. A note at the top of `docs/DEPLOY.md` pointing to `docs/DEPLOY-OVH.md`. `docker/start.mjs` keeps its note about the 1 GB droplet, which explains why the container runs one process.
+- **Checks (2026-12-15):**
+  - `caddy validate` passes for both Caddyfiles (Caddy 2.11.9, in the `caddy:2` image).
+  - A throwaway Caddy in front of a stub app: with the app down, every page answers 503 with the note. `/next/refresh` and `/next/health` answer 404. `/next/preview/` passes, and a 17 MB upload gets 413.
+  - `docker compose config` parses the new limits.
+  - Prettier and ESLint are clean.
+  - Still to come: the CI run on the branch (everything except the deploy).
