@@ -1,4 +1,19 @@
 # Caddy from the launch on (docs/DEPLOY-OVH.md, step 14). Installed as /etc/caddy/Caddyfile.
+{
+	# There's no access log (pranayoga.caddy). Caddy's own warnings, such as a visitor leaving in
+	# the middle of a page, still describe the request; they go to the journal without the
+	# visitor's IP address.
+	log default {
+		format filter {
+			wrap json
+			fields {
+				request>remote_ip delete
+				request>client_ip delete
+				request>headers>X-Forwarded-For delete
+			}
+		}
+	}
+}
 
 pranayogastudio.de {
 	import pranayoga.caddy

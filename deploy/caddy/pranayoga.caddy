@@ -2,8 +2,8 @@
 # file inside their site block. Installed as /etc/caddy/pranayoga.caddy (docs/DEPLOY-OVH.md,
 # step 7).
 #
-# There is no `log` directive on purpose: without it Caddy writes no access log, so no visitor
-# IP addresses are stored.
+# There is no `log` directive on purpose: without it Caddy writes no access log. Its occasional
+# warnings name the request too; Caddyfile.live strips the visitor's IP address from those.
 
 # Payload accepts uploads up to 15 MB.
 request_body {
